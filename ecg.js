@@ -1,0 +1,365 @@
+/* GCHE2 · Electrocardiograma (window.KX): quinto módulo de la app.
+   Rutas: #electrocardiograma (inicio), -aprender, -aprender-U-L (lección), -practicar, -atlas, -atlas-<patología>,
+   -herramientas, -progreso, -guardia. El escenario (trazo de 12 derivaciones + corazón animado) es reutilizable. */
+(()=>{
+'use strict';
+const G=window.G,M=window.ECGM,H=window.ECGH;if(!G||!M||!H)return;
+const {$,icon,toast,store,vib}=G;
+const COL='#ff3b30';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const BY={};M.DEFS.forEach(d=>BY[d.id]=d);
+const R='electrocardiograma';
+
+/* ---------- progreso: en el dispositivo y en la cuenta (colección estudio, documento «electrocardiograma») ---------- */
+const KEY='gche2-ecg',KDIB='gche2-ecg-dibujos';
+let P=Object.assign({vistas:{},ultima:null,estilo:null,corazon:true},store.get(KEY,{}));
+let DIB=store.get(KDIB,{});
+let tNube=0;
+const subir=()=>{clearTimeout(tNube);tNube=setTimeout(()=>{const N=window.NUBE;if(N&&N.on&&N.user&&N.put)N.put('estudio',{id:R,vistas:P.vistas,ultima:P.ultima,act:Date.now()}).catch(()=>{})},2500)};
+const guardar=()=>{store.set(KEY,P);subir()};
+/* si la cuenta trae un avance más completo (otro dispositivo), se une con el local */
+const unir=d=>{if(!d||!d.vistas)return;let cambio=false;for(const k in d.vistas)if(!P.vistas[k]){P.vistas[k]=d.vistas[k];cambio=true}if(d.ultima&&(!P.ultima||(d.act||0)>(P.act||0)))P.ultima=d.ultima;if(cambio)store.set(KEY,P)};
+
+/* ---------- curso ---------- */
+const UNI=[
+ {t:'Bases del electrocardiograma',ic:'heart',ls:[['Sistema de conducción','normal'],['Potencial de acción e iones','normal'],['Papel, velocidad y calibración','normal'],['Derivaciones y colocación de electrodos','normal'],['Ondas, segmentos e intervalos','normal'],['Caras del corazón y arterias coronarias','iam_inf']]},
+ {t:'Lectura sistemática en 8 pasos',ic:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',ls:[['Ritmo','arritmia_sinusal'],['Frecuencia: tres métodos','taqui_sinusal'],['Eje eléctrico','hai'],['Intervalo PR','bav1'],['Complejo QRS','brd'],['Intervalo QT','qtlargo'],['Segmento ST y onda T','iam_ant'],['Crecimientos e hipertrofias','hvi'],['Redacta tu interpretación','normal']]},
+ {t:'Arritmias',ic:'bolt',ls:[['Ritmos sinusales','bradi_sinusal'],['Extrasístoles','ev'],['Fibrilación y flutter auricular','fa'],['Taquicardias de QRS estrecho','tsv'],['Taquicardias de QRS ancho','tv'],['Ritmos de paro','fv']]},
+ {t:'Bloqueos',ic:'<path d="M5 12h5M14 12h5M10 7v10M14 7v10"/>',ls:[['Bloqueos auriculoventriculares','wenck'],['Bloqueos de rama','bri'],['Hemibloqueos y bloqueo bifascicular','hai']]},
+ {t:'Isquemia e infarto',ic:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path d="M9 12l2 2 4-4"/>',ls:[['Fases evolutivas del infarto','iam_ant'],['Localización por caras','iam_inf'],['Derivaciones derechas y posteriores','iam_post'],['Equivalentes de infarto','wellens'],['Imitadores de infarto','pericarditis']]},
+ {t:'Electrolitos, fármacos y temperatura',ic:'flask',ls:[['Potasio','hiperk'],['Calcio','hipoca'],['QT largo','qtlargo'],['Digoxina','digital'],['Hipotermia','hipotermia']]},
+ {t:'Cavidades y síndromes',ic:'layers',ls:[['Crecimientos auriculares','cai'],['Hipertrofias ventriculares','hvi'],['Brugada y preexcitación','wpw'],['Pericardio y tromboembolia pulmonar','derrame']]},
+ {t:'Marcapasos',ic:'<rect x="6" y="9" width="12" height="11" rx="3"/><path d="M12 9V3M9 14h6"/>',ls:[['Modos y códigos','mp_ddd'],['Fallas del marcapasos','mp_vvi']]},
+ {t:'Variantes normales y errores comunes',ic:'quest',ls:[['Corazón de atleta y repolarización precoz','bradi_sinusal'],['Artefactos','normal'],['Inversión de electrodos y dextrocardia','normal']]},
+ {t:'Algoritmos de urgencia',ic:'<path d="M12 3v4M12 17v4M5 12H3M21 12h-2M7 7l-1.5-1.5M18.5 18.5 17 17M7 17l-1.5 1.5M18.5 5.5 17 7"/><circle cx="12" cy="12" r="3"/>',ls:[['Taquicardia con pulso','tsv'],['Bradicardia','bav3'],['Paro cardiaco','fv']]}
+];
+const TOTAL=UNI.reduce((s,u)=>s+u.ls.length,0);
+const vistas=()=>Object.keys(P.vistas).length;
+const pct=()=>Math.round(vistas()/TOTAL*100);
+const lid=(u,l)=>u+'-'+l;
+
+/* ---------- utilidades de vista ---------- */
+const owns=h=>h===R||h.startsWith(R+'-');
+const TABS=[['','Inicio'],['aprender','Aprender'],['practicar','Practicar'],['atlas','Atlas'],['herramientas','Herramientas'],['progreso','Mi progreso']];
+const head=(trail,title,lead,tab,acts)=>`<nav class="crumbs rise" aria-label="Ruta"><a href="#inicio">Inicio</a><span>›</span>${trail.length?`<a href="#${R}">Electrocardiograma</a>`:'<b>Electrocardiograma</b>'}${trail.map(([t,h])=>`<span>›</span>${h?`<a href="#${h}">${esc(t)}</a>`:`<b>${esc(t)}</b>`}`).join('')}</nav>
+  <div class="phead" id="phead"><div><h1 class="rise" style="--i:1">${esc(title)}</h1>${lead?`<p class="lead rise" style="--i:2">${lead}</p>`:''}</div><div class="hact">${acts||''}<a class="ek-guardia rise" style="--i:2" href="#${R}-guardia">${icon('bolt',18)}<span>Modo guardia</span></a></div></div>
+  ${tab==null?'':`<div class="ek-tabs rise" style="--i:2" role="tablist">${TABS.map(([k,t])=>`<a role="tab" href="#${R}${k?'-'+k:''}" class="${k===tab?'on':''}">${t}</a>`).join('')}</div>`}`;
+const card=(t,body,i,cl)=>`<div class="cx-card glass rise ${cl||''}" style="--i:${i||3}">${t?`<h3>${t}</h3>`:''}${body}</div>`;
+const obra=t=>`<div class="ek-obra">${icon('<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>',18)}<span>${t||'En construcción dentro de esta actualización.'}</span></div>`;
+const anillo=(p,s)=>`<div class="ek-ring" style="--p:${p};--s:${s||112}px"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" class="b"/><circle cx="18" cy="18" r="15.9" class="f" style="stroke-dasharray:${p} 100"/></svg><span><b>${p}%</b><small>del curso</small></span></div>`;
+
+/* ======================================================================
+   ESCENARIO: trazo de 12 derivaciones + corazón animado + herramientas
+   ====================================================================== */
+const CARAS=[['Lateral','#34c759',[0,4,10,11]],['Inferior','#0a84ff',[1,2,5]],['Septal','#ff2d92',[6,7]],['Anterior','#ffcc00',[8,9]]];
+const CARA_DE=l=>{for(const [n,c,ls] of CARAS)if(ls.includes(l))return [n,c];return l===3?['aVR: ninguna cara (mira la cavidad desde el hombro derecho)','#8e8e93']:['',''];};
+const BANDAS={p:['Onda P','#ffc94d'],pr:['Segmento PR','#5ac8c8'],qrs:['QRS','#5fd068'],st:['Segmento ST','#ff7aa2'],t:['Onda T','#b48ce0'],u:['Onda U','#64c8e6']};
+const ACT=new Set();let raf=0,ult=0;
+const tick=now=>{const dt=Math.min(.1,(now-ult)/1000);ult=now;let n=0;
+  for(const s of ACT){if(!s.root.isConnected){s.fin();continue}n++;try{s.paso(dt,now)}catch(e){console.error(e);s.fin()}}
+  if(n&&!document.hidden)raf=requestAnimationFrame(tick);else{raf=0;G.release&&G.release('ecg',200)}};
+const arranca=()=>{if(!raf&&ACT.size){ult=performance.now();raf=requestAnimationFrame(tick);G.hold&&G.hold('ecg')}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)arranca()});
+
+const BOT=[
+  ['pausa','<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>','Pausa'],
+  ['lenta','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/>','Cámara lenta'],
+  ['caras','<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/>','Ver caras'],
+  ['bandas','<path d="M4 4v16M9 4v16M14 4v16M19 4v16"/>','Bandas de ondas'],
+  ['cal','<path d="M6 3v18M18 3v18M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3"/>','Calibrador'],
+  ['dib','pen','Dibujar'],
+  ['estilo','<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M6 13h3l2-4 2 6 2-3h3"/>','Monitor'],
+  ['cor','heart','Corazón']
+];
+
+class Escenario{
+  constructor(host,o){
+    this.o=Object.assign({seed:11,corazon:true,barra:true,mini:false,clave:'',maxH:null},o);
+    this.tau=0;this.pausa=false;this.lenta=false;this.modo='ver';this.fijo=null;this.cal=null;this.fase=null;
+    const mini=this.o.mini;
+    host.innerHTML=`<div class="ek-stage${mini?' mini':''}">
+      ${this.o.barra?`<div class="ek-bar">${BOT.map(([k,ic,t])=>`<button class="ek-pill" data-k="${k}" aria-pressed="false">${icon(ic,16)}<span>${t}</span></button>`).join('')}</div>`:''}
+      ${mini?'':`<div class="ek-dtools" hidden><span>Dibuja con la S Pen o con el dedo. El botón lateral de la pluma borra.</span><span class="sp"></span>${['#ff3b30','#0a84ff','#1d1d1f'].map((c,i)=>`<button class="ek-color${i?'':' on'}" data-c="${c}" style="--c:${c}" aria-label="Color"></button>`).join('')}<button class="ek-mini" data-d="undo">Deshacer</button><button class="ek-mini" data-d="clr">Borrar todo</button></div>`}
+      <div class="ek-main"><div class="ek-ecg"><div class="ek-cv"><canvas class="ek-c"></canvas><canvas class="ek-ov"></canvas><canvas class="ek-dib"></canvas></div><div class="ek-pop" hidden></div><p class="ek-med" hidden></p></div>
+      ${mini?'':`<div class="ek-hp"><div class="ek-hh"></div><div class="ek-fase"><i></i><div><b>Diástole</b><small>Reposo eléctrico</small></div></div><div class="ek-ley"><span><i style="--c:#ffc94d"></i>Aurículas</span><span><i style="--c:#5fd068"></i>Ventrículos</span><span><i style="--c:#b48ce0"></i>Recuperación</span></div></div>`}</div>
+      ${mini||!this.o.barra?'':`<p class="ek-hint">${icon('<path d="M9 11V6a2 2 0 0 1 4 0v5M13 10a2 2 0 0 1 4 0v2M9 11a2 2 0 0 0-4 0v3a7 7 0 0 0 7 7h1a6 6 0 0 0 6-6v-3"/>',16)}<span>Toca cualquier punto del trazo para saber qué onda es y qué parte del corazón se está activando.</span></p>`}
+    </div>`;
+    this.root=host.firstElementChild;this.cv=this.root.querySelector('.ek-c');this.ov=this.root.querySelector('.ek-ov');this.dc=this.root.querySelector('.ek-dib');this.pop=this.root.querySelector('.ek-pop');
+    this.v=new M.ECGView(this.cv,mini?{single:1,dur:this.o.dur||5,rowMM:22,strip:false}:{strip:true,stripLead:1});
+    this.v.style=mini?'monitor':(P.estilo||(document.documentElement.classList.contains('dark')?'monitor':'paper'));
+    if(!mini){this.cor=new H.Corazon(this.root.querySelector('.ek-hh'));this.root.classList.toggle('sin-cor',!P.corazon)}
+    this.trazos=[];this.color='#ff3b30';
+    this.eventos();this.setDef(this.o.def,this.o.params);
+    /* el escenario se acomoda al ancho real (la vista aparece después de pintarse y la tableta puede girar) */
+    this._w=0;this.ro=new ResizeObserver(()=>{const w=this.cv.parentElement.clientWidth;if(w&&Math.abs(w-this._w)>2){this._w=w;clearTimeout(this._rt);this._rt=setTimeout(()=>this.acomoda(),60)}});this.ro.observe(this.root.querySelector('.ek-cv'));
+    ACT.add(this);arranca();
+  }
+  fin(){ACT.delete(this);this.ro&&this.ro.disconnect()}
+  setDef(id,params){
+    this.def=BY[id]||BY.normal;this.params=Object.assign({},params||{});
+    this.gen=new M.Gen(this.def,this.params,this.o.seed);this.v.setGen(this.gen);if(this.cor)this.cor.setDef(this.def);
+    this.tau=0;this.cal=null;this.fijo=null;this.pop.hidden=true;this.acomoda(true);
+  }
+  maxH(){return this.o.maxH||(this.o.mini?150:Math.max(260,Math.min(innerHeight*.56,540)))}
+  acomoda(nuevo){
+    const v=this.v;v.opt.maxH=this.maxH();v.layout();
+    if(nuevo||this.tau<v.L+.3)this.tau=Math.max(this.tau,v.L+.3);
+    for(const c of [this.ov,this.dc]){c.width=this.cv.width;c.height=this.cv.height;c.style.width=v.W+'px';c.style.height=v.H+'px'}
+    if(this.pausa)v.renderStatic(this.tau-v.L,true);else{v.origin=null;v.clear();v.lastN=Math.floor((this.tau-v.L+.14)*M.FS);v.drawTo(this.tau,false)}
+    this.pintaDib();this.ovSucio=true;
+  }
+  pausar(on){
+    if(on===this.pausa)return;this.pausa=on;const v=this.v;this.fijo=null;this.pop.hidden=true;
+    if(on)v.renderStatic(this.tau-v.L,true);else{this.cal=null;this.modoSet('ver');v.origin=null;v.clear();v.lastN=Math.floor((this.tau-v.L+.14)*M.FS);v.drawTo(this.tau,false)}
+    this.marca();this.ovSucio=true;
+  }
+  modoSet(m){this.modo=m;if(m!=='cal')this.cal=null;this.ovSucio=true;this.root.classList.toggle('dibujando',m==='dib');this.root.classList.toggle('midiendo',m==='cal');const dt=this.root.querySelector('.ek-dtools');if(dt)dt.hidden=m!=='dib';this.marca()}
+  marca(){const b=k=>this.root.querySelector(`[data-k="${k}"]`),set=(k,on)=>{const e=b(k);if(e){e.classList.toggle('on',!!on);e.setAttribute('aria-pressed',on?'true':'false')}};
+    const bp=b('pausa');if(bp){bp.innerHTML=this.pausa?icon('<path d="M7 5l12 7-12 7z"/>',16)+'<span>Seguir</span>':icon(BOT[0][1],16)+'<span>Pausa</span>'}
+    set('pausa',this.pausa);set('lenta',this.lenta);set('caras',this.caras);set('bandas',this.bandas);set('cal',this.modo==='cal');set('dib',this.modo==='dib');set('cor',P.corazon);
+    const be=b('estilo');if(be)be.querySelector('span').textContent=this.v.style==='paper'?'Monitor':'Papel';}
+  eventos(){
+    this.root.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){vib();this.boton(b.dataset.k);return}
+      const c=e.target.closest('[data-c]');if(c){this.color=c.dataset.c;this.root.querySelectorAll('.ek-color').forEach(x=>x.classList.toggle('on',x===c));return}
+      const d=e.target.closest('[data-d]');if(d){if(d.dataset.d==='undo')this.trazos.pop();else this.trazos=[];this.guardaDib();this.pintaDib();return}
+      if(e.target.closest('.ek-pop .x')){this.pop.hidden=true;this.fijo=null;this.ovSucio=true}});
+    const cvw=this.root.querySelector('.ek-cv');let ini=null,pen=false,trazo=null;
+    const xy=e=>{const r=this.cv.getBoundingClientRect();return [(e.clientX-r.left)*this.v.W/r.width,(e.clientY-r.top)*this.v.H/r.height]};
+    cvw.addEventListener('pointerdown',e=>{if(this.o.mini)return;const [x,y]=xy(e);
+      if(e.pointerType==='pen')pen=true;
+      if(this.modo==='dib'){if(pen&&e.pointerType==='touch')return;e.preventDefault();cvw.setPointerCapture(e.pointerId);
+        if(e.buttons&32||e.button===5){trazo={borra:true};this.borraEn(x,y);return}
+        trazo={c:this.color,w:e.pointerType==='pen'?2.2:3,p:[[x/this.v.W,y/this.v.H]]};this.trazos.push(trazo);return}
+      if(this.modo==='cal'){e.preventDefault();cvw.setPointerCapture(e.pointerId);this.cal={x1:x,y1:y,x2:x,y2:y};this.ovSucio=true;return}
+      ini={x,y,t:performance.now()}});
+    cvw.addEventListener('pointermove',e=>{const [x,y]=xy(e);
+      if(this.modo==='dib'&&trazo){if(trazo.borra||e.buttons&32){this.borraEn(x,y);return}trazo.p.push([x/this.v.W,y/this.v.H]);this.pintaDib();return}
+      if(this.modo==='cal'&&this.cal&&e.buttons){this.cal.x2=x;this.cal.y2=y;this.ovSucio=true}});
+    const suelta=e=>{const [x,y]=xy(e);
+      if(this.modo==='dib'&&trazo){trazo=null;this.guardaDib();return}
+      if(this.modo==='cal')return;
+      if(ini&&Math.hypot(x-ini.x,y-ini.y)<12)this.explica(x,y);ini=null};
+    cvw.addEventListener('pointerup',suelta);cvw.addEventListener('pointercancel',()=>{ini=null;trazo=null});
+    cvw.addEventListener('touchmove',e=>{if(this.modo!=='ver')e.preventDefault()},{passive:false});
+  }
+  boton(k){
+    if(k==='pausa')this.pausar(!this.pausa);
+    else if(k==='lenta'){this.lenta=!this.lenta;if(this.lenta&&this.pausa)this.pausar(false);toast(this.lenta?'Cámara lenta: el trazo y el corazón van a un cuarto de velocidad':'Velocidad normal')}
+    else if(k==='caras'){this.caras=!this.caras;this.ovSucio=true}
+    else if(k==='bandas'){this.bandas=!this.bandas;this.ovSucio=true}
+    else if(k==='cal'){if(this.modo==='cal'){this.modoSet('ver');this.cal=null;this.ovSucio=true}else{this.pausar(true);this.modoSet('cal');toast('Calibrador: arrastra de un punto a otro del trazo para medir')}}
+    else if(k==='dib'){if(this.modo==='dib')this.modoSet('ver');else{this.pausar(true);this.modoSet('dib');const g=DIB[this.o.clave];if(g&&g.def===this.def.id&&Math.abs(g.t0-(this.tau-this.v.L))>.01){this.tau=g.t0+this.v.L;this.v.renderStatic(g.t0,true);this.pintaDib()}}}
+    else if(k==='estilo'){this.v.style=this.v.style==='paper'?'monitor':'paper';P.estilo=this.v.style;store.set(KEY,P);this.acomoda()}
+    else if(k==='cor'){P.corazon=!P.corazon;store.set(KEY,P);this.root.classList.toggle('sin-cor',!P.corazon);setTimeout(()=>this.acomoda(),40)}
+    this.marca();
+  }
+  /* --- tocar un punto del trazo --- */
+  tiempoEn(x){const v=this.v,u=(x/v.pxmm-v.calMM)/v.speed;if(u<0)return null;
+    if(v.origin!=null)return v.origin+u;const uN=v.uOf(this.tau);return this.tau-uN+u-(u>uN?v.L:0)}
+  explica(x,y){
+    const t=this.tiempoEn(x);if(t==null||t<0.05)return;const lead=this.v.hit(x,y);if(lead==null)return;
+    if(!this.cor)return;const f=this.cor.fase(this.gen,t);
+    const [cara,cc]=CARA_DE(lead);const esTira=(y/this.v.pxmm-this.v.topMM)/this.v.rowMM>=this.v.rows.length;
+    this.fijo={t,x,y,hasta:performance.now()+6000,f};this.ovSucio=true;vib(6);
+    const r=this.cv.getBoundingClientRect(),px=x*r.width/this.v.W,py=y*r.height/this.v.H;
+    this.pop.innerHTML=`<button class="x" aria-label="Cerrar">${icon('<path d="M6 6l12 12M18 6 6 18"/>',14)}</button><span class="ek-tag" style="--c:${f.col}">${esc(f.nombre)}</span><p>${esc(f.desc)}</p><small>Derivación <b>${M.LEAD_LABEL[lead]}</b>${esTira?' (tira de ritmo)':''}${cara?` · <span style="color:${cc}">${cara.includes(':')?esc(cara):'cara '+esc(cara.toLowerCase())}</span>`:''}</small>`;
+    this.pop.hidden=false;const w=this.pop.offsetWidth,W=r.width;this.pop.style.left=Math.max(6,Math.min(W-w-6,px-w/2))+'px';this.pop.style.top=(py+18+this.pop.offsetHeight>r.height+60?Math.max(4,py-this.pop.offsetHeight-14):py+16)+'px';
+  }
+  /* --- dibujo con la S Pen --- */
+  borraEn(x,y){const W=this.v.W,H=this.v.H,n=this.trazos.length;this.trazos=this.trazos.filter(s=>!s.p||!s.p.some(([a,b])=>Math.hypot(a*W-x,b*H-y)<14));if(this.trazos.length!==n){this.pintaDib();this.guardaDib()}}
+  guardaDib(){if(!this.o.clave)return;if(this.trazos.length)DIB[this.o.clave]={def:this.def.id,t0:this.tau-this.v.L,tr:this.trazos.filter(s=>s.p)};else delete DIB[this.o.clave];store.set(KDIB,DIB)}
+  pintaDib(){const c=this.dc,g=c.getContext('2d'),v=this.v;if(!v.W)return;g.setTransform(v.dpr,0,0,v.dpr,0,0);g.clearRect(0,0,v.W,v.H);
+    if(!this.trazos.length&&this.o.clave&&DIB[this.o.clave]&&DIB[this.o.clave].def===this.def.id&&this.pausa&&Math.abs(DIB[this.o.clave].t0-(this.tau-v.L))<.01)this.trazos=DIB[this.o.clave].tr.map(s=>Object.assign({},s));
+    if(!this.pausa)return;
+    g.lineCap=g.lineJoin='round';for(const s of this.trazos){if(!s.p||s.p.length<1)continue;g.strokeStyle=s.c;g.lineWidth=s.w;g.beginPath();s.p.forEach(([a,b],i)=>i?g.lineTo(a*v.W,b*v.H):g.moveTo(a*v.W,b*v.H));if(s.p.length===1)g.lineTo(s.p[0][0]*v.W+.1,s.p[0][1]*v.H);g.stroke()}}
+  /* --- cuadro por cuadro --- */
+  paso(dt,now){
+    const v=this.v;
+    if(!this.pausa){this.tau+=dt*(this.lenta?.25:1);v.drawTo(this.tau,true);this.ovSucio=true}
+    if(this.fijo&&now>this.fijo.hasta&&!this.pausa){this.fijo=null;this.pop.hidden=true}
+    if(this.cor){const th=this.fijo?this.fijo.t:this.tau;const f=this.cor.update(this.gen,th,now);
+      if(!this.fase||f.nombre!==this.fase.nombre){this.fase=f;const fe=this.root.querySelector('.ek-fase');fe.style.setProperty('--c',f.col);fe.querySelector('b').textContent=f.nombre;fe.querySelector('small').textContent=f.desc}}
+    if(this.ovSucio){this.ovSucio=false;this.pintaOv()}
+  }
+  X(t){const v=this.v;return (v.calMM+v.uOf(t)*v.speed)*v.pxmm}
+  pintaOv(){
+    const v=this.v,g=this.ov.getContext('2d'),p=v.pxmm;g.setTransform(v.dpr,0,0,v.dpr,0,0);g.clearRect(0,0,v.W,v.H);if(this.o.mini)return;
+    const yR=(v.topMM+v.rows.length*v.rowMM)*p;
+    if(this.caras&&!v.opt.single){g.font='700 11px Inter,-apple-system,sans-serif';
+      for(const [n,c,ls] of CARAS)for(const l of ls){for(let r=0;r<v.rows.length;r++){const k=v.rows[r].indexOf(l);if(k<0)continue;
+        const x=(v.calMM+k*v.cellMM)*p+2,y=(v.topMM+r*v.rowMM)*p+2,w=v.cellMM*p-4,h=v.rowMM*p-4;
+        g.fillStyle=c+'1c';g.strokeStyle=c;g.lineWidth=2.4;g.beginPath();g.roundRect?g.roundRect(x,y,w,h,8):g.rect(x,y,w,h);g.fill();g.stroke();
+        const tw=g.measureText(n).width+14;g.fillStyle=c;g.beginPath();g.roundRect?g.roundRect(x+w-tw-4,y+4,tw,18,9):g.rect(x+w-tw-4,y+4,tw,18);g.fill();g.fillStyle=n==='Anterior'?'#3a2c00':'#fff';g.fillText(n,x+w-tw+3,y+17)}}}
+    if(this.bandas&&v.stripMM)this.pintaBandas(g,yR);else{const md=this.root.querySelector('.ek-med');if(md&&!md.hidden)md.hidden=true}
+    /* cursor: el instante del trazo que está mostrando el corazón */
+    const f=this.fase;
+    if(this.cor&&!this.pausa&&!this.fijo&&f){const u=v.uOf(this.tau);const [,x]=v.colX(u);const xs=(v.calMM+u*v.speed)*p;
+      g.strokeStyle=f.col;g.globalAlpha=.75;g.lineWidth=2;g.beginPath();g.moveTo(x,(v.topMM)*p);g.lineTo(x,yR);g.stroke();
+      g.lineWidth=3;g.beginPath();g.moveTo(xs,yR+2);g.lineTo(xs,v.H-2);g.stroke();g.globalAlpha=1;g.fillStyle=f.col;g.beginPath();g.arc(xs,yR+5,4.5,0,7);g.fill()}
+    if(this.fijo){const fx=this.fijo.x;g.strokeStyle=this.fijo.f.col;g.lineWidth=2.5;g.setLineDash([5,4]);g.beginPath();g.moveTo(fx,v.topMM*p);g.lineTo(fx,v.H-2);g.stroke();g.setLineDash([]);g.fillStyle=this.fijo.f.col;g.beginPath();g.arc(fx,this.fijo.y,6,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+    if(this.cal)this.pintaCal(g);
+  }
+  pintaBandas(g,yR){
+    const v=this.v,p=v.pxmm,gen=this.gen,y0=yR+1,h=v.H-y0-1,lo=v.origin!=null?v.origin:this.tau-v.L+.02,hi=v.origin!=null?v.origin+v.L:this.tau;
+    const seg=(a,b,k,lab)=>{if(b<=lo||a>=hi)return;a=Math.max(a,lo);b=Math.min(b,hi);const x0=this.X(a),x1=this.X(b);if(x1<=x0||x1-x0>v.W/2)return;
+      const [n,c]=BANDAS[k];g.fillStyle=c+'48';g.fillRect(x0,y0,x1-x0,h);g.fillStyle=c;g.fillRect(x0,y0,x1-x0,3);
+      if(lab===2&&x1-x0>9){g.font='700 10px Inter,-apple-system,sans-serif';g.fillStyle=v.style==='paper'?'#3b3b3b':'#e8e8e8';const tx=k==='pr'?'PR':k==='st'?'ST':k==='qrs'?'QRS':k.toUpperCase();g.fillText(tx,x0+2,y0+13)}};
+    let ultimo=null;
+    for(let i=M.Gen.lb(gen.Vn,lo-1.2);i<gen.Vn.length&&gen.Vn[i].t<hi;i++){const e=gen.Vn[i],o=M.tPeakOf(gen,e),m=o.m,q=e.t,qd=m.qrsDur/1000,s0=q+(o.tp-2.2*m.tw.s1)/1000,s1=q+(o.tp+2.4*m.tw.s2)/1000;
+      const ia=M.Gen.lb(gen.A,q)-1,a=ia>=0?gen.A[ia]:null;let p0=null;
+      if(a&&q-a.t<0.42&&!(e.k==='pvc'||e.k==='pvc2')){const m0=a.m[0],m1=a.m[a.m.length-1];p0=a.t+Math.max(0,m0.t-2.2*m0.s)/1000;const p1=a.t+(m1.t+2.4*m1.s)/1000;seg(p0,p1,'p',1);if(q>p1)seg(p1,q,'pr',1)}
+      seg(q,q+qd,'qrs',1);seg(q+qd,s0,'st',1);seg(s0,s1,'t',1);
+      if(m.u&&m.u.a>0.03){const uc=q+(o.qt+70+(m.u.d||0))/1000,us=(m.u.s||45)/1000;seg(uc-2*us,uc+2*us,'u',1)}
+      if(s1<hi&&q>lo)ultimo={p0,q,s1,qd,e}}
+    if(ultimo){const e=ultimo.e,o=M.tPeakOf(gen,e),m=o.m,q=e.t,qd=ultimo.qd,s0=q+(o.tp-2.2*m.tw.s1)/1000;
+      const ia=M.Gen.lb(gen.A,q)-1,a=ia>=0?gen.A[ia]:null;if(ultimo.p0!=null){const m1=a.m[a.m.length-1],p1=a.t+(m1.t+2.4*m1.s)/1000;seg(ultimo.p0,p1,'p',2);if(q>p1)seg(p1,q,'pr',2)}
+      seg(q,q+qd,'qrs',2);seg(q+qd,s0,'st',2);seg(s0,ultimo.s1,'t',2);if(m.u&&m.u.a>0.03){const uc=q+(o.qt+70+(m.u.d||0))/1000,us=(m.u.s||45)/1000;seg(uc-2*us,uc+2*us,'u',2)}
+      this.qrs(g,e,qd,lo,hi,yR)}
+    const med=this.root.querySelector('.ek-med');
+    if(ultimo){const yb=v.H-3,lin=(a,b,c,dy)=>{const x0=this.X(a),x1=this.X(b);if(x1<=x0)return;g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.moveTo(x0,yb-dy-4);g.lineTo(x0,yb-dy);g.lineTo(x1,yb-dy);g.lineTo(x1,yb-dy-4);g.stroke()};
+      const pr=ultimo.p0!=null?Math.round((ultimo.q-ultimo.p0)*1000):null,qt=Math.round((ultimo.s1-ultimo.q)*1000);
+      if(pr!=null&&ultimo.p0>lo)lin(ultimo.p0,ultimo.q,'#0a84ff',5);lin(ultimo.q,ultimo.s1,'#af52de',0);
+      const txt=`Último latido de la tira: ${pr!=null?`<b style="color:#0a84ff">intervalo PR ${pr} milisegundos</b> · `:''}QRS ${Math.round(ultimo.qd*1000)} milisegundos · <b style="color:#af52de">intervalo QT ${qt} milisegundos</b>`;
+      if(med._t!==txt){med._t=txt;med.innerHTML=txt}med.hidden=false}
+  }
+  qrs(g,e,qd,lo,hi,yR){ /* marca Q, R y S en la tira de ritmo */
+    const v=this.v,l=v.opt.stripLead;if(!e._qrs){const b=new Array(12);let pts=[];for(let t=e.t-0.01;t<=e.t+qd+0.01;t+=0.002){this.gen.value(t,b);pts.push([t,b[l]])}
+      let ir=0;pts.forEach((q,i)=>{if(q[1]>pts[ir][1])ir=i});let iq=0;for(let i=0;i<ir;i++)if(pts[i][1]<pts[iq][1])iq=i;let is=ir;for(let i=ir;i<pts.length;i++)if(pts[i][1]<pts[is][1])is=i;
+      e._qrs=[['Q',pts[iq]],['R',pts[ir]],['S',pts[is]]].filter(([k,q])=>k==='R'?q[1]>.12:q[1]<-.05)}
+    const sy=v.stripY(),k=v.gain*v.pxmm;g.font='700 10px Inter,-apple-system,sans-serif';g.fillStyle=v.style==='paper'?'#1b7a2a':'#b6f5c4';
+    for(const [n,[t,mv]] of e._qrs){if(t<lo||t>hi)continue;const x=this.X(t),y=sy-mv*k;g.fillText(n,x-3,n==='R'?Math.max(yR+24,y-5):y+12)}
+  }
+  pintaCal(g){
+    const v=this.v,c=this.cal,p=v.pxmm,dx=Math.abs(c.x2-c.x1),dy=c.y2-c.y1;if(dx<2&&Math.abs(dy)<2)return;
+    const ms=Math.round(dx/p/v.speed*1000),mm=Math.abs(dy)/p,mv=mm/v.gain;
+    g.strokeStyle='#0a84ff';g.lineWidth=2;const ya=Math.min(c.y1,c.y2)-26,yb=Math.max(c.y1,c.y2)+26;
+    [c.x1,c.x2].forEach(x=>{g.beginPath();g.moveTo(x,ya);g.lineTo(x,yb);g.stroke()});
+    g.beginPath();g.moveTo(c.x1,c.y1);g.lineTo(c.x2,c.y1);g.stroke();
+    if(Math.abs(dy)>2*p){g.setLineDash([4,3]);g.beginPath();g.moveTo(c.x2,c.y1);g.lineTo(c.x2,c.y2);g.stroke();g.setLineDash([])}
+    const L=[`${ms} milisegundos · ${(dx/p).toFixed(1)} cuadritos chicos`];if(ms>=250&&ms<=3000)L.push(`Si es un ciclo R a R: ${Math.round(60000/ms)} por minuto`);if(mm>=1.5)L.push(`Altura: ${mv.toFixed(2)} milivoltios (${mm.toFixed(1)} milímetros)`);
+    g.font='600 12px Inter,-apple-system,sans-serif';const w=Math.max(...L.map(s=>g.measureText(s).width))+18,h=L.length*17+10;let bx=Math.min(c.x1,c.x2)+dx/2-w/2;bx=Math.max(2,Math.min(v.W-w-2,bx));let by=ya-h-4;if(by<2)by=yb+4;
+    g.fillStyle='rgba(10,132,255,.94)';g.beginPath();g.roundRect?g.roundRect(bx,by,w,h,10):g.rect(bx,by,w,h);g.fill();g.fillStyle='#fff';L.forEach((s,i)=>g.fillText(s,bx+9,by+20+i*17));
+  }
+}
+
+/* ======================================================================
+   PANTALLAS
+   ====================================================================== */
+const ILL='<svg viewBox="0 0 140 104" class="ill" aria-hidden="true"><rect x="8" y="16" width="124" height="72" rx="16" fill="currentColor" opacity=".1"/><path class="ecg" d="M16 58h22l6-12 8 26 9-40 7 26h52" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path class="hb" d="M100 34s-10-6-10-13a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 7-10 13-10 13z" fill="#ff3b30"/></svg>';
+const delDia=()=>{const d=new Date(),k=d.getFullYear()*400+d.getMonth()*31+d.getDate();const L=M.DEFS.filter(x=>x.id!=='normal');return L[(k*7919)%L.length]};
+const siguiente=()=>{for(let u=0;u<UNI.length;u++)for(let l=0;l<UNI[u].ls.length;l++)if(!P.vistas[lid(u,l)])return [u,l];return [0,0]};
+
+const vInicio=el=>{
+  const p=pct(),[su,sl]=P.ultima?P.ultima.split('-').map(Number):siguiente(),hoy=delDia();
+  el.innerHTML=`<div class="cx">${head([],'Electrocardiograma','Aprende a leerlo desde cero, entiende cada patología y practica con casos clínicos','',ILL)}
+  <div class="ek-hero cx-card glass rise" style="--i:3">${anillo(p)}<div><h3>${vistas()?'Sigue donde te quedaste':'Empieza por las bases'}</h3><p class="ek-mut">Unidad ${su+1} · ${esc(UNI[su].t)}<br><b>${esc(UNI[su].ls[sl][0])}</b></p>
+    <div class="ek-row"><a class="pill" href="#${R}-aprender-${su}-${sl}">${vistas()?'Continuar':'Empezar a aprender'} ${G.arrow||''}</a><a class="ek-btn" href="#${R}-practicar">Practicar</a><a class="ek-btn" href="#${R}-atlas">Atlas</a></div></div></div>
+  <div class="ek-grid3">
+    ${card('Trazo del día',`<div class="ek-tod" id="ekTod"></div><div class="ek-row"><button class="ek-btn" id="ekTodB">¿Qué ritmo es? Ver respuesta</button></div><p class="ek-tod-r" id="ekTodR" hidden>Es <b>${esc(hoy.name)}</b>. <a href="#${R}-atlas-${hoy.id}">Estudiar en el atlas ›</a></p>`,4)}
+    ${card('Repaso de tus errores',obra('Aquí aparecerán los trazos que más fallas en Practicar, para repasarlos hoy.'),5)}
+    ${card('Mi colección',obra('Fotos de electrocardiogramas reales de tus guardias, con tu interpretación. Solo en esta tableta y sin datos del paciente.'),6)}
+  </div>
+  <div class="kids" style="margin-top:16px">${UNI.slice(0,4).map((u,k)=>kid(u,k)).join('')}</div>
+  <p class="ek-mas"><a href="#${R}-aprender">Ver las 10 unidades del curso ›</a></p></div>`;
+  new Escenario($('#ekTod'),{def:hoy.id,mini:true,barra:false,corazon:false,seed:new Date().getDate()+3});
+  $('#ekTodB').onclick=()=>{$('#ekTodR').hidden=false;$('#ekTodB').hidden=true;vib()};
+};
+const hechas=u=>UNI[u].ls.filter((_,l)=>P.vistas[lid(u,l)]).length;
+const kid=(u,k)=>{const U=UNI[k],h=hechas(k);return `<a class="card kid glass rise" style="--i:${Math.min(k,12)+5}" href="#${R}-aprender-${k}-${Math.min(h,U.ls.length-1)}"><span class="glow"></span><span class="sheen"></span><span class="ic">${icon(U.ic,22)}</span><div><b>${k+1}. ${esc(U.t)}</b><p>${h} de ${U.ls.length} lecciones</p></div><span class="go">${G.arrow}</span></a>`};
+
+const vAprender=el=>{
+  el.innerHTML=`<div class="cx">${head([['Aprender']],'Aprender','Diez unidades, de los conceptos básicos a los algoritmos de urgencia. Cada lección trae explicación, animación, práctica, mini examen y repaso en audio','aprender')}
+  <div class="ek-units">${UNI.map((U,u)=>{const h=hechas(u);return `<div class="cx-card glass rise ek-unit" style="--i:${Math.min(u,10)+3}"><div class="ek-uh"><span class="ek-un">${u+1}</span><div><h3>${esc(U.t)}</h3><small>${h} de ${U.ls.length} lecciones</small></div><span class="ek-bar1"><i style="width:${h/U.ls.length*100}%"></i></span></div>
+    <ol>${U.ls.map(([t],l)=>`<li><a href="#${R}-aprender-${u}-${l}" class="${P.vistas[lid(u,l)]?'ok':''}"><span class="chk">${P.vistas[lid(u,l)]?icon('<path d="M5 12l4 4 10-10"/>',13):''}</span>${esc(t)}</a></li>`).join('')}</ol></div>`}).join('')}</div></div>`;
+};
+
+const LTABS=['Explicación','Animación','Pruébalo tú','Mini examen','Audio'];
+const vLeccion=(el,u,l)=>{
+  const U=UNI[u];if(!U||!U.ls[l])return vAprender(el);const [t,def]=U.ls[l];
+  P.ultima=lid(u,l);guardar();
+  const ant=l>0?[u,l-1]:u>0?[u-1,UNI[u-1].ls.length-1]:null,sig=l<U.ls.length-1?[u,l+1]:u<UNI.length-1?[u+1,0]:null;
+  el.innerHTML=`<div class="cx ek-lec">${head([['Aprender',R+'-aprender'],[U.t]],t,`Unidad ${u+1} · Lección ${l+1} de ${U.ls.length}`,null)}
+  <div class="ek-esc rise" style="--i:3" id="ekEsc"></div>
+  <div class="cx-card glass rise ek-teo" style="--i:4"><div class="ek-ltabs" role="tablist">${LTABS.map((x,i)=>`<button role="tab" data-lt="${i}" class="${i?'':'on'}">${x}</button>`).join('')}</div>
+    <div class="ek-lbody" id="ekLB">${obra('El contenido de esta lección se escribe en la siguiente sesión de construcción.')}</div>
+    <div class="ek-lnav">${ant?`<a class="ek-btn" href="#${R}-aprender-${ant[0]}-${ant[1]}">‹ Anterior</a>`:'<span></span>'}<button class="pill" id="ekVista">${P.vistas[lid(u,l)]?'Vista ✓ · Seguir':'Marcar como vista y seguir'} ›</button></div></div></div>`;
+  new Escenario($('#ekEsc'),{def,clave:'l'+lid(u,l)});
+  el.querySelector('.ek-ltabs').onclick=e=>{const b=e.target.closest('[data-lt]');if(!b)return;el.querySelectorAll('[data-lt]').forEach(x=>x.classList.toggle('on',x===b))};
+  $('#ekVista').onclick=()=>{vib();P.vistas[lid(u,l)]=Date.now();guardar();if(sig)G.go(`${R}-aprender-${sig[0]}-${sig[1]}`);else{toast('¡Terminaste el curso!');G.go(R+'-progreso')}};
+};
+
+const MODOS=[['Casos clínicos','Expediente, monitor de signos vitales en vivo y cinco preguntas encadenadas: lectura, diagnóstico, conducta, fármaco y dosis, y complicación.','steth'],['Práctica rápida','Trazos al azar con opción múltiple, paso a paso o escribir el diagnóstico.','bolt'],['Modo examen','Estilo ENARM, sin pistas y con la explicación de cada opción al final.','doc'],['Contrarreloj','Cuantos trazos aciertes en 3 minutos.','timer'],['Guardia nocturna','El jefe final: casos seguidos, menos tiempo y 3 vidas.','moon']];
+const NIVELES=['Ritmos sinusales','Taquiarritmias y paro','Bloqueos','Isquemia e infarto','Electrolitos','Cavidades y síndromes','Marcapasos'];
+const vPracticar=el=>{
+  el.innerHTML=`<div class="cx">${head([['Practicar']],'Practicar','Niveles por tema con vidas, tiempo y pistas, más casos clínicos con contexto','practicar')}
+  <div class="ek-modes">${MODOS.map(([t,d,ic],i)=>`<div class="cx-card glass rise ek-mode" style="--i:${i+3}"><span class="ek-mi">${icon(ic,22)}</span><h3>${t}</h3><p>${d}</p>${obra()}</div>`).join('')}</div>
+  ${card('Niveles por tema',`<div class="ek-lvls">${NIVELES.map((n,i)=>`<span class="ek-lvl"><b>Nivel ${i+1}</b>${esc(n)}<i>☆☆☆</i></span>`).join('')}</div>`,9)}</div>`;
+};
+
+/* ---------- Atlas ---------- */
+const CATN={normal:'Normal',arr:'Arritmias',blq:'Bloqueos',isq:'Isquemia e infarto',elec:'Electrolitos y fármacos',otros:'Estructurales, síndromes y marcapasos'};
+let fCat='';
+const vAtlas=el=>{
+  el.innerHTML=`<div class="cx">${head([['Atlas']],'Atlas de patologías',`${M.DEFS.length} trazos con su ficha de estudio: fisiopatología, criterios, tratamiento y perla para el ENARM`,'atlas')}
+  <label class="sinput cx-search glass">${icon('search',18)}<input id="ekQ" type="search" placeholder="Fibrilación, Wenckebach, hiperpotasemia…" autocomplete="off" aria-label="Buscar patología"></label>
+  <div class="chips">${[['','Todas'],...Object.entries(CATN)].map(([k,t])=>`<button class="chip${k===fCat?' on':''}" data-cat="${k}">${t}</button>`).join('')}</div>
+  <div id="ekAL" class="ek-atl"></div></div>`;
+  const pinta=()=>{const q=norm($('#ekQ').value.trim());const L=M.DEFS.filter(d=>(!fCat||d.cat===fCat)&&(!q||norm(d.name+' '+(d.info&&d.info.def||'')).includes(q)));
+    $('#ekAL').innerHTML=L.length?L.map(d=>`<a class="ek-ai glass" href="#${R}-atlas-${d.id}"><span class="ek-dot" style="--c:${CATC[d.cat]}"></span><span><b>${esc(d.name)}</b><small>${esc(CATN[d.cat])}</small></span>${G.arrow}</a>`).join(''):`<p class="ek-mut">Sin resultados.</p>`};
+  $('#ekQ').oninput=pinta;el.querySelector('.chips').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;fCat=b.dataset.cat;el.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('on',x===b));pinta()};pinta();
+};
+const CATC={normal:'#34c759',arr:'#ff9f0a',blq:'#0a84ff',isq:'#ff3b30',elec:'#af52de',otros:'#5ac8fa'};
+const refTxt=k=>M.REFS[k]||k;
+const vFicha=(el,id)=>{
+  const d=BY[id];if(!d)return vAtlas(el);const i=d.info||{},cor=H.Corazon.MODO[d.id];
+  const sec=(t,b,ic)=>b?`<div class="ek-sec"><h4>${ic?icon(ic,16):''}${t}</h4>${b}</div>`:'';
+  el.innerHTML=`<div class="cx ek-lec">${head([['Atlas',R+'-atlas'],[d.name]],d.name,esc(CATN[d.cat]),null)}
+  <div class="ek-esc rise" style="--i:3" id="ekEsc"></div>
+  ${(d.params||[]).length?`<div class="cx-card glass rise ek-params" style="--i:4" id="ekPar">${d.params.map(q=>q.type==='select'?`<label><span>${esc(q.label)}</span><select data-p="${q.key}">${q.options.map(o=>`<option value="${o.v}"${o.v==q.def?' selected':''}>${esc(o.l)}</option>`).join('')}</select></label>`:`<label><span>${esc(q.label)} <b data-pv="${q.key}">${q.def}</b> ${esc(q.unit||'')}</span><input type="range" data-p="${q.key}" min="${q.min}" max="${q.max}" step="${q.step||1}" value="${q.def}"></label>`).join('')}</div>`:''}
+  <div class="cx-card glass rise ek-ficha" style="--i:5">
+    ${sec('Definición',i.def?`<p>${esc(i.def)}</p>`:'','book')}
+    ${sec('Criterios electrocardiográficos',i.crit?`<ul>${i.crit.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'','<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>')}
+    ${cor&&cor.arteria?sec('Cara y arteria',`<p>${cor.zona==='subendo'?'Isquemia subendocárdica difusa':'Cara '+cor.zona}; arteria responsable más probable: ${esc(cor.arteria)}.</p>`,'heart'):''}
+    ${sec('Causas',i.causas?`<p>${esc(i.causas)}</p>`:'','flask')}
+    ${sec('Conducta inicial',i.conducta?`<p>${esc(i.conducta)}</p>`:'','steth')}
+    ${i.perla?`<div class="ek-perla">${icon('star',16)}<div><b>Perla para el ENARM</b><p>${esc(i.perla)}</p></div></div>`:''}
+    ${obra('La ficha completa (epidemiología, fisiopatología, cuadro clínico, diferenciales con trazos lado a lado, estudios, tratamiento con dosis y enlace a Medicamentos, complicaciones y pronóstico) se agrega en las siguientes sesiones.')}
+    ${i.refs&&i.refs.length?`<div class="ek-refs"><b>Referencias</b><ol>${i.refs.map(r=>`<li>${esc(refTxt(r))}</li>`).join('')}</ol></div>`:''}
+  </div></div>`;
+  const E=new Escenario($('#ekEsc'),{def:d.id,clave:'a'+d.id});
+  const par=$('#ekPar');if(par){const vals={};par.addEventListener('input',e=>{const x=e.target.closest('[data-p]');if(!x)return;vals[x.dataset.p]=x.tagName==='SELECT'?+x.value:+x.value;const b=par.querySelector(`[data-pv="${x.dataset.p}"]`);if(b)b.textContent=x.value;clearTimeout(par._t);par._t=setTimeout(()=>E.setDef(d.id,vals),120)})}
+};
+
+const vHerr=el=>{
+  const L=[['Calibrador','Mide intervalos y voltajes sobre cualquier trazo (ya está en el escenario de cada lección).',''],['Calculadora de eje','Rueda hexaxial interactiva.',''],['Intervalo QT corregido','Bazett, Fridericia y Framingham, en Herramientas de GCHE2.','herramientas-t-qtc'],['Hipertrofia ventricular izquierda','Sokolow-Lyon y Cornell.',''],['Criterios de Sgarbossa','Infarto con bloqueo de rama izquierda o marcapasos.',''],['Escala CHA2DS2-VA','Riesgo de embolia en fibrilación auricular, en Herramientas de GCHE2.','herramientas-t-cha2ds2va'],['Algoritmos de urgencia','Taquicardia con pulso, bradicardia y paro.',''],['Comparador de trazos','Dos patologías lado a lado.',''],['Constructor de trazos','Alarga el PR, ensancha el QRS, sube el ST o cambia el potasio.',''],['Diferenciales por hallazgo','Toca un hallazgo y mira sus causas lado a lado.',''],['Glosario','Términos del electrocardiograma.',''],['Hoja de resumen imprimible','Lo esencial en una página.',''],['Mi colección','Tus electrocardiogramas reales de guardia.','']];
+  el.innerHTML=`<div class="cx">${head([['Herramientas']],'Herramientas del electrocardiograma','Para estudiar y para usar en la guardia','herramientas')}
+  <div class="ek-tools">${L.map(([t,d,h],i)=>h?`<a class="cx-card glass rise ek-tool" style="--i:${Math.min(i,12)+3}" href="#${h}"><h3>${t}</h3><p>${d}</p><span class="ek-go">Abrir ${G.arrow}</span></a>`:`<div class="cx-card glass rise ek-tool" style="--i:${Math.min(i,12)+3}"><h3>${t}</h3><p>${d}</p>${obra()}</div>`).join('')}</div></div>`;
+};
+const vProgreso=el=>{
+  el.innerHTML=`<div class="cx">${head([['Mi progreso']],'Mi progreso','Tu avance se guarda en la tableta y en tu cuenta de Google','progreso')}
+  <div class="ek-hero cx-card glass rise" style="--i:3">${anillo(pct())}<div><h3>${vistas()} de ${TOTAL} lecciones vistas</h3><div class="ek-pu">${UNI.map((U,u)=>{const h=hechas(u);return `<div><span>${u+1}. ${esc(U.t)}</span><span class="ek-bar1"><i style="width:${h/U.ls.length*100}%"></i></span><small>${h}/${U.ls.length}</small></div>`}).join('')}</div></div></div>
+  <div class="ek-grid3">${card('Precisión por tema',obra('Mapa de calor de aciertos y fallos, cuando juegues en Practicar.'),4)}${card('Logros y récords',obra('Estrellas, rachas y mejores puntuaciones.'),5)}${card('Tarjetas de repaso',obra('Tus trazos para repasar se suman a «Tarjetas por repasar» de Estudio.'),6)}</div></div>`;
+};
+const DOSIS=[['Atropina','1 miligramo intravenoso cada 3 a 5 minutos, máximo 3 miligramos (bradicardia sintomática).'],['Adenosina','6 miligramos intravenosos en bolo rápido; si no cede, 12 miligramos (taquicardia supraventricular estable).'],['Amiodarona','Taquicardia ventricular estable: 150 miligramos en 10 minutos. Paro cardiaco: 300 miligramos y después 150 miligramos.'],['Sulfato de magnesio','2 gramos intravenosos en torsade de pointes.'],['Gluconato de calcio al 10 %','10 a 30 mililitros en 2 a 5 minutos en hiperpotasemia con cambios electrocardiográficos.']];
+const vGuardia=el=>{
+  el.innerHTML=`<div class="cx">${head([['Modo guardia']],'Modo guardia','Algoritmos de urgencia y dosis verificadas, a un toque',null)}
+  <div class="ek-grid3">${['Taquicardia con pulso','Bradicardia','Paro cardiaco'].map((t,i)=>card(t,obra('Algoritmo navegable paso a paso según las guías 2025 de la Asociación Americana del Corazón.'),i+3)).join('')}</div>
+  ${card('Dosis verificadas (adulto)',`<div class="ek-dosis">${DOSIS.map(([f,d])=>`<div><b>${f}</b><p>${d}</p></div>`).join('')}</div><p class="ek-mut ek-fuente">Fuente: Asociación Americana del Corazón. Guías 2025 de reanimación, parte 9 (soporte vital avanzado en adultos) y parte 10 (circunstancias especiales).</p>`,6)}</div>`;
+};
+
+const show=(h,el)=>{el.style.cssText='--c:'+COL;const p=h.split('-').slice(1);
+  try{
+    if(!p.length)return vInicio(el);
+    if(p[0]==='aprender')return p.length>2?vLeccion(el,+p[1],+p[2]):vAprender(el);
+    if(p[0]==='practicar')return vPracticar(el);
+    if(p[0]==='atlas')return p[1]?vFicha(el,p.slice(1).join('-')):vAtlas(el);
+    if(p[0]==='herramientas')return vHerr(el);
+    if(p[0]==='progreso')return vProgreso(el);
+    if(p[0]==='guardia')return vGuardia(el);
+    vInicio(el);
+  }catch(e){console.error(e);el.innerHTML=`<div class="cx">${head([],'Algo salió mal',esc(e.message),null)}</div>`}};
+
+window.KX={owns,show,unir,Escenario,UNI,progreso:()=>({vistas:vistas(),total:TOTAL,pct:pct()})};
+const h0=location.hash.slice(1);if(owns(h0))G.route();
+})();

@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="consultas.css">
+<link rel="stylesheet" href="ecg.css">
 <style>
 /* VOICE clínico y sereno, como una app de Apple, con movimiento elegante y vivo
    IDEA consultorio de bolsillo: un latido que se vuelve GCHE2, red neuronal viva de fondo, herramientas a los lados
@@ -349,6 +350,11 @@ h1{margin:0;font-weight:600;font-size:clamp(34px,5.4vw,62px);line-height:1.05;le
 @media(min-width:1000px){.mods{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.phs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1280px){:root:not(.pcol) .mods{grid-template-columns:repeat(2,minmax(0,1fr))}:root:not(.pcol) .phs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1500px){:root:not(.pcol) .mods{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mods.m5{grid-template-columns:repeat(6,minmax(0,1fr))}.mods.m5>.mod{grid-column:span 2}.mods.m5>.mod:nth-child(-n+2){grid-column:span 3}
+@media(min-width:1000px){.mods.m5{grid-template-columns:repeat(5,minmax(0,1fr))}.mods.m5>.mod,.mods.m5>.mod:nth-child(-n+2){grid-column:auto}}
+@media(min-width:1280px){:root:not(.pcol) .mods.m5{grid-template-columns:repeat(6,minmax(0,1fr))}:root:not(.pcol) .mods.m5>.mod{grid-column:span 2}:root:not(.pcol) .mods.m5>.mod:nth-child(-n+2){grid-column:span 3}}
+@media(min-width:1500px){:root:not(.pcol) .mods.m5{grid-template-columns:repeat(5,minmax(0,1fr))}:root:not(.pcol) .mods.m5>.mod,:root:not(.pcol) .mods.m5>.mod:nth-child(-n+2){grid-column:auto}}
+@media(max-width:600px){.mods.m5{grid-template-columns:repeat(2,minmax(0,1fr))}.mods.m5>.mod,.mods.m5>.mod:nth-child(-n+2){grid-column:auto}.mods.m5>.mod:last-child{grid-column:1/-1}}
 @media(max-width:860px){.search span,.search kbd{display:none}.search{flex:none;width:40px;padding:0;justify-content:center;margin:0 0 0 auto}.ib[data-t] span{display:none}}
 @media(max-width:520px){.phs{grid-template-columns:minmax(0,1fr)}.ib{min-width:36px;padding:0 7px}.logo{font-size:16px}.ill{display:none}}
 @media(max-width:420px){.mod p{display:none}.mod h2{font-size:18px}}
@@ -409,7 +415,7 @@ h1{margin:0;font-weight:600;font-size:clamp(34px,5.4vw,62px);line-height:1.05;le
         <h1 class="rise" style="--i:1" id="greet">Buenos días, bienvenido <span>Dr. Genaro</span></h1>
         <p class="lead rise" style="--i:2">Elige por dónde empezar.</p>
         <div class="pins rise" style="--i:3" id="pins"></div>
-        <div class="mods" id="mods"></div>
+        <div class="mods m5" id="mods"></div>
         <div class="tilesec"><div class="sec rise" style="--i:9"><h3>Resumen del día</h3><small>Se llenará con tus datos</small></div><div class="tiles" id="tiles"></div></div>
         <div class="foot rise" style="--i:14"><span>Versión 1.14.0 · Consultas, Medicamentos, Herramientas y Estudio, con tus materias, tus cursos y tus Guías de Práctica Clínica, ya funcionan.</span><span class="netst" id="netst">Guardado · En línea</span></div>
       </section>
@@ -455,6 +461,7 @@ const I={
   consultas:'<path d="M9 3h6v3H9z"/><path d="M15 4.5h2.5A1.5 1.5 0 0 1 19 6v13.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5V6a1.5 1.5 0 0 1 1.5-1.5H9"/><path d="M12 10.5v6M9 13.5h6"/>',
   medicamentos:'<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="m9.2 8.6 6.2 6.8"/>',
   estudio:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
+  electrocardiograma:'<path d="M12 20.5s-8-4.6-8-10.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.9c0 6-8 10.6-8 10.6z"/><path d="M6.5 12.5h3l1.5-2.5 2 4 1.5-2h3"/>',
   herramientas:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/>',
   cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   person:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -533,12 +540,13 @@ const MODS={
     L('Progreso','Avance, aciertos y racha',['Aquí iría tu avance por materia','Aquí irían tus temas débiles','Aquí iría tu racha']),
     L('Cuaderno','Todas tus notas',['Aquí irían tus notas por materia'])
   ],['Aquí iría el tema que toca hoy']),{c:'#8668ff'}),
+  electrocardiograma:Object.assign(N('Electrocardiograma','Aprender a leerlo, atlas de patologías y casos clínicos',[],[]),{c:'#ff3b30'}),
   herramientas:Object.assign(N('Herramientas','Escalas, calculadoras e interpretadores',[
     L('Buscador','Encuentra cualquier herramienta',['Aquí iría la búsqueda de herramientas']),
     ...CATS.map(c=>c==='Urgencias'?N(c,'Escalas y calculadoras',[L('Escala de Glasgow','Ejemplo de herramienta',['Aquí iría la vista previa','Aquí iría la ventana flotante para capturar','Aquí iría el resultado con interpretación','Aquí iría Agregar a la nota'])],['Aquí irían las herramientas de urgencias']):L(c,'Escalas y calculadoras',['Aquí irían las herramientas de '+c.toLowerCase(),'Aquí iría la ventana flotante con Agregar a la nota']))
   ],['Aquí irían tus favoritos y recientes']),{c:'#ed6300'})
 };
-const ORDER=['consultas','medicamentos','estudio','herramientas'];
+const ORDER=['consultas','medicamentos','estudio','electrocardiograma','herramientas'];
 const resolve=h=>{const parts=h.split('-'),id=parts[0],m=MODS[id];if(!m)return null;let node=m;const trail=[[m.t,id]];for(let k=1;k<parts.length;k++){const n=node.kids[+parts[k]];if(!n)break;node=n;trail.push([n.t,parts.slice(0,k+1).join('-')])}return{id,m,node,trail,h:trail[trail.length-1][1]}};
 const INDEX=[];const walk=(n,h,id,path)=>{INDEX.push({t:n.t,h,id,path});n.kids.forEach((k,i)=>walk(k,h+'-'+i,id,path.concat(n.t)))};ORDER.forEach(id=>walk(MODS[id],id,id,[]));
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -547,6 +555,7 @@ const ILL={
   consultas:'<svg viewBox="0 0 140 104" class="ill" aria-hidden="true"><rect x="6" y="14" width="128" height="76" rx="18" fill="currentColor" opacity=".08"/><path class="ecg" d="M14 60h26l8-18 10 34 10-46 8 30h50" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path class="hb" d="M100 34s-10-6-10-13a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 7-10 13-10 13z" fill="#ff3b30"/></svg>',
   medicamentos:'<svg viewBox="0 0 140 104" class="ill" aria-hidden="true"><g class="cap"><rect x="34" y="38" width="72" height="28" rx="14" fill="currentColor" opacity=".9"/><path d="M70 38h22a14 14 0 0 1 0 28H70z" fill="#fff" opacity=".85"/></g><path class="spk" d="M24 24l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffb829"/><path class="spk" style="animation-delay:.8s" d="M116 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#8668ff"/></svg>',
   estudio:'<svg viewBox="0 0 140 104" class="ill" aria-hidden="true"><path d="M70 26c-12-8-30-8-44-4v58c14-4 32-4 44 4z" fill="currentColor" opacity=".18"/><path d="M70 26c12-8 30-8 44-4v58c-14-4-32-4-44 4z" fill="currentColor" opacity=".3"/><path class="page" d="M70 28c10-6 24-6 36-3v52c-12-3-26-3-36 3z" fill="currentColor" opacity=".75"/><path d="M70 26v58" stroke="currentColor" stroke-width="2.5"/></svg>',
+  electrocardiograma:'<svg viewBox="0 0 140 104" class="ill" aria-hidden="true"><rect x="8" y="16" width="124" height="72" rx="16" fill="currentColor" opacity=".1"/><path class="ecg" d="M16 58h22l6-12 8 26 9-40 7 26h52" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path class="hb" d="M100 34s-10-6-10-13a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 7-10 13-10 13z" fill="#ff3b30"/></svg>',
   herramientas:'<svg viewBox="0 0 140 104" class="ill" aria-hidden="true"><rect x="44" y="8" width="52" height="88" rx="12" fill="currentColor" opacity=".16"/><rect x="52" y="16" width="36" height="16" rx="5" fill="currentColor" opacity=".55"/>'+[0,1,2].map(r=>[0,1,2].map(c=>`<rect class="key" style="animation-delay:${(r*3+c)*.22}s" x="${52+c*13}" y="${40+r*16}" width="10" height="11" rx="3" fill="currentColor"/>`).join('')).join('')+'</svg>'
 };
 const TILES=[['Citas de hoy','consultas-0'],['Siguiente bloque de estudio','estudio-0'],['Tarjetas por repasar','estudio-3'],['Racha de estudio','estudio-6']];
@@ -765,9 +774,9 @@ const route=()=>{
   const h=location.hash.slice(1),r=resolve(h),pr=$('#prog');
   pr.classList.remove('go');pr.offsetHeight;if(!reduced)pr.classList.add('go');
   $$('.view').forEach(v=>v.classList.remove('on'));
-  window.CX&&CX.flush();const cxo=!!(window.CX&&CX.owns(h)),hxo=!cxo&&!!(window.HX&&HX.owns(h)),mxo=!cxo&&!hxo&&!!(window.MX&&MX.owns(h));const exo=!cxo&&!hxo&&!mxo&&!!(window.EX&&EX.owns(h));const sxo=!cxo&&!hxo&&!mxo&&!exo&&!!(window.SX&&SX.owns(h));
-  if(cxo){CX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(hxo){HX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(mxo){MX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(exo){EX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(sxo){SX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(r){render(r);$('#v-page').classList.add('on')}else{renderPins();const v=$('#v-home');v.classList.add('on');restart(v)}
-  const ctx=cxo?'consultas':hxo?'herramientas':mxo?'medicamentos':exo||sxo?'estudio':r?r.id:'inicio';
+  window.CX&&CX.flush();const cxo=!!(window.CX&&CX.owns(h)),hxo=!cxo&&!!(window.HX&&HX.owns(h)),mxo=!cxo&&!hxo&&!!(window.MX&&MX.owns(h));const kxo=!cxo&&!hxo&&!mxo&&!!(window.KX&&KX.owns(h));const exo=!cxo&&!hxo&&!mxo&&!kxo&&!!(window.EX&&EX.owns(h));const sxo=!cxo&&!hxo&&!mxo&&!kxo&&!exo&&!!(window.SX&&SX.owns(h));
+  if(cxo){CX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(hxo){HX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(mxo){MX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(kxo){KX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(exo){EX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(sxo){SX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(r){render(r);$('#v-page').classList.add('on')}else{renderPins();const v=$('#v-home');v.classList.add('on');restart(v)}
+  const ctx=cxo?'consultas':hxo?'herramientas':mxo?'medicamentos':kxo?'electrocardiograma':exo||sxo?'estudio':r?r.id:'inicio';
   $$('.nav a,.tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.n===ctx));moveInd();moveTab();
   const nc=LAYOUT[ctx]?ctx:'otro';if(nc!==pctx){pctx=nc;ptab=Object.keys(LAYOUT[nc])[0];editing=false}renderPanel();
   scrollTo({top:0,behavior:'auto'});
@@ -997,7 +1006,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
   }).catch(()=>{});
 }
-window.G={$,$$,icon,toast,openSheet,closeSheet,go,route,vib,store,PEND,renderPanel,closeSides,arrow,ILL,isPinned:h=>pins.includes(h)};
+window.G={$,$$,icon,toast,openSheet,closeSheet,go,route,vib,store,PEND,hold,release,renderPanel,closeSides,arrow,ILL,isPinned:h=>pins.includes(h)};
 const fontsReady=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
 fontsReady.then(startIntro);
 }
@@ -1022,6 +1031,9 @@ fontsReady.then(startIntro);
 <script src="buscador.js"></script>
 <script src="estudio-libros.js"></script>
 <script src="estudio-lectura.js"></script>
+<script src="ecg-motor.js"></script>
+<script src="ecg-corazon.js"></script>
+<script src="ecg.js"></script>
 <script>{const cargar=()=>{if(window.__nube)return;window.__nube=1;const t=document.createElement('script');t.type='module';t.src='nube.js';document.body.appendChild(t)};setTimeout(cargar,2300);document.getElementById('start').addEventListener('click',cargar)}</script>
 </body>
 </html>

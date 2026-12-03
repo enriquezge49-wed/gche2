@@ -49,6 +49,14 @@ const card=(t,body,i,cl)=>`<div class="cx-card glass rise ${cl||''}" style="--i:
 const obra=t=>`<div class="ek-obra">${icon('<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>',18)}<span>${t||'En construcción dentro de esta actualización.'}</span></div>`;
 const anillo=(p,s)=>`<div class="ek-ring" style="--p:${p};--s:${s||112}px"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" class="b"/><circle cx="18" cy="18" r="15.9" class="f" style="stroke-dasharray:${p} 100"/></svg><span><b>${p}%</b><small>del curso</small></span></div>`;
 
+/* trazos especiales: eje a la medida (rueda hexaxial) y cables de los brazos invertidos */
+const rotar=(m,d)=>{const c=Math.cos(d),s=Math.sin(d),r=v=>[v[0]*c-v[1]*s,v[0]*s+v[1]*c,v[2]];m.qrs.forEach(q=>q.v=r(q.v));m.tw.v=r(m.tw.v);if(m.st)m.st.v=r(m.st.v);return m};
+const EJE0=(()=>{const m=M.normalMorph();let x=0,y=0;m.qrs.forEach(q=>{x+=q.a*q.v[0];y+=q.a*q.v[1]});return Math.atan2(y,x)})();
+const DEJE={};
+const defEje=ang=>DEJE[ang]||(DEJE[ang]={id:'eje',cat:'normal',name:'Eje de '+ang+' grados',params:[],info:{},rhythm:g=>M.sinus(g,{rate:()=>70}),morph:()=>rotar(M.normalMorph(),ang*Math.PI/180-EJE0)});
+class GenInv extends M.Gen{value(t,o){super.value(t,o);const a=o[0],b=o[1],c=o[2],r=o[3],l=o[4];o[0]=-a;o[1]=c;o[2]=b;o[3]=l;o[4]=r;return o}}
+const resolverDef=x=>typeof x==='object'&&x?x:typeof x==='string'&&x.startsWith('@eje:')?defEje(+x.slice(5)):(BY[x]||BY.normal);
+
 /* ======================================================================
    ESCENARIO: trazo de 12 derivaciones + corazón animado + herramientas
    ====================================================================== */
@@ -96,9 +104,9 @@ class Escenario{
     ACT.add(this);arranca();
   }
   fin(){ACT.delete(this);this.ro&&this.ro.disconnect()}
-  setDef(id,params){
-    this.def=BY[id]||BY.normal;this.params=Object.assign({},params||{});
-    this.gen=new M.Gen(this.def,this.params,this.o.seed);this.v.setGen(this.gen);if(this.cor)this.cor.setDef(this.def);
+  setDef(id,params,extra){
+    this.def=resolverDef(id);this.params=Object.assign({},params||{});this.inv=!!(extra&&extra.inv);this.llave=JSON.stringify([id,this.params,this.inv]);
+    this.gen=new (this.inv?GenInv:M.Gen)(this.def,this.params,this.o.seed);this.v.setGen(this.gen);if(this.cor)this.cor.setDef(this.def);
     this.tau=0;this.cal=null;this.fijo=null;this.pop.hidden=true;this.acomoda(true);
   }
   maxH(){return this.o.maxH||(this.o.mini?150:Math.max(260,Math.min(innerHeight*.56,540)))}
@@ -138,7 +146,7 @@ class Escenario{
       if(this.modo==='cal'&&this.cal&&e.buttons){this.cal.x2=x;this.cal.y2=y;this.ovSucio=true}});
     const suelta=e=>{const [x,y]=xy(e);
       if(this.modo==='dib'&&trazo){trazo=null;this.guardaDib();return}
-      if(this.modo==='cal')return;
+      if(this.modo==='cal'){if(this.cal&&this.o.alMedir){const dx=Math.abs(this.cal.x2-this.cal.x1);if(dx>2)this.o.alMedir(Math.round(dx/this.v.pxmm/this.v.speed*1000),Math.abs(this.cal.y2-this.cal.y1)/this.v.pxmm)}return}
       if(ini&&Math.hypot(x-ini.x,y-ini.y)<12)this.explica(x,y);ini=null};
     cvw.addEventListener('pointerup',suelta);cvw.addEventListener('pointercancel',()=>{ini=null;trazo=null});
     cvw.addEventListener('touchmove',e=>{if(this.modo!=='ver')e.preventDefault()},{passive:false});
@@ -161,7 +169,7 @@ class Escenario{
     const t=this.tiempoEn(x);if(t==null||t<0.05)return;const lead=this.v.hit(x,y);if(lead==null)return;
     if(!this.cor)return;const f=this.cor.fase(this.gen,t);
     const [cara,cc]=CARA_DE(lead);const esTira=(y/this.v.pxmm-this.v.topMM)/this.v.rowMM>=this.v.rows.length;
-    this.fijo={t,x,y,hasta:performance.now()+6000,f};this.ovSucio=true;vib(6);
+    this.fijo={t,x,y,hasta:performance.now()+6000,f};this.ovSucio=true;vib(6);if(this.o.alTocar)this.o.alTocar(f,lead,t);
     const r=this.cv.getBoundingClientRect(),px=x*r.width/this.v.W,py=y*r.height/this.v.H;
     this.pop.innerHTML=`<button class="x" aria-label="Cerrar">${icon('<path d="M6 6l12 12M18 6 6 18"/>',14)}</button><span class="ek-tag" style="--c:${f.col}">${esc(f.nombre)}</span><p>${esc(f.desc)}</p><small>Derivación <b>${M.LEAD_LABEL[lead]}</b>${esTira?' (tira de ritmo)':''}${cara?` · <span style="color:${cc}">${cara.includes(':')?esc(cara):'cara '+esc(cara.toLowerCase())}</span>`:''}</small>`;
     this.pop.hidden=false;const w=this.pop.offsetWidth,W=r.width;this.pop.style.left=Math.max(6,Math.min(W-w-6,px-w/2))+'px';this.pop.style.top=(py+18+this.pop.offsetHeight>r.height+60?Math.max(4,py-this.pop.offsetHeight-14):py+16)+'px';
@@ -282,10 +290,14 @@ const vLeccion=(el,u,l)=>{
   el.innerHTML=`<div class="cx ek-lec">${head([['Aprender',R+'-aprender'],[U.t]],t,`Unidad ${u+1} · Lección ${l+1} de ${U.ls.length}`,null)}
   <div class="ek-esc rise" style="--i:3" id="ekEsc"></div>
   <div class="cx-card glass rise ek-teo" style="--i:4"><div class="ek-ltabs" role="tablist">${LTABS.map((x,i)=>`<button role="tab" data-lt="${i}" class="${i?'':'on'}">${x}</button>`).join('')}</div>
-    <div class="ek-lbody" id="ekLB">${obra('El contenido de esta lección se escribe en la siguiente sesión de construcción.')}</div>
+    <div class="ek-lbody" id="ekLB"></div>
     <div class="ek-lnav">${ant?`<a class="ek-btn" href="#${R}-aprender-${ant[0]}-${ant[1]}">‹ Anterior</a>`:'<span></span>'}<button class="pill" id="ekVista">${P.vistas[lid(u,l)]?'Vista ✓ · Seguir':'Marcar como vista y seguir'} ›</button></div></div></div>`;
-  new Escenario($('#ekEsc'),{def,clave:'l'+lid(u,l)});
-  el.querySelector('.ek-ltabs').onclick=e=>{const b=e.target.closest('[data-lt]');if(!b)return;el.querySelectorAll('[data-lt]').forEach(x=>x.classList.toggle('on',x===b))};
+  const E=new Escenario($('#ekEsc'),{def,clave:'l'+lid(u,l)});
+  const C=window.ECGL&&ECGL.L[u]&&ECGL.L[u][l],lb=$('#ekLB');
+  const abre=i=>{el.querySelectorAll('[data-lt]').forEach(x=>x.classList.toggle('on',+x.dataset.lt===i));if(window.speechSynthesis)speechSynthesis.cancel();
+    if(!C||!window.KXL){lb.innerHTML=obra('El contenido de esta lección se escribe en las siguientes sesiones de construcción.');return}
+    KXL.tab(i,lb,C,E,{u,l,def,clave:lid(u,l)})};
+  el.querySelector('.ek-ltabs').onclick=e=>{const b=e.target.closest('[data-lt]');if(b){vib();abre(+b.dataset.lt)}};abre(0);
   $('#ekVista').onclick=()=>{vib();P.vistas[lid(u,l)]=Date.now();guardar();if(sig)G.go(`${R}-aprender-${sig[0]}-${sig[1]}`);else{toast('¡Terminaste el curso!');G.go(R+'-progreso')}};
 };
 
@@ -360,6 +372,6 @@ const show=(h,el)=>{el.style.cssText='--c:'+COL;const p=h.split('-').slice(1);
     vInicio(el);
   }catch(e){console.error(e);el.innerHTML=`<div class="cx">${head([],'Algo salió mal',esc(e.message),null)}</div>`}};
 
-window.KX={owns,show,unir,Escenario,UNI,progreso:()=>({vistas:vistas(),total:TOTAL,pct:pct()})};
+window.KX={owns,show,unir,Escenario,UNI,P:()=>P,guardar,obra,esc,BY,defEje,progreso:()=>({vistas:vistas(),total:TOTAL,pct:pct()})};
 const h0=location.hash.slice(1);if(owns(h0))G.route();
 })();

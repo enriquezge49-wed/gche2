@@ -94,7 +94,7 @@ class Escenario{
       ${mini||!this.o.barra?'':`<p class="ek-hint">${icon('<path d="M9 11V6a2 2 0 0 1 4 0v5M13 10a2 2 0 0 1 4 0v2M9 11a2 2 0 0 0-4 0v3a7 7 0 0 0 7 7h1a6 6 0 0 0 6-6v-3"/>',16)}<span>Toca cualquier punto del trazo para saber qué onda es y qué parte del corazón se está activando.</span></p>`}
     </div>`;
     this.root=host.firstElementChild;this.cv=this.root.querySelector('.ek-c');this.ov=this.root.querySelector('.ek-ov');this.dc=this.root.querySelector('.ek-dib');this.pop=this.root.querySelector('.ek-pop');
-    this.v=new M.ECGView(this.cv,mini?{single:1,dur:this.o.dur||5,rowMM:22,strip:false}:{strip:true,stripLead:1});
+    this.v=new M.ECGView(this.cv,mini?{single:this.o.lead??1,dur:this.o.dur||5,rowMM:22,strip:false}:{strip:true,stripLead:1});
     this.v.style=mini?'monitor':(P.estilo||(document.documentElement.classList.contains('dark')?'monitor':'paper'));
     if(!mini){this.cor=new H.Corazon(this.root.querySelector('.ek-hh'));this.root.classList.toggle('sin-cor',!P.corazon)}
     this.trazos=[];this.color='#ff3b30';
@@ -334,24 +334,36 @@ const vAtlas=el=>{
 };
 const CATC={normal:'#34c759',arr:'#ff9f0a',blq:'#0a84ff',isq:'#ff3b30',elec:'#af52de',otros:'#5ac8fa'};
 const refTxt=k=>M.REFS[k]||k;
+const medEnlace=n=>{const X=window.MXD;if(!X)return '';const base=n.split(' (')[0].trim(),id=X.slug(base),f=X.FICHAS&&X.FICHAS[id];if(!f)return '';
+  return ` <a class="ek-medl" href="#medicamentos-f-${id}">Ficha</a>${f.calc?` <a class="ek-medl" href="#medicamentos-calc-${id}">Calculadora</a>`:''}`};
 const vFicha=(el,id)=>{
-  const d=BY[id];if(!d)return vAtlas(el);const i=d.info||{},cor=H.Corazon.MODO[d.id];
+  const d=BY[id];if(!d)return vAtlas(el);const i=d.info||{},cor=H.Corazon.MODO[d.id],F=(window.ECGF&&ECGF.F[d.id])||{},GP=window.ECGF?ECGF.GPC:{};
   const sec=(t,b,ic)=>b?`<div class="ek-sec"><h4>${ic?icon(ic,16):''}${t}</h4>${b}</div>`:'';
+  const p=x=>x?`<p>${esc(x)}</p>`:'';const gpc=F.gpc&&GP[F.gpc];
   el.innerHTML=`<div class="cx ek-lec">${head([['Atlas',R+'-atlas'],[d.name]],d.name,esc(CATN[d.cat]),null)}
   <div class="ek-esc rise" style="--i:3" id="ekEsc"></div>
   ${(d.params||[]).length?`<div class="cx-card glass rise ek-params" style="--i:4" id="ekPar">${d.params.map(q=>q.type==='select'?`<label><span>${esc(q.label)}</span><select data-p="${q.key}">${q.options.map(o=>`<option value="${o.v}"${o.v==q.def?' selected':''}>${esc(o.l)}</option>`).join('')}</select></label>`:`<label><span>${esc(q.label)} <b data-pv="${q.key}">${q.def}</b> ${esc(q.unit||'')}</span><input type="range" data-p="${q.key}" min="${q.min}" max="${q.max}" step="${q.step||1}" value="${q.def}"></label>`).join('')}</div>`:''}
   <div class="cx-card glass rise ek-ficha" style="--i:5">
-    ${sec('Definición',i.def?`<p>${esc(i.def)}</p>`:'','book')}
-    ${sec('Criterios electrocardiográficos',i.crit?`<ul>${i.crit.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'','<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>')}
-    ${cor&&cor.arteria?sec('Cara y arteria',`<p>${cor.zona==='subendo'?'Isquemia subendocárdica difusa':'Cara '+cor.zona}; arteria responsable más probable: ${esc(cor.arteria)}.</p>`,'heart'):''}
-    ${sec('Causas',i.causas?`<p>${esc(i.causas)}</p>`:'','flask')}
-    ${sec('Conducta inicial',i.conducta?`<p>${esc(i.conducta)}</p>`:'','steth')}
+    <nav class="ek-indice">${['Definición','Fisiopatología','Clínica','Criterios','Diferencial','Estudios','Tratamiento','Complicaciones'].map((t,k)=>`<a href="#" data-ir="${k}">${t}</a>`).join('')}</nav>
+    <div data-s="0">${sec('Definición y epidemiología',p(i.def)+p(F.epi),'book')}</div>
+    <div data-s="1">${sec('Fisiopatología',p(F.fis),'heart')}</div>
+    ${cor&&cor.arteria?sec('Cara y arteria',`<p>${cor.zona==='subendo'?'Isquemia subendocárdica difusa':cor.zona==='derecho'?'Tracto de salida del ventrículo derecho':'Cara '+cor.zona}${cor.arteria?'; arteria responsable más probable: '+esc(cor.arteria):''}.</p>`,'heart'):''}
+    ${sec('Causas y factores de riesgo',p(i.causas),'flask')}
+    <div data-s="2">${sec('Cuadro clínico',p(F.cli),'steth')}</div>
+    <div data-s="3">${sec('Criterios electrocardiográficos',i.crit?`<ul>${i.crit.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'','<path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/>')}</div>
+    <div data-s="4">${F.dif&&F.dif.length?sec('Diagnóstico diferencial',`<p class="ek-mut">Compara los trazos lado a lado; la derivación mostrada es la que más ayuda a distinguirlos.</p><div class="ek-difs">${F.dif.map(([x,l,why],k)=>`<div class="ek-dif"><a href="#${R}-atlas-${x}"><b>${esc(BY[x]?BY[x].name:x)}</b> · ${M.LEAD_LABEL[l]}</a><div class="ek-difc" id="ekDf${k}"></div><p>${esc(why)}</p></div>`).join('')}</div>`,'swap'):''}</div>
+    <div data-s="5">${sec('Estudios complementarios',p(F.est),'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>')}</div>
+    <div data-s="6">${sec('Tratamiento (adulto)',`${F.ini||i.conducta?`<p><b>Medidas iniciales.</b> ${esc(F.ini||i.conducta)}</p>`:''}${F.ini&&i.conducta?`<p class="ek-mut"><b>En resumen:</b> ${esc(i.conducta)}</p>`:''}
+      ${F.far&&F.far.length?`<div class="ek-far">${F.far.map(([n,ds])=>`<div><b>${esc(n)}</b>${medEnlace(n)}<p>${esc(ds)}</p></div>`).join('')}</div>`:''}${F.def?`<p><b>Tratamiento definitivo.</b> ${esc(F.def)}</p>`:''}`,'rx')}</div>
+    <div data-s="7">${sec('Complicaciones y pronóstico',p(F.com),'<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>')}</div>
     ${i.perla?`<div class="ek-perla">${icon('star',16)}<div><b>Perla para el ENARM</b><p>${esc(i.perla)}</p></div></div>`:''}
-    ${obra('La ficha completa (epidemiología, fisiopatología, cuadro clínico, diferenciales con trazos lado a lado, estudios, tratamiento con dosis y enlace a Medicamentos, complicaciones y pronóstico) se agrega en las siguientes sesiones.')}
-    ${i.refs&&i.refs.length?`<div class="ek-refs"><b>Referencias</b><ol>${i.refs.map(r=>`<li>${esc(refTxt(r))}</li>`).join('')}</ol></div>`:''}
+    ${gpc?`<a class="ek-gpc" href="${gpc[1]}" target="_blank" rel="noopener">${icon('doc',16)}<span><b>Guía de Práctica Clínica</b>${esc(gpc[0])}</span></a>`:''}
+    <div class="ek-refs"><b>Referencias</b><ol>${[...(i.refs||[]).map(refTxt),'Manual CTO de Medicina y Cirugía. 14.ª edición. Cardiología.',...(gpc?[gpc[0]+'.']:[])].map(r=>`<li>${esc(r)}</li>`).join('')}</ol></div>
   </div></div>`;
   const E=new Escenario($('#ekEsc'),{def:d.id,clave:'a'+d.id});
-  const par=$('#ekPar');if(par){const vals={};par.addEventListener('input',e=>{const x=e.target.closest('[data-p]');if(!x)return;vals[x.dataset.p]=x.tagName==='SELECT'?+x.value:+x.value;const b=par.querySelector(`[data-pv="${x.dataset.p}"]`);if(b)b.textContent=x.value;clearTimeout(par._t);par._t=setTimeout(()=>E.setDef(d.id,vals),120)})}
+  (F.dif||[]).forEach(([x,l],k)=>{const h=$('#ekDf'+k);if(h)new Escenario(h,{def:x,mini:true,barra:false,corazon:false,lead:l,dur:4,seed:7+k})});
+  el.querySelector('.ek-indice').onclick=e=>{const a=e.target.closest('[data-ir]');if(!a)return;e.preventDefault();const t=el.querySelector(`[data-s="${a.dataset.ir}"]`);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};
+  const par=$('#ekPar');if(par){const vals={};par.addEventListener('input',e=>{const x=e.target.closest('[data-p]');if(!x)return;vals[x.dataset.p]=+x.value;const b=par.querySelector(`[data-pv="${x.dataset.p}"]`);if(b)b.textContent=x.value;clearTimeout(par._t);par._t=setTimeout(()=>E.setDef(d.id,vals),120)})}
 };
 
 const vHerr=el=>{

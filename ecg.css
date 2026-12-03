@@ -242,3 +242,18 @@
 .ek-ai2.on{box-shadow:0 0 0 2px #ff3b30}.ek-ai2 p{margin:4px 0 0;font-size:14.5px;color:var(--ink2)}
 .ek-play{flex:none;width:36px;height:36px;border-radius:50%;background:#ff3b30;color:#fff;display:flex;align-items:center;justify-content:center}
 @media(max-width:760px){.ek-pot,.ek-torso,.ek-eje,.ek-qtc,.ek-red{grid-template-columns:minmax(0,1fr)}.ek-lgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* ficha completa del atlas */
+.ek-indice{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.ek-indice a{padding:6px 12px;border-radius:980px;background:var(--ctrl);font-size:13px;font-weight:600}
+.ek-difs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:8px}
+.ek-dif{padding:10px;border-radius:14px;background:var(--ctrl)}
+.ek-dif>a{display:block;font-size:14px;margin-bottom:6px;color:var(--link)}
+.ek-dif p{margin:6px 0 0;font-size:13.5px;line-height:1.4}
+.ek-difc{border-radius:10px;overflow:hidden}
+.ek-far{display:grid;gap:8px;margin:8px 0 10px}
+.ek-far>div{padding:10px 12px;border-radius:14px;background:var(--ctrl)}
+.ek-far p{margin:3px 0 0;font-size:14px}
+.ek-medl{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:980px;background:color-mix(in srgb,#03aa49 16%,transparent);color:#03803a;font-size:12px;font-weight:700}
+.ek-gpc{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#0a84ff 10%,transparent);font-size:14px}
+.ek-gpc span{display:flex;flex-direction:column}.ek-gpc b{color:var(--link)}
+.ek-sec,[data-s]{scroll-margin-top:calc(var(--barh,64px) + 12px)}

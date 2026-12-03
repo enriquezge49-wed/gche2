@@ -367,9 +367,9 @@ const vFicha=(el,id)=>{
 };
 
 const vHerr=el=>{
-  const L=[['Calibrador','Mide intervalos y voltajes sobre cualquier trazo (ya está en el escenario de cada lección).',''],['Calculadora de eje','Rueda hexaxial interactiva.',''],['Intervalo QT corregido','Bazett, Fridericia y Framingham, en Herramientas de GCHE2.','herramientas-t-qtc'],['Hipertrofia ventricular izquierda','Sokolow-Lyon y Cornell.',''],['Criterios de Sgarbossa','Infarto con bloqueo de rama izquierda o marcapasos.',''],['Escala CHA2DS2-VA','Riesgo de embolia en fibrilación auricular, en Herramientas de GCHE2.','herramientas-t-cha2ds2va'],['Algoritmos de urgencia','Taquicardia con pulso, bradicardia y paro.',''],['Comparador de trazos','Dos patologías lado a lado.',''],['Constructor de trazos','Alarga el PR, ensancha el QRS, sube el ST o cambia el potasio.',''],['Diferenciales por hallazgo','Toca un hallazgo y mira sus causas lado a lado.',''],['Glosario','Términos del electrocardiograma.',''],['Hoja de resumen imprimible','Lo esencial en una página.',''],['Mi colección','Tus electrocardiogramas reales de guardia.','']];
+  const L=[['Calculadora de eje','Rueda hexaxial interactiva que cambia el trazo.','eje','<circle cx="12" cy="12" r="9"/><path d="M12 12l6-4"/>'],['Hipertrofia ventricular izquierda','Sokolow-Lyon y Cornell.','voltaje','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],['Criterios de Sgarbossa','Infarto con bloqueo de rama izquierda o marcapasos, con el criterio modificado de Smith.','sgarbossa','<path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'],['Diferenciales por hallazgo','Toca un hallazgo y mira sus causas lado a lado.','diferenciales','swap'],['Constructor de trazos','Cambia el PR, el QRS, el ST, el QT y el potasio; el diagnóstico se forma solo.','constructor','<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'],['Comparador de trazos','Dos patologías, una encima de la otra.','comparador','<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/>'],['Intervalo QT corregido','Bazett, Fridericia y Framingham, en Herramientas de GCHE2.','#herramientas-t-qtc','timer'],['Escala CHA2DS2-VA','Riesgo de embolia en fibrilación auricular, en Herramientas de GCHE2.','#herramientas-t-cha2ds2va','heart'],['Algoritmos de urgencia','Taquicardia, bradicardia y paro, en el Modo guardia.','#'+R+'-guardia','bolt'],['Glosario','Términos del electrocardiograma.','glosario','book'],['Hoja de resumen imprimible','Lo esencial en una página.','hoja','doc'],['Calibrador','Está en el escenario de cada trazo: botón «Calibrador».','',''],['Mi colección','Tus electrocardiogramas reales de guardia.','','']];
   el.innerHTML=`<div class="cx">${head([['Herramientas']],'Herramientas del electrocardiograma','Para estudiar y para usar en la guardia','herramientas')}
-  <div class="ek-tools">${L.map(([t,d,h],i)=>h?`<a class="cx-card glass rise ek-tool" style="--i:${Math.min(i,12)+3}" href="#${h}"><h3>${t}</h3><p>${d}</p><span class="ek-go">Abrir ${G.arrow}</span></a>`:`<div class="cx-card glass rise ek-tool" style="--i:${Math.min(i,12)+3}"><h3>${t}</h3><p>${d}</p>${obra()}</div>`).join('')}</div></div>`;
+  <div class="ek-tools">${L.map(([t,d,h,ic],i)=>h?`<a class="cx-card glass rise ek-tool" style="--i:${Math.min(i,12)+3}" href="${h.startsWith('#')?h:'#'+R+'-herramientas-'+h}">${ic?`<span class="ek-mi">${icon(ic,20)}</span>`:''}<h3>${t}</h3><p>${d}</p><span class="ek-go">Abrir ${G.arrow}</span></a>`:`<div class="cx-card glass rise ek-tool" style="--i:${Math.min(i,12)+3}"><h3>${t}</h3><p>${d}</p>${t==='Calibrador'?'':obra()}</div>`).join('')}</div></div>`;
 };
 const vProgreso=el=>{
   el.innerHTML=`<div class="cx">${head([['Mi progreso']],'Mi progreso','Tu avance se guarda en la tableta y en tu cuenta de Google','progreso')}
@@ -390,12 +390,12 @@ const show=(h,el)=>{el.style.cssText='--c:'+COL;const p=h.split('-').slice(1);
     if(p[0]==='aprender')return p.length>2?vLeccion(el,+p[1],+p[2]):vAprender(el);
     if(p[0]==='practicar')return vPracticar(el);
     if(p[0]==='atlas')return p[1]?vFicha(el,p.slice(1).join('-')):vAtlas(el);
-    if(p[0]==='herramientas')return vHerr(el);
+    if(p[0]==='herramientas')return p[1]&&window.KXH&&KXH.show(el,p[1])?void 0:vHerr(el);
     if(p[0]==='progreso')return vProgreso(el);
     if(p[0]==='guardia')return vGuardia(el);
     vInicio(el);
   }catch(e){console.error(e);el.innerHTML=`<div class="cx">${head([],'Algo salió mal',esc(e.message),null)}</div>`}};
 
-window.KX={owns,show,unir,Escenario,UNI,P:()=>P,guardar,obra,esc,BY,defEje,progreso:()=>({vistas:vistas(),total:TOTAL,pct:pct()})};
+window.KX={owns,show,unir,head,Escenario,UNI,P:()=>P,guardar,obra,esc,BY,defEje,progreso:()=>({vistas:vistas(),total:TOTAL,pct:pct()})};
 const h0=location.hash.slice(1);if(owns(h0))G.route();
 })();

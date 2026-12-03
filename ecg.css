@@ -265,3 +265,10 @@
 .ek-algn.fin{background:color-mix(in srgb,#34c759 14%,transparent)}
 .ek-algn b{font-size:16px}.ek-algn p{margin:6px 0 0;font-size:14.5px;line-height:1.45}
 .ek-galg .ek-alg{margin-top:0}
+/* herramientas */
+.ek-chk{display:grid;gap:8px}
+.ek-chk label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--ctrl);font-size:14.5px;line-height:1.4}
+.ek-chk input{width:20px;height:20px;accent-color:#ff3b30;flex:none;margin-top:1px}
+.ek-glo{margin:0}.ek-glo dt{font-weight:700;margin-top:10px;color:#ff3b30}.ek-glo dd{margin:2px 0 0;font-size:15px;line-height:1.45}
+.ek-hoja h1{font-size:24px;margin:0}.ek-hoja h2{font-size:17px;margin:14px 0 4px;color:#ff3b30}.ek-hoja .s{color:var(--ink2);font-size:13px}.ek-hoja p,.ek-hoja li{font-size:15px;line-height:1.5}
+.ek-tool .ek-mi{margin-bottom:8px}

@@ -206,5 +206,5 @@ const tAudio=(el,C)=>{const A=C.audio;let cola=[],sonando=false;
   const toca=async idx=>{speechSynthesis.cancel();const id=Symbol();cola=id;for(const i of idx){if(cola!==id||!el.isConnected)return;marca(i);await di('Pregunta. '+A[i][0],1800);if(cola!==id)return;await di(A[i][1],900)}marca(-1)};
   el.onclick=e=>{if(e.target.closest('[data-todo]'))toca(A.map((_,i)=>i));else if(e.target.closest('[data-alto]')){cola=null;speechSynthesis.cancel();marca(-1)}else{const b=e.target.closest('[data-uno]');if(b)toca([+b.dataset.uno])}}};
 
-window.KXL={alg:(el,k,t)=>pAlg(el,{alg:k,titulo:t}),tab:(i,el,C,E,ctx)=>{el.onclick=el.oninput=el.onchange=null;E.o.alTocar=null;E.o.alMedir=null;[tExp,tAnim,tPrueba,tExamen,tAudio][i](el,C,E,ctx)}};
+window.KXL={alg:(el,k,t)=>pAlg(el,{alg:k,titulo:t}),prueba:(tipo,el,P,E,ctx)=>{el.onclick=el.oninput=el.onchange=null;({orden:pOrden,elige:pElige,fase:pFase,electrodos:pElec,eje:pEje,derivs:pDerivs,qtc:pQtc,redacta:pRed,algoritmo:pAlg}[tipo])(el,P,E,ctx||{})},tab:(i,el,C,E,ctx)=>{el.onclick=el.oninput=el.onchange=null;E.o.alTocar=null;E.o.alMedir=null;[tExp,tAnim,tPrueba,tExamen,tAudio][i](el,C,E,ctx)}};
 })();

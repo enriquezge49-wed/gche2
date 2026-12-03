@@ -530,8 +530,8 @@ class ECGView{
   }
   setGen(g){this.gen=g;}
   layout(){
-    const o=this.opt, cssW=Math.max(260,(this.c.parentElement&&this.c.parentElement.clientWidth)||600);
-    const dpr=Math.min(2.5,window.devicePixelRatio||1);
+    const o=this.opt, z=o.zoom||1, cssW=Math.max(260,(this.c.parentElement&&this.c.parentElement.clientWidth)||600)*z;
+    const dpr=Math.min(2.5,window.devicePixelRatio||1,Math.max(1,4/z));
     const single=o.single!=null;
     this.cols=single?1:(cssW>=640?4:2);
     this.rows=single?[[o.single]]:(this.cols===4?LAYOUT4:LAYOUT2);

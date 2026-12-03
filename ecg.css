@@ -46,7 +46,14 @@
 .ek-ecg{position:relative;min-width:0}
 .ek-cv{position:relative;width:100%;border-radius:12px;overflow:hidden;touch-action:pan-y;line-height:0}
 .ek-stage.dibujando .ek-cv,.ek-stage.midiendo .ek-cv{touch-action:none}
-.ek-cv canvas{display:block;max-width:100%}
+.ek-stage.zoom .ek-cv{overflow:auto;touch-action:pan-x pan-y;max-height:min(70vh,640px);overscroll-behavior:contain}
+.ek-stage.zoom.dibujando .ek-cv,.ek-stage.zoom.midiendo .ek-cv{touch-action:none}
+.ek-cv canvas{max-width:none}
+.ek-zoom{position:absolute;right:10px;top:10px;z-index:2;display:flex;align-items:center;gap:2px;padding:3px;border-radius:980px;background:color-mix(in srgb,var(--solid) 88%,transparent);box-shadow:0 6px 18px -8px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ek-zoom button{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ek-zoom button:active{background:var(--ctrl)}
+.ek-zoom b{min-width:34px;text-align:center;font-size:13px}
+.ek-cv canvas{display:block}
 .ek-cv .ek-ov,.ek-cv .ek-dib{position:absolute;left:0;top:0;pointer-events:none}
 .ek-stage.dibujando .ek-cv{cursor:crosshair;box-shadow:0 0 0 2px #ff3b30}
 .ek-stage.midiendo .ek-cv{cursor:col-resize;box-shadow:0 0 0 2px #0a84ff}

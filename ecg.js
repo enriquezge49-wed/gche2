@@ -84,12 +84,12 @@ const BOT=[
 class Escenario{
   constructor(host,o){
     this.o=Object.assign({seed:11,corazon:true,barra:true,mini:false,clave:'',maxH:null},o);
-    this.tau=0;this.pausa=false;this.lenta=false;this.modo='ver';this.fijo=null;this.cal=null;this.fase=null;
+    this.tau=0;this.zoom=1;this.pausa=false;this.lenta=false;this.modo='ver';this.fijo=null;this.cal=null;this.fase=null;
     const mini=this.o.mini;
     host.innerHTML=`<div class="ek-stage${mini?' mini':''}">
       ${this.o.barra?`<div class="ek-bar">${BOT.map(([k,ic,t])=>`<button class="ek-pill" data-k="${k}" aria-pressed="false">${icon(ic,16)}<span>${t}</span></button>`).join('')}</div>`:''}
       ${mini?'':`<div class="ek-dtools" hidden><span>Dibuja con la S Pen o con el dedo. El botón lateral de la pluma borra.</span><span class="sp"></span>${['#ff3b30','#0a84ff','#1d1d1f'].map((c,i)=>`<button class="ek-color${i?'':' on'}" data-c="${c}" style="--c:${c}" aria-label="Color"></button>`).join('')}<button class="ek-mini" data-d="undo">Deshacer</button><button class="ek-mini" data-d="clr">Borrar todo</button></div>`}
-      <div class="ek-main"><div class="ek-ecg"><div class="ek-cv"><canvas class="ek-c"></canvas><canvas class="ek-ov"></canvas><canvas class="ek-dib"></canvas></div><div class="ek-pop" hidden></div><p class="ek-med" hidden></p></div>
+      <div class="ek-main"><div class="ek-ecg"><div class="ek-cv"><canvas class="ek-c"></canvas><canvas class="ek-ov"></canvas><canvas class="ek-dib"></canvas></div><div class="ek-pop" hidden></div>${mini?'':`<div class="ek-zoom" aria-label="Zoom del papel"><button data-z="-1" aria-label="Alejar">${icon('<path d="M5 12h14"/>',16)}</button><b>1×</b><button data-z="1" aria-label="Acercar">${icon('<path d="M12 5v14M5 12h14"/>',16)}</button></div>`}<p class="ek-med" hidden></p></div>
       ${mini?'':`<div class="ek-hp"><div class="ek-hh"></div><div class="ek-fase"><i></i><div><b>Diástole</b><small>Reposo eléctrico</small></div></div><div class="ek-ley"><span><i style="--c:#ffc94d"></i>Aurículas</span><span><i style="--c:#5fd068"></i>Ventrículos</span><span><i style="--c:#b48ce0"></i>Recuperación</span></div></div>`}</div>
       ${mini||!this.o.barra?'':`<p class="ek-hint">${icon('<path d="M9 11V6a2 2 0 0 1 4 0v5M13 10a2 2 0 0 1 4 0v2M9 11a2 2 0 0 0-4 0v3a7 7 0 0 0 7 7h1a6 6 0 0 0 6-6v-3"/>',16)}<span>Toca cualquier punto del trazo para saber qué onda es y qué parte del corazón se está activando.</span></p>`}
     </div>`;
@@ -111,7 +111,10 @@ class Escenario{
   }
   maxH(){return this.o.maxH||(this.o.mini?150:Math.max(260,Math.min(innerHeight*.56,540)))}
   acomoda(nuevo){
-    const v=this.v;v.opt.maxH=this.maxH();v.layout();
+    const v=this.v,w=this.cv.parentElement,cx=w.scrollWidth?(w.scrollLeft+w.clientWidth/2)/w.scrollWidth:.5,cy=w.scrollHeight?(w.scrollTop+w.clientHeight/2)/w.scrollHeight:.5;
+    v.opt.zoom=this.zoom;v.opt.maxH=this.maxH()*this.zoom;v.layout();
+    this.root.classList.toggle('zoom',this.zoom>1);const zb=this.root.querySelector('.ek-zoom b');if(zb)zb.textContent=this.zoom+'×';
+    requestAnimationFrame(()=>{w.scrollLeft=cx*w.scrollWidth-w.clientWidth/2;w.scrollTop=cy*w.scrollHeight-w.clientHeight/2});
     if(nuevo||this.tau<v.L+.3)this.tau=Math.max(this.tau,v.L+.3);
     for(const c of [this.ov,this.dc]){c.width=this.cv.width;c.height=this.cv.height;c.style.width=v.W+'px';c.style.height=v.H+'px'}
     if(this.pausa)v.renderStatic(this.tau-v.L,true);else{v.origin=null;v.clear();v.lastN=Math.floor((this.tau-v.L+.14)*M.FS);v.drawTo(this.tau,false)}
@@ -130,9 +133,14 @@ class Escenario{
   eventos(){
     this.root.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){vib();this.boton(b.dataset.k);return}
       const c=e.target.closest('[data-c]');if(c){this.color=c.dataset.c;this.root.querySelectorAll('.ek-color').forEach(x=>x.classList.toggle('on',x===c));return}
+      const z=e.target.closest('[data-z]');if(z){vib();const N=[1,1.5,2,3,4],d=+z.dataset.z;let i=N.findIndex(n=>n>=this.zoom);if(i<0)i=N.length-1;if(d<0&&N[i]>this.zoom)i--;this.ponZoom(N[Math.max(0,Math.min(N.length-1,i+d))]);return}
       const d=e.target.closest('[data-d]');if(d){if(d.dataset.d==='undo')this.trazos.pop();else this.trazos=[];this.guardaDib();this.pintaDib();return}
       if(e.target.closest('.ek-pop .x')){this.pop.hidden=true;this.fijo=null;this.ovSucio=true}});
-    const cvw=this.root.querySelector('.ek-cv');let ini=null,pen=false,trazo=null;
+    const cvw=this.root.querySelector('.ek-cv');let ini=null,pen=false,trazo=null;const dedos=new Map();let pin=null;
+    cvw.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||this.o.mini)return;dedos.set(e.pointerId,[e.clientX,e.clientY]);if(dedos.size===2){const [a,b]=[...dedos.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:this.zoom};ini=null}},true);
+    cvw.addEventListener('pointermove',e=>{if(!dedos.has(e.pointerId))return;dedos.set(e.pointerId,[e.clientX,e.clientY]);if(pin&&dedos.size===2){const [a,b]=[...dedos.values()];pin.n=Math.max(1,Math.min(4,Math.round(pin.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pin.d*2)/2));const zb=this.root.querySelector('.ek-zoom b');if(zb)zb.textContent=pin.n+'×'}},true);
+    const sueltaDedo=e=>{dedos.delete(e.pointerId);if(pin&&dedos.size<2){if(pin.n&&pin.n!==this.zoom)this.ponZoom(pin.n);else{const zb=this.root.querySelector('.ek-zoom b');if(zb)zb.textContent=this.zoom+'×'}pin=null;ini=null}};
+    cvw.addEventListener('pointerup',sueltaDedo,true);cvw.addEventListener('pointercancel',sueltaDedo,true);
     const xy=e=>{const r=this.cv.getBoundingClientRect();return [(e.clientX-r.left)*this.v.W/r.width,(e.clientY-r.top)*this.v.H/r.height]};
     cvw.addEventListener('pointerdown',e=>{if(this.o.mini)return;const [x,y]=xy(e);
       if(e.pointerType==='pen')pen=true;
@@ -147,10 +155,13 @@ class Escenario{
     const suelta=e=>{const [x,y]=xy(e);
       if(this.modo==='dib'&&trazo){trazo=null;this.guardaDib();return}
       if(this.modo==='cal'){if(this.cal&&this.o.alMedir){const dx=Math.abs(this.cal.x2-this.cal.x1);if(dx>2)this.o.alMedir(Math.round(dx/this.v.pxmm/this.v.speed*1000),Math.abs(this.cal.y2-this.cal.y1)/this.v.pxmm)}return}
-      if(ini&&Math.hypot(x-ini.x,y-ini.y)<12)this.explica(x,y);ini=null};
+      if(ini&&!pin&&Math.hypot(x-ini.x,y-ini.y)<12)this.explica(x,y);ini=null};
     cvw.addEventListener('pointerup',suelta);cvw.addEventListener('pointercancel',()=>{ini=null;trazo=null});
     cvw.addEventListener('touchmove',e=>{if(this.modo!=='ver')e.preventDefault()},{passive:false});
   }
+  ponZoom(z){z=Math.max(1,Math.min(4,z));if(z===this.zoom)return;const antes=this.zoom;this.zoom=z;
+    if(antes===1&&z>1&&!this.pausa){this.pausar(true);toast('Papel en pausa para contar cuadros con calma. Desliza para moverte; «Seguir» lo reanuda')}
+    this.fijo=null;this.pop.hidden=true;this.acomoda()}
   boton(k){
     if(k==='pausa')this.pausar(!this.pausa);
     else if(k==='lenta'){this.lenta=!this.lenta;if(this.lenta&&this.pausa)this.pausar(false);toast(this.lenta?'Cámara lenta: el trazo y el corazón van a un cuarto de velocidad':'Velocidad normal')}
@@ -170,9 +181,9 @@ class Escenario{
     if(!this.cor)return;const f=this.cor.fase(this.gen,t);
     const [cara,cc]=CARA_DE(lead);const esTira=(y/this.v.pxmm-this.v.topMM)/this.v.rowMM>=this.v.rows.length;
     this.fijo={t,x,y,hasta:performance.now()+6000,f};this.ovSucio=true;vib(6);if(this.o.alTocar)this.o.alTocar(f,lead,t);
-    const r=this.cv.getBoundingClientRect(),px=x*r.width/this.v.W,py=y*r.height/this.v.H;
+    const r=this.cv.getBoundingClientRect(),er=this.root.querySelector('.ek-ecg').getBoundingClientRect(),px=x*r.width/this.v.W+r.left-er.left,py=y*r.height/this.v.H+r.top-er.top;
     this.pop.innerHTML=`<button class="x" aria-label="Cerrar">${icon('<path d="M6 6l12 12M18 6 6 18"/>',14)}</button><span class="ek-tag" style="--c:${f.col}">${esc(f.nombre)}</span><p>${esc(f.desc)}</p><small>Derivación <b>${M.LEAD_LABEL[lead]}</b>${esTira?' (tira de ritmo)':''}${cara?` · <span style="color:${cc}">${cara.includes(':')?esc(cara):'cara '+esc(cara.toLowerCase())}</span>`:''}</small>`;
-    this.pop.hidden=false;const w=this.pop.offsetWidth,W=r.width;this.pop.style.left=Math.max(6,Math.min(W-w-6,px-w/2))+'px';this.pop.style.top=(py+18+this.pop.offsetHeight>r.height+60?Math.max(4,py-this.pop.offsetHeight-14):py+16)+'px';
+    this.pop.hidden=false;const w=this.pop.offsetWidth,W=er.width,Hh=Math.min(er.height,r.height);this.pop.style.left=Math.max(6,Math.min(W-w-6,px-w/2))+'px';this.pop.style.top=(py+18+this.pop.offsetHeight>Hh+60?Math.max(4,py-this.pop.offsetHeight-14):py+16)+'px';
   }
   /* --- dibujo con la S Pen --- */
   borraEn(x,y){const W=this.v.W,H=this.v.H,n=this.trazos.length;this.trazos=this.trazos.filter(s=>!s.p||!s.p.some(([a,b])=>Math.hypot(a*W-x,b*H-y)<14));if(this.trazos.length!==n){this.pintaDib();this.guardaDib()}}

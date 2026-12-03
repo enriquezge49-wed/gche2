@@ -13,6 +13,7 @@ const K=()=>window.KX;
 const aplica=(E,s)=>{if(!s)return;
   if(s.def!==undefined||s.inv!==undefined){const d=s.def!==undefined?s.def:(E.def.id==='eje'?E.def:E.def.id),par=s.par||(s.def!==undefined?{}:E.params),inv=!!s.inv;
     if(JSON.stringify([d,par,inv])!==E.llave)E.setDef(d,par,{inv})}
+  if(s.ruido!==undefined&&E.gen)E.gen.noise=+s.ruido;else if(s.def!==undefined&&E.gen)E.gen.noise=0;
   if(s.lenta!==undefined)E.lenta=!!s.lenta;if(s.caras!==undefined)E.caras=!!s.caras;if(s.bandas!==undefined)E.bandas=!!s.bandas;
   if(s.pausa!==undefined)E.pausar(!!s.pausa);else if(E.pausa)E.pausar(false);
   E.marca();E.ovSucio=true;E.root.scrollIntoView({behavior:'smooth',block:'nearest'})};
@@ -58,7 +59,7 @@ const pOrden=(el,P)=>{const orden=P.items,mez=[...orden].sort(()=>Math.random()-
     else{b.classList.add('mal');setTimeout(()=>b.classList.remove('mal'),500);vib(20)}}};
 
 const pElige=(el,P,E,ctx)=>{let i=0,ok=0;const N=P.rondas.length;
-  const pinta=()=>{const r=P.rondas[i];if(r.def)aplica(E,{def:r.def,par:r.par,caras:0,bandas:0,lenta:0});
+  const pinta=()=>{const r=P.rondas[i];if(r.def)aplica(E,{def:r.def,par:r.par,inv:r.inv,ruido:r.ruido,caras:0,bandas:0,lenta:0});
     el.innerHTML=cab(P)+`<div class="ek-ron"><span class="ek-mut">Ronda ${i+1} de ${N}</span><p class="ek-q">${esc(r.p)}</p><div class="ek-ops">${r.o.map((o,k)=>`<button class="ek-op" data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="ek-fb"></div></div>`};
   el.onclick=e=>{const b=e.target.closest('.ek-op');if(b&&!b.disabled){const r=P.rondas[i],k=+b.dataset.k,bien=k===r.r;if(bien)ok++;vib(bien?6:22);
       el.querySelectorAll('.ek-op').forEach(x=>{x.disabled=true;if(+x.dataset.k===r.r)x.classList.add('bien');else if(x===b)x.classList.add('mal')});
@@ -169,8 +170,17 @@ const pRed=(el,P,E,ctx)=>{const v={};
   el.querySelector('[data-ej]').onclick=()=>{const ej={ritmo:'Ritmo sinusal',fc:75,eje:60,pr:160,qrs:90,morf:'progresión normal de la R',qtc:410,st:'sin alteraciones del segmento ST ni de la onda T',crec:'sin crecimientos',con:'electrocardiograma normal'};
     el.querySelectorAll('[data-r]').forEach(x=>{if(ej[x.dataset.r]!=null)x.value=ej[x.dataset.r]});arma();aplica(E,{def:'normal'})}};
 
+/* algoritmos de urgencia navegables (también en Modo guardia) */
+const pAlg=(el,P)=>{const A=window.ECGL&&ECGL.ALG&&ECGL.ALG[P.alg];if(!A){el.innerHTML='';return}let ruta=[A.ini];
+  const pinta=()=>{const id=ruta[ruta.length-1],n=A.n[id],fin=!n.ops;
+    el.innerHTML=`${P.titulo?`<h4 class="ek-ph">${esc(P.titulo)}</h4>`:''}<div class="ek-alg"><div class="ek-algr">${ruta.slice(0,-1).map(r=>`<span>${esc(A.n[r].t)}</span>`).join('')}</div>
+    <div class="ek-algn${fin?' fin':''}"><b>${esc(n.t)}</b>${n.d?`<p>${esc(n.d)}</p>`:''}</div>
+    <div class="ek-ops">${(n.ops||[]).map(([t,d])=>`<button class="ek-op" data-g="${d}">${esc(t)} ›</button>`).join('')}</div>
+    <div class="ek-row">${ruta.length>1?'<button class="ek-btn" data-b>‹ Paso anterior</button>':''}${fin||ruta.length>1?'<button class="ek-btn" data-r>Empezar de nuevo</button>':''}</div>
+    <p class="ek-mut ek-fuente">Fuente: ${esc(window.ECGL.REF.ALS)}</p></div>`};
+  el.onclick=e=>{const g=e.target.closest('[data-g]');if(g){vib(5);ruta.push(g.dataset.g);pinta();return}if(e.target.closest('[data-b]')){ruta.pop();pinta();return}if(e.target.closest('[data-r]')){ruta=[A.ini];pinta()}};pinta()};
 const tPrueba=(el,C,E,ctx)=>{E.o.alTocar=null;E.o.alMedir=null;const P=C.prueba;
-  ({orden:pOrden,elige:pElige,fase:pFase,electrodos:pElec,eje:pEje,derivs:pDerivs,qtc:pQtc,redacta:pRed}[P.tipo]||pElige)(el,P,E,ctx)};
+  ({orden:pOrden,elige:pElige,fase:pFase,electrodos:pElec,eje:pEje,derivs:pDerivs,qtc:pQtc,redacta:pRed,algoritmo:pAlg}[P.tipo]||pElige)(el,P,E,ctx)};
 
 /* ---------- 3. Mini examen ---------- */
 const tExamen=(el,C,E,ctx)=>{const Q=C.examen,res=new Array(Q.length).fill(null);const PP=K().P();
@@ -196,5 +206,5 @@ const tAudio=(el,C)=>{const A=C.audio;let cola=[],sonando=false;
   const toca=async idx=>{speechSynthesis.cancel();const id=Symbol();cola=id;for(const i of idx){if(cola!==id||!el.isConnected)return;marca(i);await di('Pregunta. '+A[i][0],1800);if(cola!==id)return;await di(A[i][1],900)}marca(-1)};
   el.onclick=e=>{if(e.target.closest('[data-todo]'))toca(A.map((_,i)=>i));else if(e.target.closest('[data-alto]')){cola=null;speechSynthesis.cancel();marca(-1)}else{const b=e.target.closest('[data-uno]');if(b)toca([+b.dataset.uno])}}};
 
-window.KXL={tab:(i,el,C,E,ctx)=>{el.onclick=el.oninput=el.onchange=null;E.o.alTocar=null;E.o.alMedir=null;[tExp,tAnim,tPrueba,tExamen,tAudio][i](el,C,E,ctx)}};
+window.KXL={alg:(el,k,t)=>pAlg(el,{alg:k,titulo:t}),tab:(i,el,C,E,ctx)=>{el.onclick=el.oninput=el.onchange=null;E.o.alTocar=null;E.o.alMedir=null;[tExp,tAnim,tPrueba,tExamen,tAudio][i](el,C,E,ctx)}};
 })();

@@ -379,8 +379,9 @@ const vProgreso=el=>{
 const DOSIS=[['Atropina','1 miligramo intravenoso cada 3 a 5 minutos, máximo 3 miligramos (bradicardia sintomática).'],['Adenosina','6 miligramos intravenosos en bolo rápido; si no cede, 12 miligramos (taquicardia supraventricular estable).'],['Amiodarona','Taquicardia ventricular estable: 150 miligramos en 10 minutos. Paro cardiaco: 300 miligramos y después 150 miligramos.'],['Sulfato de magnesio','2 gramos intravenosos en torsade de pointes.'],['Gluconato de calcio al 10 %','10 a 30 mililitros en 2 a 5 minutos en hiperpotasemia con cambios electrocardiográficos.']];
 const vGuardia=el=>{
   el.innerHTML=`<div class="cx">${head([['Modo guardia']],'Modo guardia','Algoritmos de urgencia y dosis verificadas, a un toque',null)}
-  <div class="ek-grid3">${['Taquicardia con pulso','Bradicardia','Paro cardiaco'].map((t,i)=>card(t,obra('Algoritmo navegable paso a paso según las guías 2025 de la Asociación Americana del Corazón.'),i+3)).join('')}</div>
+  <div class="ek-grid3">${[['taqui','Taquicardia con pulso'],['bradi','Bradicardia'],['paro','Paro cardiaco']].map(([k,t],i)=>card(t,`<div class="ek-galg" data-alg="${k}"></div>`,i+3)).join('')}</div>
   ${card('Dosis verificadas (adulto)',`<div class="ek-dosis">${DOSIS.map(([f,d])=>`<div><b>${f}</b><p>${d}</p></div>`).join('')}</div><p class="ek-mut ek-fuente">Fuente: Asociación Americana del Corazón. Guías 2025 de reanimación, parte 9 (soporte vital avanzado en adultos) y parte 10 (circunstancias especiales).</p>`,6)}</div>`;
+  el.querySelectorAll('[data-alg]').forEach(x=>{if(window.KXL)KXL.alg(x,x.dataset.alg)});
 };
 
 const show=(h,el)=>{el.style.cssText='--c:'+COL;const p=h.split('-').slice(1);

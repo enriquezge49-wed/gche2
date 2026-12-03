@@ -16,10 +16,21 @@ const KEY='gche2-ecg',KDIB='gche2-ecg-dibujos';
 let P=Object.assign({vistas:{},ultima:null,estilo:null,corazon:true},store.get(KEY,{}));
 let DIB=store.get(KDIB,{});
 let tNube=0;
-const subir=()=>{clearTimeout(tNube);tNube=setTimeout(()=>{const N=window.NUBE;if(N&&N.on&&N.user&&N.put)N.put('estudio',{id:R,vistas:P.vistas,ultima:P.ultima,act:Date.now()}).catch(()=>{})},2500)};
+const CAMPOS=['vistas','ultima','examen','juego','stats','errores','casos','tarjetas','dias','sonido','estilo','corazon'];
+const subir=()=>{clearTimeout(tNube);tNube=setTimeout(()=>{const N=window.NUBE;if(!(N&&N.on&&N.user&&N.put))return;const o={id:R,act:Date.now()};CAMPOS.forEach(k=>{if(P[k]!==undefined)o[k]=P[k]});P.act=o.act;store.set(KEY,P);N.put('estudio',o).catch(()=>{})},2500)};
 const guardar=()=>{store.set(KEY,P);subir()};
 /* si la cuenta trae un avance más completo (otro dispositivo), se une con el local */
-const unir=d=>{if(!d||!d.vistas)return;let cambio=false;for(const k in d.vistas)if(!P.vistas[k]){P.vistas[k]=d.vistas[k];cambio=true}if(d.ultima&&(!P.ultima||(d.act||0)>(P.act||0)))P.ultima=d.ultima;if(cambio)store.set(KEY,P)};
+const unir=d=>{if(!d||!d.act||(P.act&&d.act<=P.act&&Object.keys(P.vistas).length>=Object.keys(d.vistas||{}).length))return;
+  const mas=(a,b)=>Object.assign({},b||{},a||{});P.vistas=mas(P.vistas,d.vistas);
+  if((d.act||0)>(P.act||0)){['ultima','examen','juego','stats','errores','casos','tarjetas','sonido'].forEach(k=>{if(d[k]!==undefined)P[k]=d[k]})}
+  P.dias=mas(d.dias,P.dias);P.act=Math.max(P.act||0,d.act||0);store.set(KEY,P)};
+addEventListener('cx-estudio',()=>{try{const o=window.CX&&CX.col?CX.col('estudio').find(x=>x&&x.id===R):null;if(o)unir(o)}catch(e){}});
+/* minutos de estudio del módulo: suman a la racha y a «Tu semana» */
+const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+setInterval(()=>{if(document.hidden||!owns(location.hash.slice(1)))return;P.dias=P.dias||{};const k=hoyISO();P.dias[k]=(P.dias[k]||0)+1;store.set(KEY,P);
+  const A=store.get('gche2-actividad',{});A[k]=(A[k]||0)+1;store.set('gche2-actividad',A);if(P.dias[k]%5===0)subir()},60000);
+const racha=()=>{const A=store.get('gche2-actividad',{});let n=0;const d=new Date();if(!A[hoyISO()])d.setDate(d.getDate()-1);for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(A[k]){n++;d.setDate(d.getDate()-1)}else break}return n};
+const minSemana=()=>{const A=P.dias||{},d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));let m=0;for(let i=0;i<7;i++){const x=new Date(d);x.setDate(d.getDate()+i);const k=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');m+=A[k]||0}return m};
 
 /* ---------- curso ---------- */
 const UNI=[
@@ -90,13 +101,14 @@ class Escenario{
       ${this.o.barra?`<div class="ek-bar">${BOT.map(([k,ic,t])=>`<button class="ek-pill" data-k="${k}" aria-pressed="false">${icon(ic,16)}<span>${t}</span></button>`).join('')}</div>`:''}
       ${mini?'':`<div class="ek-dtools" hidden><span>Dibuja con la S Pen o con el dedo. El botón lateral de la pluma borra.</span><span class="sp"></span>${['#ff3b30','#0a84ff','#1d1d1f'].map((c,i)=>`<button class="ek-color${i?'':' on'}" data-c="${c}" style="--c:${c}" aria-label="Color"></button>`).join('')}<button class="ek-mini" data-d="undo">Deshacer</button><button class="ek-mini" data-d="clr">Borrar todo</button></div>`}
       <div class="ek-main"><div class="ek-ecg"><div class="ek-cv"><canvas class="ek-c"></canvas><canvas class="ek-ov"></canvas><canvas class="ek-dib"></canvas></div><div class="ek-pop" hidden></div>${mini?'':`<div class="ek-zoom" aria-label="Zoom del papel"><button data-z="-1" aria-label="Alejar">${icon('<path d="M5 12h14"/>',16)}</button><b>1×</b><button data-z="1" aria-label="Acercar">${icon('<path d="M12 5v14M5 12h14"/>',16)}</button></div>`}<p class="ek-med" hidden></p></div>
-      ${mini?'':`<div class="ek-hp"><div class="ek-hh"></div><div class="ek-fase"><i></i><div><b>Diástole</b><small>Reposo eléctrico</small></div></div><div class="ek-ley"><span><i style="--c:#ffc94d"></i>Aurículas</span><span><i style="--c:#5fd068"></i>Ventrículos</span><span><i style="--c:#b48ce0"></i>Recuperación</span></div></div>`}</div>
+      ${mini||this.o.corazon===false?'':`<div class="ek-hp"><div class="ek-hh"></div><div class="ek-fase"><i></i><div><b>Diástole</b><small>Reposo eléctrico</small></div></div><div class="ek-ley"><span><i style="--c:#ffc94d"></i>Aurículas</span><span><i style="--c:#5fd068"></i>Ventrículos</span><span><i style="--c:#b48ce0"></i>Recuperación</span></div></div>`}</div>
       ${mini||!this.o.barra?'':`<p class="ek-hint">${icon('<path d="M9 11V6a2 2 0 0 1 4 0v5M13 10a2 2 0 0 1 4 0v2M9 11a2 2 0 0 0-4 0v3a7 7 0 0 0 7 7h1a6 6 0 0 0 6-6v-3"/>',16)}<span>Toca cualquier punto del trazo para saber qué onda es y qué parte del corazón se está activando.</span></p>`}
     </div>`;
     this.root=host.firstElementChild;this.cv=this.root.querySelector('.ek-c');this.ov=this.root.querySelector('.ek-ov');this.dc=this.root.querySelector('.ek-dib');this.pop=this.root.querySelector('.ek-pop');
     this.v=new M.ECGView(this.cv,mini?{single:this.o.lead??1,dur:this.o.dur||5,rowMM:22,strip:false}:{strip:true,stripLead:1});
     this.v.style=mini?'monitor':(P.estilo||(document.documentElement.classList.contains('dark')?'monitor':'paper'));
-    if(!mini){this.cor=new H.Corazon(this.root.querySelector('.ek-hh'));this.root.classList.toggle('sin-cor',!P.corazon)}
+    if(!mini&&this.o.corazon!==false){this.cor=new H.Corazon(this.root.querySelector('.ek-hh'));this.root.classList.toggle('sin-cor',!P.corazon)}
+    else if(!mini){this.root.classList.add('sin-cor','sin-corazon');const bc=this.root.querySelector('[data-k="cor"]');if(bc)bc.remove()}
     this.trazos=[];this.color='#ff3b30';
     this.eventos();this.setDef(this.o.def,this.o.params);
     /* el escenario se acomoda al ancho real (la vista aparece después de pintarse y la tableta puede girar) */
@@ -107,7 +119,7 @@ class Escenario{
   setDef(id,params,extra){
     this.def=resolverDef(id);this.params=Object.assign({},params||{});this.inv=!!(extra&&extra.inv);this.llave=JSON.stringify([id,this.params,this.inv]);
     this.gen=new (this.inv?GenInv:M.Gen)(this.def,this.params,this.o.seed);this.v.setGen(this.gen);if(this.cor)this.cor.setDef(this.def);
-    this.tau=0;this.cal=null;this.fijo=null;this.pop.hidden=true;this.acomoda(true);
+    this.tau=0;this.cal=null;this.fijo=null;this.pop.hidden=true;this._vi=0;this.acomoda(true);
   }
   maxH(){return this.o.maxH||(this.o.mini?150:Math.max(260,Math.min(innerHeight*.56,540)))}
   acomoda(nuevo){
@@ -195,7 +207,8 @@ class Escenario{
   /* --- cuadro por cuadro --- */
   paso(dt,now){
     const v=this.v;
-    if(!this.pausa){this.tau+=dt*(this.lenta?.25:1);v.drawTo(this.tau,true);this.ovSucio=true}
+    if(!this.pausa){this.tau+=dt*(this.lenta?.25:1);v.drawTo(this.tau,true);this.ovSucio=true;
+      if(this.o.alLatido){const V=this.gen.Vn;let i=this._vi||0;while(i<V.length&&V[i].t<=this.tau){if(V[i].t>this.tau-.3)this.o.alLatido();i++}this._vi=i}}
     if(this.fijo&&now>this.fijo.hasta&&!this.pausa){this.fijo=null;this.pop.hidden=true}
     if(this.cor){const th=this.fijo?this.fijo.t:this.tau;const f=this.cor.update(this.gen,th,now);
       if(!this.fase||f.nombre!==this.fase.nombre){this.fase=f;const fe=this.root.querySelector('.ek-fase');fe.style.setProperty('--c',f.col);fe.querySelector('b').textContent=f.nombre;fe.querySelector('small').textContent=f.desc}}
@@ -276,8 +289,8 @@ const vInicio=el=>{
     <div class="ek-row"><a class="pill" href="#${R}-aprender-${su}-${sl}">${vistas()?'Continuar':'Empezar a aprender'} ${G.arrow||''}</a><a class="ek-btn" href="#${R}-practicar">Practicar</a><a class="ek-btn" href="#${R}-atlas">Atlas</a></div></div></div>
   <div class="ek-grid3">
     ${card('Trazo del día',`<div class="ek-tod" id="ekTod"></div><div class="ek-row"><button class="ek-btn" id="ekTodB">¿Qué ritmo es? Ver respuesta</button></div><p class="ek-tod-r" id="ekTodR" hidden>Es <b>${esc(hoy.name)}</b>. <a href="#${R}-atlas-${hoy.id}">Estudiar en el atlas ›</a></p>`,4)}
-    ${card('Repaso de tus errores',obra('Aquí aparecerán los trazos que más fallas en Practicar, para repasarlos hoy.'),5)}
-    ${card('Mi colección',obra('Fotos de electrocardiogramas reales de tus guardias, con tu interpretación. Solo en esta tableta y sin datos del paciente.'),6)}
+    ${card('Repaso de tus errores',(P.errores||[]).length?`<div class="ek-errs">${P.errores.slice(0,5).map(id=>BY[id]?`<a href="#${R}-atlas-${id}">${esc(BY[id].name)}</a>`:'').join('')}</div><div class="ek-row"><a class="pill" href="#${R}-practicar-errores">Practicar mis errores</a>${window.KXP&&KXP.pendientes().length?`<a class="ek-btn" href="#${R}-practicar-tarjetas">Tarjetas (${KXP.pendientes().length})</a>`:''}</div>`:`<p class="ek-mut">Aquí aparecerán los trazos que falles en Practicar, para repasarlos.</p><div class="ek-row"><a class="ek-btn" href="#${R}-practicar">Ir a Practicar</a></div>`,5)}
+    ${card('Mi colección',`<p class="ek-mut">Fotos de electrocardiogramas reales de tus guardias, con tu interpretación. Se guardan solo en esta tableta.</p><div class="ek-row"><a class="ek-btn" href="#${R}-herramientas-coleccion">${icon('<path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="4"/>',16)} Abrir mi colección</a></div>`,6)}
   </div>
   <div class="kids" style="margin-top:16px">${UNI.slice(0,4).map((u,k)=>kid(u,k)).join('')}</div>
   <p class="ek-mas"><a href="#${R}-aprender">Ver las 10 unidades del curso ›</a></p></div>`;
@@ -367,14 +380,22 @@ const vFicha=(el,id)=>{
 };
 
 const vHerr=el=>{
-  const L=[['Calculadora de eje','Rueda hexaxial interactiva que cambia el trazo.','eje','<circle cx="12" cy="12" r="9"/><path d="M12 12l6-4"/>'],['Hipertrofia ventricular izquierda','Sokolow-Lyon y Cornell.','voltaje','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],['Criterios de Sgarbossa','Infarto con bloqueo de rama izquierda o marcapasos, con el criterio modificado de Smith.','sgarbossa','<path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'],['Diferenciales por hallazgo','Toca un hallazgo y mira sus causas lado a lado.','diferenciales','swap'],['Constructor de trazos','Cambia el PR, el QRS, el ST, el QT y el potasio; el diagnóstico se forma solo.','constructor','<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'],['Comparador de trazos','Dos patologías, una encima de la otra.','comparador','<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/>'],['Intervalo QT corregido','Bazett, Fridericia y Framingham, en Herramientas de GCHE2.','#herramientas-t-qtc','timer'],['Escala CHA2DS2-VA','Riesgo de embolia en fibrilación auricular, en Herramientas de GCHE2.','#herramientas-t-cha2ds2va','heart'],['Algoritmos de urgencia','Taquicardia, bradicardia y paro, en el Modo guardia.','#'+R+'-guardia','bolt'],['Glosario','Términos del electrocardiograma.','glosario','book'],['Hoja de resumen imprimible','Lo esencial en una página.','hoja','doc'],['Calibrador','Está en el escenario de cada trazo: botón «Calibrador».','',''],['Mi colección','Tus electrocardiogramas reales de guardia.','','']];
+  const L=[['Calculadora de eje','Rueda hexaxial interactiva que cambia el trazo.','eje','<circle cx="12" cy="12" r="9"/><path d="M12 12l6-4"/>'],['Hipertrofia ventricular izquierda','Sokolow-Lyon y Cornell.','voltaje','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],['Criterios de Sgarbossa','Infarto con bloqueo de rama izquierda o marcapasos, con el criterio modificado de Smith.','sgarbossa','<path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'],['Diferenciales por hallazgo','Toca un hallazgo y mira sus causas lado a lado.','diferenciales','swap'],['Constructor de trazos','Cambia el PR, el QRS, el ST, el QT y el potasio; el diagnóstico se forma solo.','constructor','<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'],['Comparador de trazos','Dos patologías, una encima de la otra.','comparador','<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/>'],['Intervalo QT corregido','Bazett, Fridericia y Framingham, en Herramientas de GCHE2.','#herramientas-t-qtc','timer'],['Escala CHA2DS2-VA','Riesgo de embolia en fibrilación auricular, en Herramientas de GCHE2.','#herramientas-t-cha2ds2va','heart'],['Algoritmos de urgencia','Taquicardia, bradicardia y paro, en el Modo guardia.','#'+R+'-guardia','bolt'],['Glosario','Términos del electrocardiograma.','glosario','book'],['Hoja de resumen imprimible','Lo esencial en una página.','hoja','doc'],['Calibrador','Está en el escenario de cada trazo: botón «Calibrador».','',''],['Mi colección','Tus electrocardiogramas reales de guardia, con tu interpretación.','coleccion','<path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="4"/>']];
   el.innerHTML=`<div class="cx">${head([['Herramientas']],'Herramientas del electrocardiograma','Para estudiar y para usar en la guardia','herramientas')}
   <div class="ek-tools">${L.map(([t,d,h,ic],i)=>h?`<a class="cx-card glass rise ek-tool" style="--i:${Math.min(i,12)+3}" href="${h.startsWith('#')?h:'#'+R+'-herramientas-'+h}">${ic?`<span class="ek-mi">${icon(ic,20)}</span>`:''}<h3>${t}</h3><p>${d}</p><span class="ek-go">Abrir ${G.arrow}</span></a>`:`<div class="cx-card glass rise ek-tool" style="--i:${Math.min(i,12)+3}"><h3>${t}</h3><p>${d}</p>${t==='Calibrador'?'':obra()}</div>`).join('')}</div></div>`;
 };
 const vProgreso=el=>{
+  const J=window.ECGJ,st=P.stats||{},ju=P.juego||{stars:{},best:{}},cs=P.casos||{},nC=(window.ECGC||[]).length;
+  const col=a=>a==null?'var(--ctrl)':`hsl(${Math.round(a*120)} 70% ${document.documentElement.classList.contains('dark')?'34%':'62%'})`;
+  const estr=Object.values(ju.stars||{}).reduce((a,b)=>a+b,0),cOk=Object.values(cs),prom=cOk.length?Math.round(cOk.reduce((a,b)=>a+b.ok,0)/cOk.length*20):null;
+  const peores=Object.entries(st).filter(([id,x])=>BY[id]&&x.n>=2).map(([id,x])=>[id,x.ok/x.n,x.n]).sort((a,b)=>a[1]-b[1]).slice(0,5);
   el.innerHTML=`<div class="cx">${head([['Mi progreso']],'Mi progreso','Tu avance se guarda en la tableta y en tu cuenta de Google','progreso')}
   <div class="ek-hero cx-card glass rise" style="--i:3">${anillo(pct())}<div><h3>${vistas()} de ${TOTAL} lecciones vistas</h3><div class="ek-pu">${UNI.map((U,u)=>{const h=hechas(u);return `<div><span>${u+1}. ${esc(U.t)}</span><span class="ek-bar1"><i style="width:${h/U.ls.length*100}%"></i></span><small>${h}/${U.ls.length}</small></div>`}).join('')}</div></div></div>
-  <div class="ek-grid3">${card('Precisión por tema',obra('Mapa de calor de aciertos y fallos, cuando juegues en Practicar.'),4)}${card('Logros y récords',obra('Estrellas, rachas y mejores puntuaciones.'),5)}${card('Tarjetas de repaso',obra('Tus trazos para repasar se suman a «Tarjetas por repasar» de Estudio.'),6)}</div></div>`;
+  <div class="cx-card glass rise" style="--i:4;margin-top:14px"><h3>Precisión por tema</h3><p class="ek-mut">Cada cuadro es una patología: verde la dominas, rojo la fallas, gris aún no la practicas. Toca uno para estudiarlo.</p>
+   <div class="ek-heat">${J?J.NIVELES.map(N=>`<div class="ek-hrow"><span>${esc(N.name)}</span><div>${N.pool.map(id=>{const x=st[id],a=x&&x.n?x.ok/x.n:null;return `<a href="#${R}-atlas-${id}" style="background:${col(a)}" title="${esc(BY[id].name)}${x?` · ${x.ok} de ${x.n}`:''}"><small>${esc(BY[id].name)}</small>${x?`<b>${Math.round(a*100)} %</b>`:''}</a>`}).join('')}</div></div>`).join(''):''}</div></div>
+  <div class="ek-grid3">${card('Logros y récords',`<div class="ek-logros"><div><b>${estr} de ${J?J.NIVELES.length*3:21}</b><span>estrellas</span></div><div><b>${cOk.length} de ${nC}</b><span>casos resueltos${prom!=null?` · ${prom} % de aciertos`:''}</span></div><div><b>${racha()}</b><span>días seguidos estudiando</span></div><div><b>${minSemana()}</b><span>minutos esta semana</span></div></div>${['rapida','contrarreloj','guardia','examen'].filter(k=>ju.best&&ju.best[k]).map(k=>`<p class="ek-mut">Récord en ${({rapida:'práctica rápida',contrarreloj:'contrarreloj',guardia:'guardia nocturna',examen:'modo examen'})[k]}: ${ju.best[k]} puntos</p>`).join('')}`,5)}
+   ${card('Para reforzar',peores.length?`<div class="ek-errs">${peores.map(([id,a,n])=>`<a href="#${R}-atlas-${id}">${esc(BY[id].name)} <small>${Math.round(a*100)} % en ${n}</small></a>`).join('')}</div>`:'<p class="ek-mut">Juega en Practicar para ver aquí tus temas débiles.</p>',6)}
+   ${card('Exámenes recientes',(ju.examenes||[]).length?`<div class="ek-errs">${ju.examenes.map(x=>`<span>${new Date(x.f).toLocaleDateString('es-MX',{day:'numeric',month:'short'})} · ${x.ok} de ${x.n}</span>`).join('')}</div>`:'<p class="ek-mut">Aún no haces el modo examen.</p>',7)}</div></div>`;
 };
 const DOSIS=[['Atropina','1 miligramo intravenoso cada 3 a 5 minutos, máximo 3 miligramos (bradicardia sintomática).'],['Adenosina','6 miligramos intravenosos en bolo rápido; si no cede, 12 miligramos (taquicardia supraventricular estable).'],['Amiodarona','Taquicardia ventricular estable: 150 miligramos en 10 minutos. Paro cardiaco: 300 miligramos y después 150 miligramos.'],['Sulfato de magnesio','2 gramos intravenosos en torsade de pointes.'],['Gluconato de calcio al 10 %','10 a 30 mililitros en 2 a 5 minutos en hiperpotasemia con cambios electrocardiográficos.']];
 const vGuardia=el=>{
@@ -388,7 +409,7 @@ const show=(h,el)=>{el.style.cssText='--c:'+COL;const p=h.split('-').slice(1);
   try{
     if(!p.length)return vInicio(el);
     if(p[0]==='aprender')return p.length>2?vLeccion(el,+p[1],+p[2]):vAprender(el);
-    if(p[0]==='practicar')return vPracticar(el);
+    if(p[0]==='practicar')return window.KXP?KXP.show(el,p.slice(1)):vPracticar(el);
     if(p[0]==='atlas')return p[1]?vFicha(el,p.slice(1).join('-')):vAtlas(el);
     if(p[0]==='herramientas')return p[1]&&window.KXH&&KXH.show(el,p[1])?void 0:vHerr(el);
     if(p[0]==='progreso')return vProgreso(el);
@@ -396,6 +417,18 @@ const show=(h,el)=>{el.style.cssText='--c:'+COL;const p=h.split('-').slice(1);
     vInicio(el);
   }catch(e){console.error(e);el.innerHTML=`<div class="cx">${head([],'Algo salió mal',esc(e.message),null)}</div>`}};
 
-window.KX={owns,show,unir,head,Escenario,UNI,P:()=>P,guardar,obra,esc,BY,defEje,progreso:()=>({vistas:vistas(),total:TOTAL,pct:pct()})};
+/* interpretación pendiente: al tocar «Resultados de estudios de laboratorio y gabinete» en una nota, aparece un botón para pegarla */
+document.addEventListener('focusin',e=>{const t=e.target;if(!t||t.tagName!=='TEXTAREA'||t.dataset.f!=='resultados')return;const pn=store.get('gche2-ecg-paranota',null);if(!pn||Date.now()-pn.ts>864e5)return;
+  if(t.parentElement.querySelector('.ek-pegar'))return;const b=document.createElement('button');b.type='button';b.className='ek-pegar';b.textContent='Pegar la interpretación del electrocardiograma';
+  b.onclick=()=>{t.value=(t.value.trim()?t.value.trim()+'\n':'')+'Electrocardiograma: '+pn.t;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));store.set('gche2-ecg-paranota',null);b.remove();toast('Interpretación pegada en la nota')};
+  t.insertAdjacentElement('beforebegin',b)});
+new MutationObserver(()=>{const h=location.hash.slice(1);if(!h.startsWith('estudio'))return;const v=document.getElementById('v-page'),t=v&&v.querySelector('h1');if(!t||!/cardiolog/i.test(t.textContent)||v.querySelector('.ek-desdeest'))return;
+  const ph=v.querySelector('#phead');if(!ph)return;ph.insertAdjacentHTML('afterend',`<a class="cx-card glass ek-desdeest" href="#${R}">${icon('electrocardiograma',22)}<div><b>Módulo Electrocardiograma</b><p>Curso, atlas de patologías, casos clínicos y práctica.</p></div>${G.arrow}</a>`)}).observe(document.getElementById('v-page'),{childList:true});
+/* fichas del inicio de GCHE2: «Tarjetas por repasar» y «Racha de estudio» con los datos del módulo */
+const fichasInicio=()=>{const t=document.querySelector('#tiles a[href="#estudio-3"],#tiles a[data-ek="tarj"]'),r=document.querySelector('#tiles a[href="#estudio-6"],#tiles a[data-ek="racha"]');
+  if(t&&window.KXP){const n=KXP.pendientes().length;t.dataset.ek='tarj';if(n){t.href='#'+R+'-practicar-tarjetas';t.innerHTML=`<b>Tarjetas por repasar</b><span>${n} de electrocardiograma para hoy</span>`}}
+  if(r){const n=racha();r.dataset.ek='racha';if(n){r.href='#'+R+'-progreso';r.innerHTML=`<b>Racha de estudio</b><span>${n} ${n===1?'día':'días seguidos'}</span>`}}};
+addEventListener('hashchange',()=>setTimeout(fichasInicio,300));setTimeout(fichasInicio,1500);setInterval(fichasInicio,60000);
+window.KX={owns,show,unir,head,racha,minSemana,Escenario,UNI,P:()=>P,guardar,obra,esc,BY,defEje,progreso:()=>({vistas:vistas(),total:TOTAL,pct:pct()})};
 const h0=location.hash.slice(1);if(owns(h0))G.route();
 })();

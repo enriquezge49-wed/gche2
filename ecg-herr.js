@@ -111,6 +111,35 @@ const vHoja=el=>{marco(el,'Hoja de resumen','Lo esencial en una página, lista p
   $('#ekPr').onclick=()=>{const w=window.open('','_blank');if(!w){toast('Permite las ventanas emergentes para imprimir');return}
     w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Electrocardiograma: hoja de resumen</title><style>body{font:12px/1.45 Inter,-apple-system,Segoe UI,Roboto,sans-serif;color:#000;margin:14mm}h1{font-size:18px;margin:0}h2{font-size:13px;margin:10px 0 3px;border-bottom:1px solid #999}.s{color:#555;font-size:10px}ol,ul{margin:2px 0;padding-left:18px}p{margin:2px 0}</style></head><body>${HOJA}</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300)}};
 
-const V={eje:vEje,voltaje:vVolt,sgarbossa:vSgar,comparador:vComp,constructor:vCons,diferenciales:vDif,glosario:vGlo,hoja:vHoja};
+/* ---------- Mi colección: fotos de electrocardiogramas reales, solo en este dispositivo (IndexedDB) ---------- */
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('gche2-ecg',1);r.onupgradeneeded=()=>r.result.createObjectStore('coleccion',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=async(modo,f)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('coleccion',modo),st=t.objectStore('coleccion');const r=f(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})};
+const todos=()=>tx('readonly',st=>st.getAll()),pon=o=>tx('readwrite',st=>st.put(o)),quita=id=>tx('readwrite',st=>st.delete(id));
+const comprime=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=1800,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('imagen')),'image/jpeg',.85)};im.onerror=no;im.src=u});
+let urls=[];const suelta=()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[]};const url=b=>{const u=URL.createObjectURL(b);urls.push(u);return u};
+const vCol=async(el,abre)=>{suelta();
+  marco(el,'Mi colección','Electrocardiogramas reales de tus guardias con tu interpretación. Se guardan solo en esta tableta y no se suben a la cuenta.',`<div class="cx-card glass ek-aviso">${icon('<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',18)}<span>Antes de tomar la foto, tapa o recorta el nombre, el número de afiliación y cualquier dato del paciente.</span></div>
+   <div class="ek-row"><label class="pill ek-subir">${icon('<path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="4"/>',16)} Agregar foto<input type="file" accept="image/*" capture="environment" id="ekFoto" hidden></label><label class="ek-btn ek-subir">Elegir de la galería<input type="file" accept="image/*" id="ekGal" hidden></label></div>
+   <div id="ekColL" class="ek-colg"></div>`);
+  let L=[];try{L=(await todos()).sort((a,b)=>b.fecha-a.fecha)}catch(e){$('#ekColL').innerHTML='<p class="ek-mut">Este navegador no permite guardar fotos aquí.</p>';return}
+  const B=window.KX.BY;
+  $('#ekColL').innerHTML=L.length?L.map(o=>`<button class="ek-colc" data-id="${o.id}"><img src="${url(o.img)}" alt="Electrocardiograma"><b>${esc(o.dx&&B[o.dx]?B[o.dx].name:'Sin diagnóstico')}</b><small>${new Date(o.fecha).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})}</small></button>`).join(''):'<p class="ek-mut">Aún no tienes electrocardiogramas guardados.</p>';
+  const nuevo=async f=>{if(!f)return;try{const b=await comprime(f);const o={id:'c'+Date.now(),fecha:Date.now(),img:b,interp:'',dx:''};await pon(o);vDet(el,o,true)}catch(e){toast('No se pudo leer la imagen')}};
+  $('#ekFoto').onchange=e=>nuevo(e.target.files[0]);$('#ekGal').onchange=e=>nuevo(e.target.files[0]);
+  $('#ekColL').onclick=e=>{const c=e.target.closest('[data-id]');if(c){const o=L.find(x=>x.id===c.dataset.id);if(o)vDet(el,o)}};
+  if(abre){const o=L.find(x=>x.id===abre);if(o)vDet(el,o)}};
+const vDet=(el,o,nuevo)=>{suelta();const B=window.KX.BY;let z=1;
+  marco(el,nuevo?'Nuevo electrocardiograma':'Electrocardiograma guardado',new Date(o.fecha).toLocaleString('es-MX',{dateStyle:'long',timeStyle:'short'}),`<div class="ek-colv"><div class="ek-colimg" id="ekCi"><img src="${url(o.img)}" alt="Electrocardiograma" id="ekImg"></div>
+   <div class="ek-zoom ek-zoom2"><button data-z="-1" aria-label="Alejar">${icon('<path d="M5 12h14"/>',16)}</button><b id="ekZ">1×</b><button data-z="1" aria-label="Acercar">${icon('<path d="M12 5v14M5 12h14"/>',16)}</button></div></div>
+   <div class="cx-card glass ek-red" style="grid-template-columns:1fr"><label><span>Diagnóstico (opcional)</span><select id="ekCd"><option value="">Sin diagnóstico</option>${window.ECGM.DEFS.map(d=>`<option value="${d.id}"${o.dx===d.id?' selected':''}>${esc(d.name)}</option>`).join('')}</select></label>
+   <label><span>Tu interpretación</span><textarea id="ekCt" rows="5" placeholder="Ritmo, frecuencia, eje, PR, QRS, QT, ST y T, crecimientos y conclusión">${esc(o.interp||'')}</textarea></label>
+   <div class="ek-row"><button class="pill" data-g>Guardar</button><button class="ek-btn" data-vol>Volver a la colección</button>${o.dx?`<a class="ek-btn" href="#${R}-atlas-${o.dx}">Ver la ficha</a>`:''}<span class="sp"></span><button class="ek-btn ek-borra" data-b>Borrar</button></div></div>`);
+  const img=$('#ekImg');const zoom=d=>{z=Math.max(1,Math.min(4,z+d));img.style.width=(z*100)+'%';$('#ekZ').textContent=z+'×'};
+  el.querySelector('.ek-lec').onclick=async e=>{const b=e.target.closest('[data-z]');if(b){zoom(+b.dataset.z);return}
+    if(e.target.closest('[data-vol]')){vCol(el);return}
+    if(e.target.closest('[data-g]')){o.interp=$('#ekCt').value.trim();o.dx=$('#ekCd').value;await pon(o);toast('Guardado en tu colección');vDet(el,o);return}
+    const d=e.target.closest('[data-b]');if(d){if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Toca otra vez para borrar';return}await quita(o.id);toast('Borrado');vCol(el)}}};
+
+const V={coleccion:vCol,eje:vEje,voltaje:vVolt,sgarbossa:vSgar,comparador:vComp,constructor:vCons,diferenciales:vDif,glosario:vGlo,hoja:vHoja};
 window.KXH={show:(el,k)=>{const f=V[k];if(!f)return false;f(el);return true},LISTA:Object.keys(V)};
 })();

@@ -159,7 +159,7 @@ const RED=[['ritmo','Ritmo',['Ritmo sinusal','Bradicardia sinusal','Taquicardia 
  ['con','Conclusión','txt','por ejemplo electrocardiograma normal']];
 const pRed=(el,P,E,ctx)=>{const v={};
   el.innerHTML=cab(P)+`<div class="ek-red">${RED.map(([k,t,o,u])=>`<label><span>${t}</span>${Array.isArray(o)?`<select data-r="${k}"><option value="">Elige…</option>${o.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:`<span class="ek-in"><input data-r="${k}" type="${o==='num'?'number':'text'}" ${o==='num'?'inputmode="numeric"':''} placeholder="${o==='txt'?esc(u):''}">${o==='num'?`<small>${u}</small>`:''}</span>`}</label>`).join('')}</div>
-   <div class="ek-salida"><b>Texto para la nota</b><p id="ekTx" class="ek-cita">Llena los campos para armar tu interpretación.</p><div class="ek-row"><button class="pill" data-cp>Copiar</button><button class="ek-btn" data-ej>Llenar con el trazo normal de ejemplo</button></div></div>`;
+   <div class="ek-salida"><b>Texto para la nota</b><p id="ekTx" class="ek-cita">Llena los campos para armar tu interpretación.</p><div class="ek-row"><button class="pill" data-cp>Copiar</button><button class="ek-btn" data-nota>Enviar a la nota de Consultas</button><button class="ek-btn" data-ej>Llenar con el trazo normal de ejemplo</button></div><p class="ek-mut">Al enviarla, abre la nota del paciente en Consultas y toca «Resultados de estudios de laboratorio y gabinete»: aparecerá un botón para pegarla (válido por 24 horas).</p></div>`;
   const arma=()=>{el.querySelectorAll('[data-r]').forEach(x=>v[x.dataset.r]=x.value.trim());const p=[];
     if(v.ritmo)p.push(v.ritmo);if(v.fc)p.push(`frecuencia de ${v.fc} por minuto`);if(v.eje)p.push(`eje ${+v.eje>0?'+':''}${v.eje}° (${clasEje(+v.eje)[0].toLowerCase()})`);
     if(v.pr)p.push(`intervalo PR de ${v.pr} milisegundos`);if(v.qrs||v.morf)p.push(`QRS${v.qrs?` de ${v.qrs} milisegundos`:''}${v.morf?` con ${v.morf}`:''}`);if(v.qtc)p.push(`QT corregido de ${v.qtc} milisegundos`);
@@ -167,6 +167,7 @@ const pRed=(el,P,E,ctx)=>{const v={};
     const t=p.length?p.join(', ').replace(/^./,c=>c.toUpperCase())+'.'+(v.con?` Conclusión: ${v.con}.`:''):'Llena los campos para armar tu interpretación.';el.querySelector('#ekTx').textContent=t;return t};
   el.oninput=arma;el.onchange=arma;
   el.querySelector('[data-cp]').onclick=async()=>{const t=arma();try{await navigator.clipboard.writeText(t);toast('Interpretación copiada')}catch(e){toast('No se pudo copiar; mantén presionado el texto para copiarlo')}};
+  el.querySelector('[data-nota]').onclick=()=>{const t=arma();if(!t||t.startsWith('Llena')){toast('Primero llena la interpretación');return}G.store.set('gche2-ecg-paranota',{t,ts:Date.now()});toast('Lista para pegar en la nota de Consultas')};
   el.querySelector('[data-ej]').onclick=()=>{const ej={ritmo:'Ritmo sinusal',fc:75,eje:60,pr:160,qrs:90,morf:'progresión normal de la R',qtc:410,st:'sin alteraciones del segmento ST ni de la onda T',crec:'sin crecimientos',con:'electrocardiograma normal'};
     el.querySelectorAll('[data-r]').forEach(x=>{if(ej[x.dataset.r]!=null)x.value=ej[x.dataset.r]});arma();aplica(E,{def:'normal'})}};
 

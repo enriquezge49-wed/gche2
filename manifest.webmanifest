@@ -1,18 +1,41 @@
 {
+  "id": "./",
   "name": "GCHE2",
   "short_name": "GCHE2",
-  "description": "Consultas, medicamentos, estudio y herramientas clínicas del Dr. Genaro.",
+  "description": "Consultas, medicamentos, estudio, electrocardiograma y herramientas clínicas para médicos y estudiantes de medicina.",
   "lang": "es-MX",
   "start_url": "./#inicio",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["fullscreen", "standalone"],
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
   "orientation": "any",
   "background_color": "#f5f5f7",
   "theme_color": "#0071e3",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "medical",
+    "education"
   ]
 }

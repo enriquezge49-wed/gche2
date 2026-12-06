@@ -37,6 +37,28 @@ if (!cfg) {
       }
     };
     N.signOut = () => U.signOut(auth);
+    /* Borrar la cuenta (requisito de Google Play): confirma con Google, borra todos los datos
+       del médico en Firestore, la cuenta de Firebase y la copia guardada en este dispositivo. */
+    N.deleteAccount = async cols => {
+      const u = auth.currentUser;
+      if (!u) throw new Error('No hay sesión iniciada');
+      const p = new U.GoogleAuthProvider();
+      p.setCustomParameters({ prompt: 'select_account', login_hint: u.email || '' });
+      await U.reauthenticateWithPopup(u, p);
+      subs.forEach(f => f()); subs = [];
+      for (const col of cols) {
+        const snap = await D.getDocs(D.collection(db, 'usuarios', u.uid, col));
+        let lote = D.writeBatch(db), n = 0;
+        for (const d of snap.docs) {
+          lote.delete(d.ref);
+          if (++n === 400) { await lote.commit(); lote = D.writeBatch(db); n = 0; }
+        }
+        if (n) await lote.commit();
+      }
+      try { await D.deleteDoc(D.doc(db, 'usuarios', u.uid)); } catch (e) {}
+      await U.deleteUser(u);
+      try { await D.terminate(db); await D.clearIndexedDbPersistence(db); } catch (e) {}
+    };
     N.put = (col, o) => D.setDoc(D.doc(db, 'usuarios', N.user.uid, col, o.id), limpio(o));
     N.del = (col, id) => D.deleteDoc(D.doc(db, 'usuarios', N.user.uid, col, id));
     N.watch = (cols, cb) => {

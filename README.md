@@ -34,3 +34,11 @@ App personal de consultas, medicamentos, estudio y herramientas clínicas del Dr
 
 - Estudio: siete temas de consulta completos (resumen ilustrado e interactivo, preguntas tipo ENARM, audio y fuentes): diabetes tipo 2, hipertensión arterial, infecciones respiratorias altas, dislipidemia y obesidad, infección de vías urinarias, diarrea aguda, y dispepsia con reflujo gastroesofágico.
 - `estudio-ilustrado.js` se genera desde los modelos de cada tema; las fotos clínicas están en `img/estudio/` con sus créditos en `img/estudio/CREDITOS.md`.
+
+## 1.16.0: preparación para Google Play
+
+- Aviso de privacidad en `privacidad.html` (enlace en Perfil y ajustes, en Ayuda y en Cuenta) y aviso de que GCHE2 no es un dispositivo médico.
+- Borrar cuenta: Perfil y ajustes > Cuenta > «Borrar mi cuenta y mis datos». Pide escribir BORRAR, confirma con Google y borra todas las colecciones del médico en Firestore, la cuenta de Firebase y la copia local.
+- `android/`: proyecto de Android (Trusted Web Activity generado con Bubblewrap 1.28.1), paquete `io.github.enriquezge49wed.gche2`, API objetivo 36, notificaciones delegadas a Chrome.
+- `.github/workflows/android-aab.yml`: en la pestaña Actions, «AAB para Google Play» > Run workflow genera el AAB firmado con la llave de subida (secretos `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEYSTORE_PASSWORD` y `UPLOAD_KEY_ALIAS`). El versionCode sube solo en cada corrida.
+- Para que Android oculte la barra de direcciones, `https://enriquezge49-wed.github.io/.well-known/assetlinks.json` debe incluir la huella SHA-256 de la llave de firma de la app que muestra Play Console.

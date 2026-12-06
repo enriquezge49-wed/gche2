@@ -636,8 +636,18 @@ const logoFirma=()=>{const m=med(),save=o=>{put('perfil',Object.assign({id:'medi
   const x1=document.getElementById('lfLx');if(x1)x1.onclick=()=>save({logo:''});const x2=document.getElementById('lfFx');if(x2)x2.onclick=()=>save({firmaImg:''})};
 const cuentaRow=()=>{const u=window.NUBE&&window.NUBE.user;const t=MODO==='local'?'Modo de prueba: datos en este dispositivo':MODO==='nube'&&u?'Sesión: '+u.correo:MODO==='login'?'Iniciar sesión con Google':'Cuenta: conectando';
   return `<button class="srow" style="width:100%" data-sw="cuenta"><span style="text-align:left;overflow:hidden;text-overflow:ellipsis">${esc(t)}</span>${icon('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',18)}</button>`};
+/* borrar la cuenta y todos los datos (lo pide Google Play) */
+const borrarCuenta=()=>{
+  SX.resp=()=>{closeSheet();respaldo()};
+  SX.borrarYa=async b=>{const i=document.getElementById('bcOk');if(!i||i.value.trim().toUpperCase()!=='BORRAR'){toast('Escribe BORRAR para confirmar');return}
+    b.disabled=true;b.textContent='Borrando…';
+    try{flush();await window.NUBE.deleteAccount(COLS);COLS.forEach(c=>S[c]={});
+      try{Object.keys(localStorage).filter(k=>k.startsWith('gche2-')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+      closeSheet();toast('Tu cuenta y tus datos se borraron');setTimeout(()=>location.reload(),1500)}
+    catch(e){b.disabled=false;b.textContent='Borrar definitivamente';toast(/popup|cancelled|closed/.test((e&&e.code)||'')?'Se canceló la confirmación con Google':errTxt(e))}};
+  openSheet('Borrar mi cuenta',`<div class="cx"><p>Se borrarán de forma permanente tu cuenta de GCHE2 y todo lo que guardaste en la nube: pacientes, notas, citas, referencias, perfil y estudio. No se puede deshacer.</p><p><b>Antes, descarga un respaldo.</b> La Norma Oficial Mexicana del expediente clínico pide conservar cada expediente al menos 5 años desde el último acto médico; como responsable de tus pacientes, el respaldo queda bajo tu resguardo.</p><div class="cx-row"><button class="cxb gris" data-x="resp">Descargar respaldo</button></div><div class="fx"><div class="fw full"><label for="bcOk">Escribe BORRAR para confirmar</label><input id="bcOk" autocomplete="off" autocapitalize="characters"></div></div><p class="hint">Google te pedirá confirmar tu cuenta una vez más.</p><div class="cx-row"><button class="cxb red" data-x="borrarYa">Borrar definitivamente</button></div></div>`)};
 const cuenta=()=>{if(MODO==='login'){closeSheet();entrar();return}
-  if(MODO==='nube'){SX.salir=async()=>{flush();try{await window.NUBE.signOut();closeSheet();toast('Sesión cerrada')}catch(e){toast(errTxt(e))}};openSheet('Cuenta',`<div class="cx"><p>Sesión iniciada como ${esc(window.NUBE.user.correo)}. Si cierras la sesión, los pacientes dejan de verse en este dispositivo hasta que vuelvas a entrar.</p><div class="cx-row"><button class="cxb red" data-x="salir">Cerrar sesión</button></div></div>`);return}
+  if(MODO==='nube'){SX.salir=async()=>{flush();try{await window.NUBE.signOut();closeSheet();toast('Sesión cerrada')}catch(e){toast(errTxt(e))}};SX.borrarCuenta=borrarCuenta;openSheet('Cuenta',`<div class="cx"><p>Sesión iniciada como ${esc(window.NUBE.user.correo)}. Si cierras la sesión, los pacientes dejan de verse en este dispositivo hasta que vuelvas a entrar.</p><div class="cx-row"><button class="cxb red" data-x="salir">Cerrar sesión</button></div><p class="hint" style="margin-top:18px">¿Quieres dejar de usar GCHE2? Puedes borrar tu cuenta y todos tus datos de la nube.</p><div class="cx-row"><button class="cxb gris" data-x="borrarCuenta">Borrar mi cuenta y mis datos</button></div><p class="hint" style="margin-top:10px"><a href="privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a></p></div>`);return}
   toast(MODO==='local'?'Firebase no está configurado: modo de prueba':'Conectando con Firebase')};
 
 

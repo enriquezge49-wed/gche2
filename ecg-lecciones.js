@@ -372,7 +372,7 @@ exp:`<p>El QT va del <b>inicio del QRS al final de la onda T</b>. Representa tod
 <ul><li><b>Bazett:</b> QT corregido = QT ÷ raíz cuadrada del intervalo RR (en segundos). El más usado, pero sobrecorrige a frecuencias altas.</li>
 <li><b>Fridericia:</b> QT ÷ raíz cúbica del RR. Más exacto con taquicardia o bradicardia.</li>
 <li>Regla rápida: con frecuencia de 60 a 100, si el QT mide menos de la mitad del RR, probablemente es normal.</li></ul>
-<p>La calculadora de QT corregido está en Herramientas de GCHE2.</p>
+<p>La calculadora de QT corregido está en Herramientas de GECHIEN.</p>
 <h4>Valores</h4>
 <ul><li>Normal: menor de <b>450 milisegundos en hombres</b> y menor de <b>460 en mujeres</b>.</li>
 <li><b>500 o más</b>: riesgo alto de torsade de pointes.</li><li>QT corto: menor de 340 a 360 milisegundos (hipercalcemia, digoxina, síndrome de QT corto).</li></ul>

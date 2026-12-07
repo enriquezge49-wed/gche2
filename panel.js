@@ -1,4 +1,4 @@
-/* GCHE2 · Panel: tarjeta de hoy (reloj, clima real y calendario), recientes, notas rápidas, temporizador,
+/* GECHIEN · Panel: tarjeta de hoy (reloj, clima real y calendario), recientes, notas rápidas, temporizador,
    cuenta regresiva al ENARM, tu semana, perla y pregunta del día. Clima: Open-Meteo (gratuito, sin cuenta) con la ubicación del dispositivo. */
 (()=>{
 'use strict';
@@ -46,7 +46,7 @@ const wxMini=()=>{const d=wx();
   const c=d.j.current,[t,k]=WMO(c.weather_code),dl=d.j.daily;
   return `<span class="hoy-wx" data-wx role="button" tabindex="0" aria-label="Clima: ${Math.round(c.temperature_2m)} grados, ${t}">${ico(k,!c.is_day,40)}<span><b>${Math.round(c.temperature_2m)}°</b><small>Máx ${Math.round(dl.temperature_2m_max[0])}° · Mín ${Math.round(dl.temperature_2m_min[0])}°</small></span></span>`};
 const wxSheet=()=>{const d=wx(),G=g();
-  if(!st.get('gche2-wxok',false)){G.openSheet('Clima',`<p>El clima usa la ubicación de este dispositivo y el servicio gratuito Open-Meteo. La ubicación no se guarda en ningún servidor de GCHE2.</p><div class="cx-row"><button class="cxb" id="wxOn">Activar clima</button></div>`);document.getElementById('wxOn').onclick=()=>{G.closeSheet();wxActivar()};return}
+  if(!st.get('gche2-wxok',false)){G.openSheet('Clima',`<p>El clima usa la ubicación de este dispositivo y el servicio gratuito Open-Meteo. La ubicación no se guarda en ningún servidor de GECHIEN.</p><div class="cx-row"><button class="cxb" id="wxOn">Activar clima</button></div>`);document.getElementById('wxOn').onclick=()=>{G.closeSheet();wxActivar()};return}
   if(!d){G.openSheet('Clima',`<p id="wxS">${wxBusy?'Cargando el clima…':esc(wxErr||'Cargando el clima…')}</p><div class="cx-row"><button class="cxb gris sm" id="wxUp">Reintentar</button></div>`);document.getElementById('wxUp').onclick=()=>{document.getElementById('wxS').textContent='Cargando el clima…';wxPedir(true)};if(!wxBusy&&!wxErr)wxPedir(true);return}
   const c=d.j.current,[t,k]=WMO(c.weather_code),h=d.j.hourly,dl=d.j.daily,now=Date.now();
   const i0=Math.max(0,h.time.findIndex(x=>new Date(x).getTime()>=now-36e5));
@@ -71,9 +71,29 @@ const calHTML=()=>{const now=new Date(),base=new Date(now.getFullYear(),now.getM
   const mes=cap(base.toLocaleDateString('es-MX',{month:'long',year:'numeric'}));
   return `<div class="hoy-mh"><span data-mes="-1" role="button" tabindex="0" aria-label="Mes anterior">‹</span><b>${esc(mes)}</b><span data-mes="1" role="button" tabindex="0" aria-label="Mes siguiente">›</span></div><div class="hoy-g">${c}</div>
   <small class="hoy-ley"><em class="c"></em>Citas <em class="b"></em>Estudio o guardia</small>`};
+/* widget de hoy: solo hora, fecha y clima; al tocarlo se despliega todo (calendario, citas y pronóstico) */
+const hm=d=>(g().hm?g().hm(d):(d||new Date()).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false}));
 const hoyCard=()=>{const now=new Date();
-  return `<div class="hoy"><div class="hoy-top"><span class="hoy-clk"><b id="hoyH">${now.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false})}</b><small>${esc(fLarga(now))}</small></span>${wxMini()}</div>
-  <div class="hoy-cal" id="hoyCal">${calHTML()}</div></div>`};
+  return `<div class="hoy hoy-c" data-hoy role="button" tabindex="0" aria-label="Ver calendario y pronóstico"><div class="hoy-top"><span class="hoy-clk"><b id="hoyH">${hm(now)}</b><small>${esc(fLarga(now))}</small></span>${wxMini()}</div><small class="hoy-mas">Toca para ver el calendario y el pronóstico</small></div>`};
+/* datos del clima para otros widgets (inicio) */
+const wxResumen=()=>{const ok=st.get('gche2-wxok',false),d=wx();if(!ok)return{off:true,ico:ico('parcial',false,40)};if(!d)return{carga:true,ico:ico('nube',false,40),err:wxErr};
+  const c=d.j.current,[t,k]=WMO(c.weather_code),dl=d.j.daily;return{temp:Math.round(c.temperature_2m),txt:t,city:d.city||'',max:Math.round(dl.temperature_2m_max[0]),min:Math.round(dl.temperature_2m_min[0]),ico:ico(k,!c.is_day,44)}};
+const hoySheet=()=>{const G=g(),now=new Date(),d=wx(),ok=st.get('gche2-wxok',false);mesOf=0;
+  let wxh='';if(!ok)wxh=`<button class="hs-wx off" data-wxon>${ico('parcial',false,40)}<span><b>Clima</b><small>Toca para activarlo con la ubicación de este dispositivo</small></span></button>`;
+  else if(d){const c=d.j.current,[t,k]=WMO(c.weather_code),dl=d.j.daily,lo=Math.min(...dl.temperature_2m_min),hi=Math.max(...dl.temperature_2m_max);
+    wxh=`<button class="hs-wx" data-wx>${ico(k,!c.is_day,52)}<span><b>${Math.round(c.temperature_2m)}°</b><small>${esc(t)}${d.city?' · '+esc(d.city):''} · Máx ${Math.round(dl.temperature_2m_max[0])}° · Mín ${Math.round(dl.temperature_2m_min[0])}°</small></span></button>
+    <div class="wx-ds hs-ds">${dl.time.map((x,i)=>{const [tt,kk]=WMO(dl.weather_code[i]),a=dl.temperature_2m_min[i],b=dl.temperature_2m_max[i];return `<div class="wx-d"><b>${i?cap(DIAS[D0(x).getDay()]):'Hoy'}</b>${ico(kk,false,26)}<small class="pp">${dl.precipitation_probability_max[i]>=20?dl.precipitation_probability_max[i]+'%':''}</small><span>${Math.round(a)}°</span><i class="wx-bar"><i style="left:${(a-lo)/(hi-lo||1)*100}%;right:${100-(b-lo)/(hi-lo||1)*100}%"></i></i><span>${Math.round(b)}°</span></div>`}).join('')}</div>`}
+  else wxh=`<p class="hint">${wxBusy?'Cargando el clima…':esc(wxErr||'Cargando el clima…')}</p>`;
+  const ci=citasDe(iso(now));
+  G.openSheet('Hoy',`<div class="hoy-s"><div class="hs-clk"><b id="hoyH">${hm(now)}</b><span>${esc(fLarga(now))}</span></div>${wxh}
+   <p class="lbl" style="margin:16px 0 6px">Calendario</p><div class="hoy-cal" id="hoyCal">${calHTML()}</div>
+   <p class="lbl" style="margin:16px 0 6px">Citas de hoy</p>${ci.length?`<div class="nlist">${ci.map(c=>`<button data-cxh="consultas-0"><i style="background:#0071e3"></i><span><b style="font-size:15px">${esc(c.hora||'Sin hora')} · ${esc(st.get('gche2-disc',false)?String(c.nombre||'').trim().split(/\s+/).map(w=>w[0]?w[0].toUpperCase()+'.':'').join(' '):(c.nombre||'Sin nombre'))}</b><small>${esc(c.motivo||'')}</small></span></button>`).join('')}</div>`:'<p class="hint">Sin citas para hoy.</p>'}</div>`);
+  if(ok&&!d)wxPedir(true)};
+document.getElementById('sBody').addEventListener('click',e=>{if(!e.target.closest('.hoy-s'))return;
+  const w=e.target.closest('[data-wxon]');if(w){e.stopPropagation();wxActivar();return}
+  if(e.target.closest('[data-wx]')){e.stopPropagation();wxSheet();return}
+  const dd=e.target.closest('[data-day]');if(dd){e.stopPropagation();diaSheet(dd.dataset.day);return}
+  const ms=e.target.closest('[data-mes]');if(ms){e.stopPropagation();cambiaMes(+ms.dataset.mes)}},true);
 /* cambiar de mes: solo se reemplaza el calendario, el resto del panel queda quieto */
 const cambiaMes=d=>{mesOf+=d;const el=document.getElementById('hoyCal');if(!el){refresh();return}
   el.innerHTML=calHTML();const gr=el.querySelector('.hoy-g');if(gr&&!document.documentElement.classList.contains('reduce')){gr.classList.remove('mv-l','mv-r');void gr.offsetWidth;gr.classList.add(d>0?'mv-r':'mv-l')}};
@@ -82,7 +102,7 @@ const diaSheet=k=>{const f=D0(k),ci=citasDe(k),bl=bloquesDe(f),G=g();
   G.openSheet(fLarga(f),`<p class="lbl" style="margin:4px 0 6px">Citas</p>${ci.length?`<div class="nlist">${ci.map(c=>`<button data-cxh="consultas-0"><i style="background:#0071e3"></i><span><b style="font-size:15px">${esc(c.hora||'Sin hora')} · ${esc(dn(c.nombre||'Sin nombre'))}</b><small>${esc(c.motivo||'')}</small></span></button>`).join('')}</div>`:'<p class="hint">Sin citas.</p>'}
   <p class="lbl" style="margin:14px 0 6px">Estudio, clases y guardias</p>${bl.length?`<div class="nlist">${bl.map(b=>`<button data-cxh="estudio-0"><i style="background:${b.color}"></i><span><b style="font-size:15px">${esc(b.hora)} · ${b.titulo}</b><small>${esc(b.tipo)}${b.tema?' · '+b.tema:''}</small></span></button>`).join('')}</div>`:'<p class="hint">Sin bloques.</p>'}
   <div class="cx-row"><button class="cxb sm" data-cxh="consultas-0">Abrir agenda</button><button class="cxb gris sm" data-cxh="estudio-0">Calendario de estudio</button></div>`)};
-const tickHoy=()=>{const e=document.getElementById('hoyH');if(e)e.textContent=new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false})};
+const tickHoy=()=>{document.querySelectorAll('#hoyH').forEach(e=>e.textContent=hm(new Date()))};
 
 /* ---------- recientes ---------- */
 const visto=(h,t)=>{if(!h||h==='inicio'||!t)return;let L=st.get('gche2-vistos',[]).filter(x=>x.h!==h);L.unshift({h,t:String(t).slice(0,80),ts:Date.now()});st.set('gche2-vistos',L.slice(0,12))};
@@ -107,7 +127,7 @@ const ring=(t,sz=120)=>{const r=restante(t),C=2*Math.PI*52,f=t.dur?r/t.dur:0;ret
 const timerCard=()=>{const t=TM();return `${ring(t,104)}<small class="px-mas" style="text-align:center;display:block">${t.end?'En marcha':restante(t)<t.dur?'En pausa':'Toca para empezar'}</small>`};
 let aud=null;const beep=()=>{try{aud=aud||new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(d=>{const o=aud.createOscillator(),v=aud.createGain();o.frequency.value=880;v.gain.setValueAtTime(.0001,aud.currentTime+d);v.gain.exponentialRampToValueAtTime(.3,aud.currentTime+d+.02);v.gain.exponentialRampToValueAtTime(.0001,aud.currentTime+d+.28);o.connect(v).connect(aud.destination);o.start(aud.currentTime+d);o.stop(aud.currentTime+d+.3)})}catch(e){}};
 const fin=()=>{const t=TM();st.set('gche2-timer',{dur:t.dur,end:0,rem:t.dur});beep();try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}g().toast('Terminó el temporizador');
-  try{if(window.Notification&&Notification.permission==='granted')navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification('GCHE2',{body:'Terminó el temporizador',tag:'gche2-timer'}))}catch(e){}refresh();if(document.getElementById('tmS'))timerSheet()};
+  try{if(window.Notification&&Notification.permission==='granted')navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification('GECHIEN',{body:'Terminó el temporizador',tag:'gche2-timer'}))}catch(e){}refresh();if(document.getElementById('tmS'))timerSheet()};
 setInterval(()=>{const t=TM();if(t.end&&Date.now()>=t.end)fin();const r=restante(t);document.querySelectorAll('.tmT').forEach(e=>e.textContent=mmss(r));
   const C=2*Math.PI*52;document.querySelectorAll('.tring .tg').forEach(c=>c.style.strokeDashoffset=C*(1-(t.dur?r/t.dur:0)));
   const tb=document.querySelector('#bTimer span');if(tb)tb.textContent=mmss(r);tickHoy()},1000);
@@ -158,6 +178,6 @@ const avisosCard=()=>{let ci=0,pe=0;try{ci=citasDe(iso(new Date())).length}catch
   try{const d=document.createElement('div');d.innerHTML=window.CX?CX.avisos():'';pe=d.querySelectorAll('.nlist button').length}catch(e){}
   return `<div class="count"><b>${ci}<small>Citas hoy</small></b><b>${pe}<small>Avisos</small></b></div>`};
 
-window.PX={hoyCard,wxSheet,wxActivar,diaSheet,mes:cambiaMes,visto,recientes,notasCard,notasSheet,timerCard,timerSheet,enarmCard,enarmSheet,semanaCard,perlaCard,preguntaCard,preguntaSheet,avisosCard,wxPedir};
+window.PX={hoyCard,hoySheet,wxResumen,wxSheet,wxActivar,diaSheet,mes:cambiaMes,visto,recientes,notasCard,notasSheet,timerCard,timerSheet,enarmCard,enarmSheet,semanaCard,perlaCard,preguntaCard,preguntaSheet,avisosCard,wxPedir};
 setTimeout(()=>wxPedir(false),3000);
 })();

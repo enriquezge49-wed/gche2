@@ -62,9 +62,20 @@ const show=(h,el)=>{EL=el;H=h;if(window.SX)SX.cur=null;el.style.cssText='--c:'+C
   else{if(p.length===1)cursos();else curso(p[1])}};
 
 /* Mis materias */
-const listos=()=>{const r=[];A.forEach(([a,ms],i)=>ms.forEach((m,j)=>m[2].forEach((t,k)=>{const T=(window.SXTEMAS||{})[`${slug(m[0])}-${k+1}`];if(T)r.push(`<a class="sx-row" href="#estudio-1-${i}-${j}-${k}"><span class="n">${k+1}</span><span class="tx"><b>${esc(T.titulo)}</b><small>${esc(m[0])} · resumen, ${T.preguntas.length} preguntas y audio</small></span></a>`)})));return r.length?`<section class="sx-area glass rise" style="--i:3"><h3>Listos para estudiar<small>${r.length} tema${r.length>1?'s':''}</small></h3><div class="sx-list">${r.join('')}</div></section>`:''};
-const materias=()=>{EL.innerHTML=`<div class="cx">${crumbs([['Mis materias']])}${head('Mis materias',`${nM} materias y ${nT} temas del ${LIB}, por áreas del ENARM (Examen Nacional de Aspirantes a Residencias Médicas).`)}${listos()}
-${A.map(([a,ms],i)=>`<section class="sx-area glass rise" style="--i:${i+3}"><h3>${esc(a)}<small>${ms.reduce((s,m)=>s+m[2].length,0)} temas</small></h3><div class="sx-chips">${ms.map((m,j)=>`<a class="sx-chip" href="#estudio-1-${i}-${j}">${esc(m[0])}<i>${m[2].length}</i></a>`).join('')}</div></section>`).join('')}</div>`};
+const listosRows=()=>{const r=[];A.forEach(([a,ms],i)=>ms.forEach((m,j)=>m[2].forEach((t,k)=>{const T=(window.SXTEMAS||{})[`${slug(m[0])}-${k+1}`];if(T)r.push(`<a class="sx-row" href="#estudio-1-${i}-${j}-${k}"><span class="n">${k+1}</span><span class="tx"><b>${esc(T.titulo)}</b><small>${esc(m[0])} · resumen, ${T.preguntas.length} preguntas y audio</small></span></a>`)})));return r};
+/* Mis materias: dos botones grandes arriba (Listos para estudiar y Todas las materias); en Todas, las áreas del ENARM como pestañas */
+let MATV=null,MATA=0;
+const materias=()=>{const L=listosRows();if(!MATV)MATV=store.get('gche2-matv',L.length?'listos':'todas');
+  const listoDe=(m)=>m[2].filter((_,k)=>(window.SXTEMAS||{})[`${slug(m[0])}-${k+1}`]).length;
+  const anillo=(n,t)=>{const r=15,c=2*Math.PI*r,pct=t?n/t:0;return `<svg class="sx-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="${r}" fill="none" stroke="var(--ctrl)" stroke-width="4.5"/><circle cx="20" cy="20" r="${r}" fill="none" stroke="var(--c)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}" transform="rotate(-90 20 20)"/></svg>`};
+  const [an,ms]=A[MATA]||A[0];
+  EL.innerHTML=`<div class="cx">${crumbs([['Mis materias']])}${head('Mis materias',`${nM} materias y ${nT} temas del ${LIB}, por áreas del ENARM (Examen Nacional de Aspirantes a Residencias Médicas).`)}
+  <div class="sx-big rise" style="--i:3" role="tablist" data-tut="sx-botones"><button data-mv="listos" class="${MATV==='listos'?'on':''}"><b>Listos para estudiar</b><small>${L.length} ${L.length===1?'tema':'temas'} con resumen, preguntas y audio</small></button><button data-mv="todas" class="${MATV==='todas'?'on':''}"><b>Todas las materias</b><small>${A.length} áreas · ${nM} materias</small></button></div>
+  ${MATV==='listos'?(L.length?`<section class="sx-area glass rise" style="--i:4"><div class="sx-list">${L.join('')}</div></section>`:`<p class="sx-hint">Todavía no hay temas listos. Se van agregando conforme los estudias.</p>`)
+   :`<div class="sx-areas rise" style="--i:4" data-tut="sx-areas">${A.map(([a],i)=>`<button data-ma="${i}" class="${i===MATA?'on':''}">${esc(a)}</button>`).join('')}</div>
+   <div class="sx-mats">${ms.map((m,j)=>{const n=listoDe(m);return `<a class="sx-mat glass rise" style="--i:${Math.min(j,12)+5}" href="#estudio-1-${MATA}-${j}">${anillo(n,m[2].length)}<span><b>${esc(m[0])}</b><small>${m[2].length} temas${n?` · ${n} ${n===1?'listo':'listos'}`:''}</small></span></a>`}).join('')}</div>`}</div>`;
+  EL.querySelector('.sx-big').onclick=e=>{const b=e.target.closest('[data-mv]');if(!b)return;MATV=b.dataset.mv;store.set('gche2-matv',MATV);G.vib&&G.vib();materias()};
+  const ar=EL.querySelector('.sx-areas');if(ar)ar.onclick=e=>{const b=e.target.closest('[data-ma]');if(!b)return;MATA=+b.dataset.ma;G.vib&&G.vib();materias()}};
 const nota=(m,t)=>`nota-${slug(m[0])}-${t+1}`;
 const enCuenta=()=>window.CX&&(CX.modo==='nube'||CX.modo==='local');
 const leeNota=id=>{if(enCuenta()){const o=CX.col('estudio').find(x=>x.id===id);return o?o.texto:''}return (store.get('gche2-notas',{})[id]||{}).texto||''};
@@ -226,5 +237,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(P)r
 addEventListener('hashchange',()=>{if(vw.classList.contains('on'))cierra();try{AU.on=false;speechSynthesis.cancel()}catch(e){}});
 addEventListener('nube',()=>setTimeout(migra,900));
 carga();
-window.SX={owns,show,leeNota,guardaNota};
+/* para Mis notas: de la clave de una nota a la pantalla del tema */
+const rutaNota=id=>{const m=/^nota-(.+)-(\d+)$/.exec(id||'');if(!m)return null;for(let i=0;i<A.length;i++)for(let j=0;j<A[i][1].length;j++)if(slug(A[i][1][j][0])===m[1])return `estudio-1-${i}-${j}-${(+m[2])-1}`;return null};
+window.SX={owns,show,leeNota,guardaNota,rutaNota};
 })();

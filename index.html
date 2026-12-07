@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f7">
-<title>GCHE2</title>
-<meta name="description" content="Consultas, medicamentos, estudio y herramientas clínicas.">
+<title>GECHIEN</title>
+<meta name="description" content="Consultas, medicamentos, estudio, electrocardiograma y herramientas clínicas.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-48.png" sizes="48x48">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="GCHE2">
+<meta name="apple-mobile-web-app-title" content="GECHIEN">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="ecg.css">
 <style>
 /* VOICE clínico y sereno, como una app de Apple, con movimiento elegante y vivo
-   IDEA consultorio de bolsillo: un latido que se vuelve GCHE2, red neuronal viva de fondo, herramientas a los lados
+   IDEA consultorio de bolsillo: un latido que se vuelve GECHIEN, red neuronal viva de fondo, herramientas a los lados
    PICTURE bienvenida de 2 segundos; ilustración animada por módulo; reloj analógico y anillos en el panel
    COLOUR claro #f5f5f7 con vidrio blanco y acento azul #0071e3 elegible; oscuro negro puro; guardia nocturna cálida
    TYPE Inter 600 títulos con tracking negativo, Inter 400 texto
@@ -360,6 +360,7 @@ h1{margin:0;font-weight:600;font-size:clamp(34px,5.4vw,62px);line-height:1.05;le
 @media(max-width:420px){.mod p{display:none}.mod h2{font-size:18px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+<link rel="stylesheet" href="gechien.css">
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -369,29 +370,32 @@ h1{margin:0;font-weight:600;font-size:clamp(34px,5.4vw,62px);line-height:1.05;le
 <div class="prog" id="prog" aria-hidden="true"></div>
 
 <section id="welcome" aria-label="Bienvenida">
+  <div class="wbg" id="wbg"></div>
   <canvas id="pc" aria-hidden="true"></canvas>
   <div class="wtext" id="wtext">
-    <button class="wver" id="wver" aria-expanded="false" aria-controls="wnew">Versión <span id="wverN"></span> · Qué hay de nuevo</button>
-    <div class="wnew" id="wnew" hidden></div>
-    <p class="hello" id="hello">Hola, <span>Dr. Genaro</span></p>
+    <button class="wver" id="wver">Versión <span id="wverN"></span> · Qué hay de nuevo</button>
+    <p class="hello" id="hello">Hola</p>
     <button class="pill" id="start">Comenzar <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
 </section>
 
 <header class="bar" id="bar">
   <button class="ib narrow-menu" id="bMenu" aria-label="Abrir menú"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
-  <a class="logo" href="#inicio" id="logo" aria-label="GCHE2, volver al saludo"><span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13h4l2-5 3 10 3-13 2 8h6"/></svg></span>GCHE2</a>
-  <button class="tback" id="backb" aria-label="Regresar un paso" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Atrás</span></button>
+  <button class="tback" id="backb" aria-label="Regresar un paso" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Atrás</span></button>
+  <a class="logo" href="#inicio" id="logo" aria-label="GECHIEN, volver al saludo"><span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13h4l2-5 3 10 3-13 2 8h6"/></svg></span><span class="lgt">GECHIEN</span></a>
   <button class="search" id="bSearch" aria-label="Buscar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Buscar medicamentos, escalas, temas o pacientes</span><kbd>/</kbd></button>
   <div class="tools">
     <span class="clock wideonly" id="clock">--:--</span>
     <button class="ib" id="bCalc" aria-label="Calculadora"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg></button>
     <button class="ib" id="bPill" aria-label="Medicamentos rápidos"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="m9.2 8.6 6.2 6.8"/></svg></button>
     <button class="ib wideonly" id="bTimer" data-t aria-label="Temporizador"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span>25:00</span></button>
+    <button class="ib" id="bNotas" aria-label="Mis notas"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M9 12h6M9 16h4"/></svg></button>
     <button class="ib bell" id="bBell" aria-label="Avisos"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="dot"></span></button>
+    <button class="ib sync" id="bSync" aria-label="Estado de sincronización"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.5 4.5 0 0 0 7 18z"/><path class="sy-ok" d="m9.5 13.2 1.9 1.9 3.6-3.8"/><path class="sy-up" d="M12 15.5v-5m-2.2 2.1L12 10.4l2.2 2.2"/><path class="sy-off" d="M4 4l16 16"/></svg></button>
     <button class="ib wideonly" id="bTheme" aria-label="Cambiar modo claro u oscuro"><svg class="ico-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg><svg class="ico-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg></button>
     <button class="ib wideonly" id="bFull" aria-label="Pantalla completa"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    <button class="ib wideonly" id="bMe" aria-label="Perfil y ajustes"><span class="av">GC</span></button>
+    <button class="ib wideonly" id="bHelp" aria-label="Ver el tutorial de esta pantalla"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01"/></svg></button>
+    <button class="ib wideonly" id="bMe" aria-label="Perfil y ajustes"><span class="av" data-ini>··</span></button>
     <button class="ib" id="bPanel" aria-label="Mostrar u ocultar el panel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M14 4v16"/></svg></button>
   </div>
 </header>
@@ -404,20 +408,24 @@ h1{margin:0;font-weight:600;font-size:clamp(34px,5.4vw,62px);line-height:1.05;le
       <div id="navl" style="display:grid;gap:4px"></div>
       <div class="sep"></div>
       <button id="rHelp" data-l="Ayuda y atajos"><span class="ni" style="--c:#8668ff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01"/></svg></span><span class="lb">Ayuda y atajos</span></button>
-      <button class="phoneonly" id="rMe"><span class="av">GC</span><span class="lb">Perfil y ajustes</span></button>
+      <button class="phoneonly" id="rMe"><span class="av" data-ini>··</span><span class="lb">Perfil y ajustes</span></button>
     </nav>
   </aside>
 
   <main>
     <div class="wrap" id="wrap">
       <section class="view" id="v-home" aria-label="Inicio">
-        <p class="date rise" id="date"></p>
-        <h1 class="rise" style="--i:1" id="greet">Buenos días, bienvenido <span>Dr. Genaro</span></h1>
-        <p class="lead rise" style="--i:2">Elige por dónde empezar.</p>
+        <div class="hhead">
+          <div class="hgreet"><p class="date rise" id="date"></p>
+          <h1 class="rise" style="--i:1" id="greet">Hola</h1>
+          <p class="lead rise" style="--i:2">Elige por dónde empezar.</p></div>
+          <div class="hwid rise" style="--i:2" id="hwid"></div>
+        </div>
         <div class="pins rise" style="--i:3" id="pins"></div>
+        <div class="mhead rise" style="--i:3"><h3>Módulos</h3><button class="ed" id="mEdit" data-tut="editar">Editar</button></div>
         <div class="mods m5" id="mods"></div>
-        <div class="tilesec"><div class="sec rise" style="--i:9"><h3>Resumen del día</h3><small>Se llenará con tus datos</small></div><div class="tiles" id="tiles"></div></div>
-        <div class="foot rise" style="--i:14"><span>Versión 1.15.0 · Consultas, Medicamentos, Estudio, Electrocardiograma y Herramientas ya funcionan.</span><span class="netst" id="netst">Guardado · En línea</span></div>
+        <div id="hextra"></div>
+        <div class="foot rise" style="--i:14"><span id="hver">GECHIEN</span><span class="netst" id="netst">Guardado · En línea</span></div>
       </section>
       <section class="view" id="v-page"></section>
     </div>
@@ -441,7 +449,7 @@ h1{margin:0;font-weight:600;font-size:clamp(34px,5.4vw,62px);line-height:1.05;le
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<div class="upd" id="upd" role="status"><span>Hay una versión nueva de GCHE2</span><button id="updB">Actualizar</button></div>
+<div class="upd" id="upd" role="status"><span>Hay una versión nueva de GECHIEN</span><button id="updB">Actualizar</button></div>
 
 <script>
 {
@@ -453,7 +461,8 @@ const hoverable=matchMedia('(hover: hover)').matches;
 const COLS=['#0071e3','#8668ff','#00a1b3','#ffb829','#03aa49','#d4537e','#2997ff'];
 const PEND='Información pendiente';
 const store={get(k,d=null){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const vib=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+/* vibración con significado: ok, warn (advertencia), err (error) o un patrón propio */
+const vib=(p=8)=>{try{if(p&&typeof p==='object'&&!Array.isArray(p))p=8;navigator.vibrate&&navigator.vibrate(typeof p==='string'?({ok:[10,45,14],warn:[24,70,24],err:[40,50,40,50,40]})[p]||8:p)}catch(e){}};
 
 /* íconos */
 const I={
@@ -546,7 +555,9 @@ const MODS={
     ...CATS.map(c=>c==='Urgencias'?N(c,'Escalas y calculadoras',[L('Escala de Glasgow','Ejemplo de herramienta',['Aquí iría la vista previa','Aquí iría la ventana flotante para capturar','Aquí iría el resultado con interpretación','Aquí iría Agregar a la nota'])],['Aquí irían las herramientas de urgencias']):L(c,'Escalas y calculadoras',['Aquí irían las herramientas de '+c.toLowerCase(),'Aquí iría la ventana flotante con Agregar a la nota']))
   ],['Aquí irían tus favoritos y recientes']),{c:'#ed6300'})
 };
-const ORDER=['consultas','medicamentos','estudio','electrocardiograma','herramientas'];
+const ORDER0=['consultas','medicamentos','estudio','electrocardiograma','herramientas'];
+/* orden de los módulos: cada quien lo acomoda con Editar; se respeta en el inicio, el menú y la barra de abajo */
+const ORDER=(()=>{try{const o=JSON.parse(localStorage.getItem('gche2-orden')||'null');if(Array.isArray(o)&&o.length===ORDER0.length&&ORDER0.every(x=>o.includes(x)))return o}catch(e){}return ORDER0.slice()})();
 const resolve=h=>{const parts=h.split('-'),id=parts[0],m=MODS[id];if(!m)return null;let node=m;const trail=[[m.t,id]];for(let k=1;k<parts.length;k++){const n=node.kids[+parts[k]];if(!n)break;node=n;trail.push([n.t,parts.slice(0,k+1).join('-')])}return{id,m,node,trail,h:trail[trail.length-1][1]}};
 const INDEX=[];const walk=(n,h,id,path)=>{INDEX.push({t:n.t,h,id,path});n.kids.forEach((k,i)=>walk(k,h+'-'+i,id,path.concat(n.t)))};ORDER.forEach(id=>walk(MODS[id],id,id,[]));
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -558,15 +569,16 @@ const ILL={
   electrocardiograma:'<svg viewBox="0 0 140 104" class="ill" aria-hidden="true"><rect x="8" y="16" width="124" height="72" rx="16" fill="currentColor" opacity=".1"/><path class="ecg" d="M16 58h22l6-12 8 26 9-40 7 26h52" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path class="hb" d="M100 34s-10-6-10-13a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 7-10 13-10 13z" fill="#ff3b30"/></svg>',
   herramientas:'<svg viewBox="0 0 140 104" class="ill" aria-hidden="true"><rect x="44" y="8" width="52" height="88" rx="12" fill="currentColor" opacity=".16"/><rect x="52" y="16" width="36" height="16" rx="5" fill="currentColor" opacity=".55"/>'+[0,1,2].map(r=>[0,1,2].map(c=>`<rect class="key" style="animation-delay:${(r*3+c)*.22}s" x="${52+c*13}" y="${40+r*16}" width="10" height="11" rx="3" fill="currentColor"/>`).join('')).join('')+'</svg>'
 };
-const TILES=[['Citas de hoy','consultas-0'],['Siguiente bloque de estudio','estudio-0'],['Tarjetas por repasar','estudio-3'],['Racha de estudio','estudio-6']];
-
 /* inicio, menú y barra de pestañas */
-$('#mods').innerHTML=ORDER.map((id,k)=>{const m=MODS[id];return `<a class="card mod glass rise" style="--c:${m.c};--i:${k+4}" href="#${id}" data-peek="${id}"><span class="glow"></span><span class="sheen"></span><span class="ic">${icon(id)}</span><span class="go">${arrow}</span><h2>${m.t}</h2><p>${m.s}</p></a>`}).join('');
-$('#tiles').innerHTML=TILES.map(([t,h],k)=>`<a class="tile glass rise" style="--i:${k+10}" href="#${h}"><b>${t}</b><span class="pend">${PEND}</span></a>`).join('');
-const NAVS=[['inicio','Inicio','#0071e3'],...ORDER.map(id=>[id,MODS[id].t,MODS[id].c])];
-$('#navl').innerHTML=NAVS.map(([id,t,c])=>`<a href="#${id}" data-n="${id}" data-l="${t}" style="--c:${c}"><span class="ni">${icon(id,18)}</span><span class="lb">${t}</span></a>`).join('');
-$('#tabbar').insertAdjacentHTML('beforeend',NAVS.map(([id,t,c])=>`<a href="#${id}" data-n="${id}" style="--c:${c}">${icon(id,22)}<span>${t}</span></a>`).join(''));
-const FACTS=[['Referir paciente','referir','<path d="M4 12h13M12 6l6 6-6 6"/>'],['Nueva consulta','consultas-1','consultas'],['Consulta rápida','consultas-3','bolt'],['Nota rápida','','note'],['Agregar bloque de estudio','estudio-0-0','cal'],['Nueva tarjeta','','cards']];
+const APPI={consultas:['#2a8cff','#0060df'],medicamentos:['#30d158','#03aa49'],estudio:['#a48bff','#6e4cf0'],electrocardiograma:['#ff6b5e','#e0241b'],herramientas:['#ffa53a','#ed6300']};
+const modCard=(id,k)=>{const m=MODS[id],[c1,c2]=APPI[id];return `<a class="card mod glass rise" style="--c:${m.c};--i:${k+4};--g1:${c1};--g2:${c2}" href="#${id}" data-peek="${id}" data-mod="${id}" data-tut="mod-${id}"><span class="glow"></span><span class="sheen"></span><span class="appic">${icon(id,30)}</span><span class="go">${arrow}</span><span class="mgrip" aria-hidden="true">${icon('<path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"/>',18)}</span><h2>${m.t}</h2><p>${m.s}</p><small class="minfo" data-minfo="${id}"></small></a>`};
+const renderMods=()=>{$('#mods').innerHTML=ORDER.map(modCard).join('');window.GX&&GX.infoMods&&GX.infoMods()};
+renderMods();
+const renderNav=()=>{const NAVS=[['inicio','Inicio','#0071e3'],...ORDER.map(id=>[id,MODS[id].t,MODS[id].c])];
+  $('#navl').innerHTML=NAVS.map(([id,t,c])=>`<a href="#${id}" data-n="${id}" data-l="${t}" style="--c:${c}"><span class="ni">${icon(id,18)}</span><span class="lb">${t}</span></a>`).join('');
+  $$('.tabbar a').forEach(a=>a.remove());$('#tabbar').insertAdjacentHTML('beforeend',NAVS.map(([id,t,c])=>`<a href="#${id}" data-n="${id}" style="--c:${c}">${icon(id,22)}<span>${id==='electrocardiograma'?'Electro&shy;cardiograma':id==='herramientas'?'Herra&shy;mientas':id==='medicamentos'?'Medica&shy;mentos':t}</span></a>`).join(''))};
+renderNav();
+const FACTS=[['Referir paciente','referir','<path d="M4 12h13M12 6l6 6-6 6"/>'],['Nueva consulta','consultas-1','consultas'],['Consulta rápida','consultas-3','bolt'],['Nota rápida','f:nota','note'],['Agregar bloque de estudio','estudio-0-0','cal'],['Modo Enfoque','f:enfoque','target']];
 $('#facts').innerHTML=`<div style="display:grid;justify-items:end;gap:10px">${FACTS.map(([t,h,i],k)=>`<button class="fact" style="--k:${k}" data-h="${h}">${icon(i,18)}${t}</button>`).join('')}</div>`;
 
 /* fijados */
@@ -578,10 +590,16 @@ renderPins();
 /* reloj, saludo, conexión, aviso */
 const greetW=()=>{const h=new Date().getHours();return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'};
 const fmtDate=()=>{const d=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});return d.charAt(0).toUpperCase()+d.slice(1)};
-const setGreet=()=>{const g=`${greetW()}, bienvenido <span>Dr. Genaro</span>`;$('#greet').innerHTML=g;$('#hello').innerHTML=g;$('#date').textContent=fmtDate()};
-const hm=()=>new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false});
+/* el saludo sale del perfil de cada persona (no hay nombres fijos en la app) */
+const perfilU=()=>store.get('gche2-perfil',null);
+const escH=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const setGreet=()=>{const p=perfilU(),bv=p?(p.trato==='f'?'bienvenida':p.trato==='n'?'te damos la bienvenida':'bienvenido'):'';const g=p&&p.saludo?(p.trato==='n'?`${greetW()}, <span>${escH(p.saludo)}</span>, te damos la bienvenida`:`${greetW()}, ${bv} <span>${escH(p.saludo)}</span>`):`${greetW()}, te damos la bienvenida`;$('#greet').innerHTML=g;$('#hello').innerHTML=g;$('#date').textContent=fmtDate();
+  const ini=p&&(p.nombre||p.saludo)?String(p.nombre||p.saludo).replace(/^(dra?|dr)\.?\s+/i,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join(''):'';$$('[data-ini]').forEach(e=>e.textContent=ini||'·')};
+/* hora: formato de 12 o 24 horas, elegible en Ajustes */
+const h12=()=>store.get('gche2-h12',false);
+const hm=(d=new Date())=>{if(!h12())return d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false});let h=d.getHours();const ap=h<12?'a. m.':'p. m.';h=h%12||12;return `${h}:${String(d.getMinutes()).padStart(2,'0')} ${ap}`};
 const ang=()=>{const d=new Date(),sec=d.getHours()*3600+d.getMinutes()*60+d.getSeconds();return{h:sec/120,m:sec/10,s:sec*6}};
-const tick=()=>{$('#clock').textContent=hm();const h=$('#hh');if(h){const a=ang(),set=(id,v)=>{const e=$(id);if(e.dataset.a&&Math.abs(v-e.dataset.a)>30)e.classList.add('nt');else e.classList.remove('nt');e.dataset.a=v;e.style.transform=`rotate(${v}deg)`};set('#hh',a.h);set('#mh',a.m);set('#sh',a.s);$('#dclk').textContent=hm()}};
+const tick=()=>{$('#clock').textContent=hm();window.GX&&GX.tick&&GX.tick();const h=$('#hh');if(h){const a=ang(),set=(id,v)=>{const e=$(id);if(e.dataset.a&&Math.abs(v-e.dataset.a)>30)e.classList.add('nt');else e.classList.remove('nt');e.dataset.a=v;e.style.transform=`rotate(${v}deg)`};set('#hh',a.h);set('#mh',a.m);set('#sh',a.s);const dc=$('#dclk');if(dc)dc.textContent=hm()}};
 setGreet();setInterval(()=>{tick();if(new Date().getSeconds()===0)setGreet()},1000);
 const netSt=()=>{const on=navigator.onLine,e=$('#netst');e.textContent=on?'Guardado · En línea':'Guardado · Sin conexión';e.classList.toggle('off',!on)};
 addEventListener('online',netSt);addEventListener('offline',netSt);netSt();
@@ -594,18 +612,22 @@ const syncSw=()=>{const m={swDark:root.classList.contains('dark'),swNight:root.c
 const sd=store.get('gche2-dark',null);
 applyMode(sd!==null?sd:(root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
 if(store.get('gche2-hc',false)||matchMedia('(prefers-contrast: more)').matches)root.classList.add('hc');
-const ACC=[['Azul','#0071e3'],['Violeta','#8668ff'],['Verde','#03aa49'],['Naranja','#ed6300']];
+const ACC=[['Azul','#0071e3'],['Índigo','#5e5ce6'],['Violeta','#8668ff'],['Rosa','#d93f7a'],['Rojo','#e0352b'],['Naranja','#ed6300'],['Verde','#03aa49'],['Turquesa','#0a8f94'],['Grafito','#4a4a4f']];
 const setAcc=c=>{root.style.setProperty('--blue',c);store.set('gche2-acc',c)};setAcc(store.get('gche2-acc','#0071e3'));
 const FS=[['Normal',1],['Grande',1.1],['Muy grande',1.2]];
 const setFs=v=>{root.style.setProperty('--fs',v);store.set('gche2-fs',v)};setFs(store.get('gche2-fs',1));
+/* cambio de modo sin parpadeo: se apagan las transiciones de color mientras se toma la foto de la pantalla,
+   el círculo descubre el modo nuevo ya terminado y las estrellas del fondo vuelven solo al final, con un desvanecido */
+let themeBusy=false;
 const toggleTheme=e=>{
-  const d=!root.classList.contains('dark');
-  if(!document.startViewTransition||reduced){applyMode(d);return}
+  if(themeBusy)return;const d=!root.classList.contains('dark');
+  if(!document.startViewTransition||reduced){root.classList.add('notr');applyMode(d);requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('notr')));return}
+  themeBusy=true;
   const x=e&&e.clientX?e.clientX:innerWidth-40,y=e&&e.clientY?e.clientY:30,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
-  root.classList.add('vt-theme');hold('modo');
+  root.classList.add('vt-theme','notr','netoff');hold('modo');
   const vt=document.startViewTransition(()=>applyMode(d));
-  vt.ready.then(()=>root.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:450,easing:'cubic-bezier(.2,.8,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
-  vt.finished.finally(()=>{root.classList.remove('vt-theme');release('modo',60)});
+  vt.ready.then(()=>root.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:520,easing:'cubic-bezier(.2,.8,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+  vt.finished.finally(()=>{root.classList.remove('vt-theme');requestAnimationFrame(()=>requestAnimationFrame(()=>{root.classList.remove('notr');release('modo',120);setTimeout(()=>{root.classList.remove('netoff');themeBusy=false},160)}))});
 };
 const toggleNight=()=>{const on=!root.classList.contains('guardia');root.classList.toggle('guardia',on);if(on&&!root.classList.contains('dark'))applyMode(true);syncSw();toast(on?'Modo guardia nocturna activado':'Modo guardia nocturna desactivado')};
 const toggleHc=()=>{const on=!root.classList.contains('hc');root.classList.toggle('hc',on);store.set('gche2-hc',on);syncSw()};
@@ -668,6 +690,7 @@ $('#panel').addEventListener('click',e=>{
   if(!editing&&window.PX){const w=e.target.closest('[data-wxon]');if(w){PX.wxActivar();return}
     if(e.target.closest('[data-wx]')){closeSides();PX.wxSheet();return}
     const dd=e.target.closest('[data-day]');if(dd){closeSides();PX.diaSheet(dd.dataset.day);return}
+    if(e.target.closest('[data-hoy]')&&PX.hoySheet){closeSides();PX.hoySheet();return}
     const ms=e.target.closest('[data-mes]');if(ms){PX.mes(+ms.dataset.mes);return}
     const gg=e.target.closest('[data-go]');if(gg){closeSides();go(gg.dataset.go);return}}
   const sh=e.target.closest('[data-show]');if(sh){setLay(c=>c.h=c.h.filter(x=>x!==sh.dataset.show));return}
@@ -681,15 +704,26 @@ $('#panel').addEventListener('click',e=>{
 });
 
 /* ventanas flotantes */
-const openSheet=(t,html)=>{$('#sTitle').textContent=t;$('#sBody').innerHTML=html;$('#scrim').classList.add('on');setTimeout(()=>{const f=$('#sBody input');(f||$('#sClose')).focus()},60)};
-const closeSheet=()=>$('#scrim').classList.remove('on');
+/* hojas flotantes: el gesto o botón de regresar de Android las cierra (sin salir de la pantalla) y se pueden bajar con el dedo */
+let shPush=false,shIgnore=false;
+const openSheet=(t,html)=>{$('#sTitle').textContent=t;$('#sBody').innerHTML=html;const sc=$('#scrim');sc.scrollTop=0;$('.sheet').style.transform='';sc.classList.add('on');
+  if(!shPush&&$('#welcome').hidden){try{history.pushState({gsh:1},'');shPush=true}catch(e){}}
+  setTimeout(()=>{const f=$('#sBody input:not([type=date]):not([type=file])');if(f&&matchMedia('(hover: hover) and (pointer: fine)').matches)f.focus({preventScroll:true});else $('#sClose').focus({preventScroll:true})},60)};
+const closeSheet=(fromPop)=>{$('#scrim').classList.remove('on');if(fromPop===true){shPush=false;return}
+  /* se regresa la entrada de la hoja solo si nadie cambió de pantalla en el mismo momento (así nunca se deshace una navegación) */
+  if(shPush){shPush=false;const href=location.href;setTimeout(()=>{if(location.href===href&&history.state&&history.state.gsh&&!$('#scrim').classList.contains('on')){shIgnore=true;history.back()}},0)}};
+addEventListener('popstate',e=>{if(shIgnore){shIgnore=false;return}if(shPush&&$('#scrim').classList.contains('on')){closeSheet(true);return}
+  /* si se llega a una entrada vieja de una hoja ya cerrada, se salta para que el botón de regresar nunca se sienta muerto */
+  if(e.state&&e.state.gsh&&!$('#scrim').classList.contains('on')){shIgnore=true;history.back()}});
+addEventListener('hashchange',()=>{if(shPush&&!shIgnore){shPush=false;$('#scrim').classList.remove('on')}});
 const chips=a=>`<div class="chips">${a.map(c=>Array.isArray(c)?`<button class="chip" data-h="${c[1]}">${c[0]}</button>`:`<button class="chip">${c}</button>`).join('')}</div>`;
 let hist=store.get('gche2-hist',[]);
 const SUG=['consultas-3','medicamentos-1','herramientas-1-0','estudio-1'];
-const sres=q=>{const n=norm(q.trim());if(!n)return `${hist.length?`<p class="slabel" style="margin:14px 0 0">Búsquedas recientes</p>${chips(hist.map(h=>{const r=resolve(h);return r?[r.node.t,h]:null}).filter(Boolean))}`:''}<p class="slabel" style="margin:14px 0 0">Sugerencias</p><div class="nlist">${SUG.map(row).join('')}</div>`;const px=(window.CX?CX.buscar(n):'')+(window.MX?MX.buscar(n):'')+(window.HX?HX.buscar(n):'');const r=INDEX.filter(x=>norm(x.t).includes(n)).slice(0,8);return r.length||px?px+(r.length?`<div class="nlist">${r.map(x=>row(x.h)).join('')}</div>`:''):`<p class="hint">Sin resultados dentro de la app.${window.BX&&q.trim().length>=3?' Puedes buscarlo en internet aquí abajo.':''}</p>`};
+const sres=q=>{const n=norm(q.trim());if(!n)return `${hist.length?`<p class="slabel" style="margin:14px 0 0">Búsquedas recientes</p>${chips(hist.map(h=>{const r=resolve(h);return r?[r.node.t,h]:null}).filter(Boolean))}`:''}${window.GX?GX.buscarVacio():''}<p class="slabel" style="margin:14px 0 0">Sugerencias</p><div class="nlist">${SUG.map(row).join('')}</div>`;const px=(window.GX?GX.buscar(n,'top'):'')+(window.CX?CX.buscar(n):'')+(window.MX?MX.buscar(n):'')+(window.HX?HX.buscar(n):'')+(window.GX?GX.buscar(n,'fin'):'');const r=INDEX.filter(x=>norm(x.t).includes(n)).slice(0,8);return r.length||px?px+(r.length?`<div class="nlist">${r.map(x=>row(x.h)).join('')}</div>`:''):`<p class="hint">Sin resultados dentro de la app.${window.BX&&q.trim().length>=3?' Puedes buscarlo en internet aquí abajo.':''}</p>`};
 const row=h=>{const r=resolve(h);if(!r)return'';return `<button data-h="${h}" style="--c:${r.m.c}"><i></i><span><b style="font-size:15px">${r.node.t}</b><small>${r.trail.slice(0,-1).map(x=>x[0]).join(' › ')||'Módulo'}</small></span>${icon(pickIcon(r.node.t,r.id),18)}</button>`};
 const SHEETS={
-  search:()=>{openSheet('Buscar',`<label class="sinput">${icon('search',18)}<input id="sq" type="search" placeholder="Consulta rápida, omeprazol, Glasgow" autocomplete="off" aria-label="Buscar"></label><div id="sres">${sres('')}</div><div id="snet"></div>`);const sq=$('#sq'),sn=$('#snet');let nt;
+  search:()=>{openSheet('Buscar',`<label class="sinput">${icon('search',18)}<input id="sq" type="search" placeholder="Pacientes, medicamentos, escalas, temas, notas o acciones" autocomplete="off" aria-label="Buscar"></label><div id="sres">${sres('')}</div><div id="snet"></div>`);const sq=$('#sq'),sn=$('#snet');let nt;
+    need('ecg').then(()=>{const r=$('#sres');if(r&&$('#sq'))r.innerHTML=sres($('#sq').value)});setTimeout(()=>sq&&sq.focus({preventScroll:true}),120);
     $('#sq').addEventListener('input',e=>{$('#sres').innerHTML=sres(e.target.value);clearTimeout(nt);nt=setTimeout(()=>{if(window.BX)sn.innerHTML=BX.barra(sq.value)},250)});
     if(window.BX){BX.bind(sn,()=>sq.value);sq.addEventListener('keydown',e=>{if(e.key==='Enter'&&sq.value.trim().length>=3){e.preventDefault();clearTimeout(nt);sq.blur();sn.innerHTML=BX.barra(sq.value);BX.buscar(sn,sq.value)}})}},
   timer:()=>window.PX?PX.timerSheet():null,
@@ -697,28 +731,46 @@ const SHEETS={
   pill:()=>window.MX?MX.sheet():openSheet('Medicamentos rápidos','<p>Información pendiente.</p>'),
   bell:()=>openSheet('Avisos',window.CX?`${CX.avisos()}<div class="chips" style="margin-top:16px"><button class="chip" data-cxa="1">Alarmas y avisos de citas</button></div><p class="hint" style="margin-top:14px">Los recordatorios de tus bloques de estudio usan el mismo permiso de avisos. Las tarjetas por repasar llegarán con el módulo de Estudio.</p>`:`<p>${PEND}.</p>`),
   clima:()=>window.PX?PX.wxSheet():null,
-  me:()=>{openSheet('Perfil y ajustes',`<div style="display:flex;align-items:center;gap:14px;margin:14px 0 6px"><span class="av" style="width:56px;height:56px;font-size:19px">GC</span><div><b style="font-size:19px">Dr. Genaro</b><div class="pend" style="margin-top:4px">Cédula y datos pendientes</div></div></div>
-    <button class="srow" style="width:100%" data-sw="dark">Modo oscuro <span class="sw" id="swDark"></span></button>
-    <button class="srow" style="width:100%" data-sw="night">Modo guardia nocturna <span class="sw" id="swNight"></span></button>
-    <button class="srow" style="width:100%" data-sw="hc">Alto contraste <span class="sw" id="swHc"></span></button>
-    <button class="srow" style="width:100%" data-sw="full">Pantalla completa ${icon('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',18)}</button>
-    <div class="srow">Color de acento <span class="dots">${ACC.map(([n,c])=>`<button aria-label="${n}" data-acc="${c}" style="--c:${c}"></button>`).join('')}</span></div>
-    <div class="srow" style="flex-wrap:wrap;padding-block:8px">Tamaño de letra <span class="chips" style="margin:0">${FS.map(([n,v])=>`<button class="chip" data-fs="${v}">${n}</button>`).join('')}</span></div>
-    ${window.CX?CX.cuentaRow():''}
-    <button class="srow" style="width:100%" data-sw="install">Instalar app ${icon('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',18)}</button>
-    <button class="srow" style="width:100%" data-sw="disc">Modo discreto: solo iniciales de pacientes en pantalla <span class="sw" id="swDisc"></span></button>
-    <button class="srow" style="width:100%" data-sw="anim">Animaciones completas <span class="sw" id="swAnim"></span></button>
-    <button class="srow" style="width:100%" data-sw="enarm">Fecha del ENARM ${icon('<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',18)}</button>
-    ${chips(['Datos del médico','Logo y firma','Respaldos'])}<p style="font-size:13px">GCHE2 versión 1.15.0</p>`);syncSw();syncSet()},
+  me:()=>{const p=perfilU()||{},row=(a,t,ic)=>`<button class="srow gx-act" data-gx="${a}">${t}<span class="gx-chev">${icon(ic||'<path d="M9 6l6 6-6 6"/>',17)}</span></button>`;
+    openSheet('Perfil y ajustes',`<button class="gx-prof" data-gx="perfil"><span class="av" data-ini style="width:58px;height:58px;font-size:20px">·</span><span><b>${escH(p.saludo||'Configura tu perfil')}</b><small>${escH(p.nombre||'Nombre, título y datos para tus documentos')}</small></span><span class="gx-chev">${icon('<path d="M9 6l6 6-6 6"/>',17)}</span></button>
+    <p class="gx-grp">Apariencia</p><div class="gx-box">
+    <button class="srow" data-sw="dark">Modo oscuro <span class="sw" id="swDark"></span></button>
+    <div class="srow gx-col">Color de acento <span class="dots">${ACC.map(([n,c])=>`<button aria-label="${n}" title="${n}" data-acc="${c}" style="--c:${c}"></button>`).join('')}</span></div>
+    <div class="srow gx-col">Tamaño de letra <span class="chips" style="margin:0">${FS.map(([n,v])=>`<button class="chip" data-fs="${v}">${n}</button>`).join('')}</span><span class="fs-prev">Así se verá el texto en la app: presión arterial 120/80 milímetros de mercurio.</span></div>
+    <div class="srow gx-col">Formato de la hora <span class="chips gxz" style="margin:0"><button class="chip${h12()?'':' on'}" data-h12="0">24 horas</button><button class="chip${h12()?' on':''}" data-h12="1">12 horas</button></span></div>
+    <div class="srow gx-col">Reloj del inicio <span class="chips gxz" style="margin:0"><button class="chip${store.get('gche2-reloj','digital')==='digital'?' on':''}" data-reloj="digital">Digital</button><button class="chip${store.get('gche2-reloj','digital')==='analogico'?' on':''}" data-reloj="analogico">Analógico</button></span></div>
+    <button class="srow" data-sw="anim">Animaciones completas <span class="sw" id="swAnim"></span></button>
+    <button class="srow" data-sw="hc">Alto contraste <span class="sw" id="swHc"></span></button></div>
+    <p class="gx-grp">Trabajo</p><div class="gx-box">
+    <button class="srow" data-sw="night">Modo guardia nocturna <span class="sw" id="swNight"></span></button>
+    <button class="srow" data-sw="disc">Modo discreto: solo iniciales de pacientes <span class="sw" id="swDisc"></span></button>
+    ${row('enfoque','Modo Enfoque para estudiar','target')}
+    ${row('enarm','Fecha del ENARM')}
+    ${row('medico','Datos del médico para documentos')}
+    ${row('logo','Logo y firma')}
+    ${row('respaldo','Respaldos de pacientes')}
+    ${window.CX?CX.cuentaRow():''}</div>
+    <p class="gx-grp">Ayuda</p><div class="gx-box">
+    ${row('tuto','Ver el tutorial de esta pantalla')}
+    ${row('tutos','Volver a ver todos los tutoriales')}
+    ${row('novedades','Qué hay de nuevo')}
+    ${row('aviso','Aviso importante')}
+    ${row('reporte','Reportar un problema')}
+    ${row('ayuda','Ayuda y atajos de teclado')}</div>
+    <p class="gx-grp">Aplicación</p><div class="gx-box">
+    <button class="srow" data-sw="full">Pantalla completa ${icon('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',18)}</button>
+    <button class="srow" data-sw="install">Instalar app ${icon('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',18)}</button></div>
+    <p style="font-size:13px;text-align:center;margin-top:16px">GECHIEN versión ${VER}</p>`);setGreet();syncSw();syncSet()},
   help:()=>openSheet('Ayuda y atajos',`<div class="ayuda">
-   <details open><summary>Consultas</summary><p>Con el botón + empiezas un paciente nuevo, una consulta rápida o una referencia. Todo se guarda solo mientras escribes y también con el botón Guardar; lo que no has firmado aparece en Consultas, en <b>Por terminar</b>. Al firmar, la nota ya no se edita y los cambios van en notas aclaratorias. En cada expediente: documentos para imprimir, citas, referencia y la tarjeta de vacunas.</p></details>
-   <details><summary>Medicamentos</summary><p>Busca por nombre o por grupo. Cada ficha trae su fuente oficial. <b>Calcular dosis</b> te guía paso a paso: para qué es, peso escrito a mano y presentación; el resultado sale en mililitros o tabletas con horario de tomas. También puedes comparar medicamentos y armar la receta.</p></details>
-   <details><summary>Estudio</summary><p>Calendario semanal de clases, estudio y guardias con recordatorios; Mis materias con temas, notas y preguntas; Mis cursos (los documentos se cargan en cada dispositivo con Agregar documentos); y las Guías de Práctica Clínica de tus rotaciones.</p></details>
-   <details><summary>Herramientas</summary><p>Escalas y calculadoras con bibliografía; el texto para la nota se puede editar antes de copiarlo. En <b>Vacunas</b> está el esquema 2026 con esquemas atrasados y embarazo.</p></details>
-   <details><summary>Panel de la derecha</summary><p>La tarjeta <b>Hoy</b> junta reloj, clima y calendario: toca el clima para ver el pronóstico y un día para ver tus citas y bloques. Con <b>Editar</b> ordenas u ocultas tarjetas.</p></details>
+   <details open><summary>Lo básico</summary><p>El botón <b>Atrás</b> está siempre arriba a la izquierda; también puedes deslizar desde la orilla izquierda o usar el gesto de regresar de la tableta. El botón <b>?</b> de arriba muestra el tutorial de la pantalla en la que estás. Las ventanas flotantes se cierran deslizándolas hacia abajo.</p></details>
+   <details><summary>Consultas</summary><p>Busca a tu paciente en la caja de arriba o empieza con Nuevo paciente o Consulta rápida. Cada paciente tiene el botón de tres puntos con Archivar y Eliminar; en la tableta también puedes deslizar el paciente hacia la izquierda. Lo eliminado se queda 30 días en la Papelera por si te equivocas. Lo que no has firmado aparece en Por terminar.</p></details>
+   <details><summary>Medicamentos</summary><p>A la izquierda están las herramientas (buscar, calculadora de dosis, comparar y receta) y a la derecha los grupos terapéuticos. Cada ficha trae su fuente oficial.</p></details>
+   <details><summary>Estudio</summary><p>Mis materias tiene dos botones: Listos para estudiar y Todas las materias por área del ENARM (Examen Nacional de Aspirantes a Residencias Médicas). En el inicio aparece Continuar donde te quedaste.</p></details>
+   <details><summary>Herramientas</summary><p>Busca por nombre o por lo que necesitas (por ejemplo «coma», «neumonía» o «riñón»). Marca con la estrella tus favoritas para tenerlas arriba.</p></details>
+   <details><summary>Mis notas</summary><p>El botón de hoja de arriba abre todas tus notas: rápidas, de estudio, de pacientes y de electrocardiograma, ordenadas por fecha.</p></details>
   </div>
-  <p class="lbl" style="margin:14px 0 6px">Atajos de teclado</p><div class="nlist">${[['/','Abrir el buscador'],['C','Abrir la calculadora'],['M','Medicamentos rápidos'],['T','Temporizador'],['D','Modo claro u oscuro'],['P','Mostrar u ocultar el panel']].map(([k,t])=>`<div><b style="min-width:34px;text-align:center;padding:4px 0;border-radius:8px;border:1px solid var(--line)">${k}</b><span>${t}</span></div>`).join('')}</div>
-  <p>El botón redondo de abajo a la izquierda regresa un paso. En el celular, mantén presionada una tarjeta para ver su vista previa.</p><p><b>Instalar en Android:</b> menú de Chrome y luego Instalar aplicación. <b>Instalar en iPhone:</b> botón Compartir de Safari y luego Agregar a inicio.</p>`),
+  <p class="lbl" style="margin:14px 0 6px">Atajos de teclado</p><div class="nlist">${[['/','Abrir el buscador'],['N','Mis notas'],['C','Abrir la calculadora'],['M','Medicamentos rápidos'],['T','Temporizador'],['D','Modo claro u oscuro'],['P','Mostrar u ocultar el panel']].map(([k,t])=>`<div><b style="min-width:34px;text-align:center;padding:4px 0;border-radius:8px;border:1px solid var(--line)">${k}</b><span>${t}</span></div>`).join('')}</div>
+  <p><b>Instalar en Android:</b> menú de Chrome y luego Instalar aplicación. <b>Instalar en iPhone:</b> botón Compartir de Safari y luego Agregar a inicio.</p>`),
 };
 const syncSet=()=>{const a=getComputedStyle(root).getPropertyValue('--blue').trim(),f=String(store.get('gche2-fs',1));$$('[data-acc]').forEach(b=>b.classList.toggle('on',b.dataset.acc===a));$$('[data-fs]').forEach(b=>b.classList.toggle('on',b.dataset.fs===f))};
 const setTab=n=>{
@@ -735,22 +787,22 @@ $('#sBody').addEventListener('click',e=>{
   const a=e.target.closest('[data-acc]');if(a){setAcc(a.dataset.acc);syncSet();vib();return}
   const f=e.target.closest('[data-fs]');if(f){setFs(+f.dataset.fs);syncSet();vib();return}
   const h=e.target.closest('[data-h]');if(h){const v=h.dataset.h;if($('#sq')){hist=[v,...hist.filter(x=>x!==v)].slice(0,6);store.set('gche2-hist',hist)}closeSheet();go(v);return}
-  const c=e.target.closest('.chip');if(c&&c.textContent==='Datos del médico'&&window.CX){CX.perfil();return}if(c&&c.textContent==='Respaldos'&&window.CX){CX.respaldo();return}if(c&&c.textContent==='Logo y firma'&&window.CX){CX.logoFirma();return}if(c&&c.dataset.cxa&&window.CX){CX.alarmasConfig();return}if(c&&!c.closest('.cx'))pmsg(c.textContent);
+  const c=e.target.closest('.chip');if(c&&c.textContent==='Datos del médico'&&window.CX){CX.perfil();return}if(c&&c.textContent==='Respaldos'&&window.CX){CX.respaldo();return}if(c&&c.textContent==='Logo y firma'&&window.CX){CX.logoFirma();return}if(c&&c.dataset.cxa&&window.CX){CX.alarmasConfig();return}if(c&&!c.closest('.cx,.gxz'))pmsg(c.textContent);
 });
-$('#bSearch').addEventListener('click',SHEETS.search);$('#bTimer').addEventListener('click',SHEETS.timer);$('#bCalc').addEventListener('click',SHEETS.calc);$('#bPill').addEventListener('click',SHEETS.pill);$('#bBell').addEventListener('click',SHEETS.bell);$('#bMe').addEventListener('click',SHEETS.me);
+$('#bSearch').addEventListener('click',SHEETS.search);$('#bNotas').addEventListener('click',()=>{vib();go('notas')});$('#bHelp').addEventListener('click',()=>{vib();window.GX&&GX.tutorial()});$('#bSync').addEventListener('click',()=>{vib();window.GX&&GX.syncSheet()});$('#bTimer').addEventListener('click',SHEETS.timer);$('#bCalc').addEventListener('click',SHEETS.calc);$('#bPill').addEventListener('click',SHEETS.pill);$('#bBell').addEventListener('click',SHEETS.bell);$('#bMe').addEventListener('click',SHEETS.me);
 $('#rMe').addEventListener('click',()=>{closeSides();SHEETS.me()});$('#rHelp').addEventListener('click',()=>{closeSides();SHEETS.help()});
 $('#sClose').addEventListener('click',closeSheet);
 $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
 addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeSheet();closeSides();fab(false)}
   if(!$('#welcome').hidden||/input|textarea/i.test(document.activeElement.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
-  const map={'/':SHEETS.search,c:SHEETS.calc,m:SHEETS.pill,t:SHEETS.timer,d:()=>toggleTheme(),p:()=>$('#bPanel').click()};const f=map[e.key.toLowerCase()];if(f){e.preventDefault();f()}
+  const map={'/':SHEETS.search,n:()=>go('notas'),c:SHEETS.calc,m:SHEETS.pill,t:SHEETS.timer,d:()=>toggleTheme(),p:()=>$('#bPanel').click()};const f=map[e.key.toLowerCase()];if(f){e.preventDefault();f()}
 });
 
 /* botón flotante */
 const fab=o=>$('#fab').classList.toggle('open',o);
 $('#fabb').addEventListener('click',()=>{vib();fab(!$('#fab').classList.contains('open'))});
-$('#facts').addEventListener('click',e=>{const b=e.target.closest('.fact');if(!b)return;fab(false);if(b.dataset.h==='referir'){window.CX?CX.referir():pmsg(b.textContent);return}b.dataset.h?go(b.dataset.h):pmsg(b.textContent)});
+$('#facts').addEventListener('click',e=>{const b=e.target.closest('.fact');if(!b)return;fab(false);const h=b.dataset.h;if(h==='referir'){window.CX?CX.referir():need('base').then(()=>window.CX&&CX.referir());return}if(h.startsWith('f:')){window.GX&&GX.accion(h.slice(2));return}h?go(h):pmsg(b.textContent)});
 
 /* pantallas */
 const ROWS=['Presentaciones','Dosis de adulto','Dosis pediátrica','Inicio y duración de acción','Ajuste renal y hepático','Embarazo y lactancia','Interacciones','Efectos adversos','Cuándo conviene'];
@@ -770,16 +822,31 @@ $('#v-page').addEventListener('click',e=>{
   const p=e.target.closest('#pinB');if(p){const h=location.hash.slice(1);const r=resolve(h);if(!r)return;const k=r.h;pins=pins.includes(k)?pins.filter(x=>x!==k):[...pins,k];store.set('gche2-pins',pins);renderPins();p.classList.toggle('on',pins.includes(k));vib();toast(pins.includes(k)?'Fijado en inicio':'Quitado de fijados')}
 });
 const restart=el=>el.querySelectorAll('.rise').forEach(x=>{x.style.animation='none';x.offsetHeight;x.style.animation=''});
+/* carga por partes: al abrir solo se carga lo indispensable; cada módulo se carga al usarlo o cuando la tableta está libre */
+const GRUPOS=[['base',['firebase-config.js','consultas-esquema.js','consultas.js','panel.js']],['herr',['herramientas-datos.js','herramientas-ilus.js','vacunas.js','herramientas.js']],['med',['medicamentos-datos.js','medicamentos-fichas.js','medicamentos-fichas2.js','medicamentos.js']],['est',['estudio.js','estudio-materias.js','estudio-guias.js','estudio-temas.js','estudio-ilustrado.js','buscador.js','estudio-libros.js','estudio-lectura.js']],['ecg',['ecg-motor.js','ecg-corazon.js','ecg.js','ecg-fichas.js','ecg-lecciones.js','ecg-lecciones2.js','ecg-leccion.js','ecg-herr.js','ecg-juego-datos.js','ecg-casos.js','ecg-practica.js']]];
+const LOADED=new Set(),GP=[];
+const cargaJS=src=>new Promise(ok=>{const t=document.createElement('script');t.src=src;t.onload=()=>ok();t.onerror=()=>{console.error('No se pudo cargar '+src);ok()};document.body.appendChild(t)});
+const pausa=()=>new Promise(r=>(window.requestIdleCallback?requestIdleCallback(()=>r(),{timeout:120}):setTimeout(r,16)));
+const loadG=k=>{if(k<0)return Promise.resolve();if(GP[k])return GP[k];return GP[k]=loadG(k-1).then(()=>GRUPOS[k][1].reduce((p,src)=>p.then(()=>cargaJS(src)).then(pausa),Promise.resolve())).then(()=>{LOADED.add(GRUPOS[k][0]);dispatchEvent(new CustomEvent('gx-cargado',{detail:GRUPOS[k][0]}))})};
+const need=g=>loadG(GRUPOS.findIndex(x=>x[0]===g));
+const grupoDe=h=>/^consultas/.test(h)?'base':/^herramientas/.test(h)?'herr':/^medicamentos/.test(h)?'med':/^estudio/.test(h)||/^notas/.test(h)?'est':/^electrocardiograma/.test(h)?'ecg':null;
+const esqueleto=()=>`<div class="skel"><div class="sk" style="width:120px;height:14px"></div><div class="sk" style="width:46%;height:42px;margin-top:18px;border-radius:12px"></div><div class="sk" style="width:64%;height:16px;margin-top:14px"></div><div class="skg">${'<div class="skc"></div>'.repeat(6)}</div></div>`;
 const route=()=>{
   const h=location.hash.slice(1),r=resolve(h),pr=$('#prog');
   pr.classList.remove('go');pr.offsetHeight;if(!reduced)pr.classList.add('go');
   $$('.view').forEach(v=>v.classList.remove('on'));
-  window.CX&&CX.flush();const cxo=!!(window.CX&&CX.owns(h)),hxo=!cxo&&!!(window.HX&&HX.owns(h)),mxo=!cxo&&!hxo&&!!(window.MX&&MX.owns(h));const kxo=!cxo&&!hxo&&!mxo&&!!(window.KX&&KX.owns(h));const exo=!cxo&&!hxo&&!mxo&&!kxo&&!!(window.EX&&EX.owns(h));const sxo=!cxo&&!hxo&&!mxo&&!kxo&&!exo&&!!(window.SX&&SX.owns(h));
-  if(cxo){CX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(hxo){HX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(mxo){MX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(kxo){KX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(exo){EX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(sxo){SX.show(h,$('#v-page'));$('#v-page').classList.add('on')}else if(r){render(r);$('#v-page').classList.add('on')}else{renderPins();const v=$('#v-home');v.classList.add('on');restart(v)}
-  const ctx=cxo?'consultas':hxo?'herramientas':mxo?'medicamentos':kxo?'electrocardiograma':exo||sxo?'estudio':r?r.id:'inicio';
+  const gr=grupoDe(h);
+  if(gr&&!LOADED.has(gr)){const v=$('#v-page');v.style.cssText='';v.innerHTML=esqueleto();v.classList.add('on');need(gr).then(()=>{if(location.hash.slice(1)===h)route()});}
+  else{
+  window.CX&&CX.flush();const gxo=!!(window.GX&&GX.owns(h)),cxo=!gxo&&!!(window.CX&&CX.owns(h)),hxo=!gxo&&!cxo&&!!(window.HX&&HX.owns(h)),mxo=!gxo&&!cxo&&!hxo&&!!(window.MX&&MX.owns(h));const kxo=!gxo&&!cxo&&!hxo&&!mxo&&!!(window.KX&&KX.owns(h));const exo=!gxo&&!cxo&&!hxo&&!mxo&&!kxo&&!!(window.EX&&EX.owns(h));const sxo=!gxo&&!cxo&&!hxo&&!mxo&&!kxo&&!exo&&!!(window.SX&&SX.owns(h));
+  const V=$('#v-page');
+  if(gxo){GX.show(h,V);V.classList.add('on')}else if(cxo){CX.show(h,V);V.classList.add('on')}else if(hxo){HX.show(h,V);V.classList.add('on')}else if(mxo){MX.show(h,V);V.classList.add('on')}else if(kxo){KX.show(h,V);V.classList.add('on')}else if(exo){EX.show(h,V);V.classList.add('on')}else if(sxo){SX.show(h,V);V.classList.add('on')}else if(r){render(r);V.classList.add('on')}else{renderPins();const v=$('#v-home');v.classList.add('on');restart(v);window.GX&&GX.inicio&&GX.inicio()}
+  }
+  const b0=h.split('-')[0],ctx=MODS[b0]?b0:(h&&h!=='inicio'?'otro':'inicio');
   $$('.nav a,.tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.n===ctx));moveInd();moveTab();
   const nc=LAYOUT[ctx]?ctx:'otro';if(nc!==pctx){pctx=nc;ptab=Object.keys(LAYOUT[nc])[0];editing=false}renderPanel();
   scrollTo({top:0,behavior:'auto'});
+  window.GX&&GX.trasRuta&&GX.trasRuta(h);
 };
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 /* botón de regresar: un paso atrás; si no hay historial en la app, sube al nivel anterior de la ruta */
@@ -868,11 +935,11 @@ if(hoverable&&!reduced){
   });
 }
 
-/* bienvenida: latido que estalla en partículas y forma GCHE2 */
+/* bienvenida: latido que estalla en partículas y forma GECHIEN */
 const cv=$('#pc'),cx=cv.getContext('2d');
 let W=0,H=0,P=[],T0=0,running=false,burst=false,peak=[0,0],ecg=[],peakI=0,done=false,last=0,BT=.31;
-const MP={on:false,x:0,y:0},GLOW={l:'#2997ff',d:'#6cb8ff'};
-const VER='1.15.0',NOVEDADES=[['1.15.0',['Nuevo módulo Electrocardiograma (botón rojo en el inicio): curso completo de 10 unidades y 46 lecciones con explicación, animación, práctica, mini examen y repaso en audio.','Escenario de 12 derivaciones con corazón animado sincronizado, ver caras, bandas de ondas, cámara lenta, calibrador, zoom del papel, tocar un punto del trazo y dibujar con la S Pen.','Atlas con las 50 patologías: fisiopatología, clínica, diferenciales con trazos lado a lado, tratamiento de adulto con enlace a Medicamentos y guías mexicanas oficiales.','Practicar: 20 casos clínicos con monitor de signos vitales, 7 niveles con vidas y estrellas, modo examen, contrarreloj, guardia nocturna, repaso de errores y tarjetas de repaso.','Modo guardia con algoritmos de taquicardia, bradicardia y paro (guías 2025) y dosis verificadas; herramientas: eje, Sokolow-Lyon y Cornell, Sgarbossa, constructor y comparador de trazos, glosario, hoja imprimible y Mi colección.','La interpretación del electrocardiograma se pega en la nota de Consultas; el módulo suma a tu racha y a «Tu semana».']],['1.14.0',['Consultas: «Por terminar» ahora aparece debajo del resumen del consultorio.','Botón «Notas extras» junto a Guardar: apuntes tuyos por paciente que no son nota médica y nunca se imprimen; también se ven en el expediente.','Botón «Atrás» arriba a la izquierda, junto a GCHE2, en todas las pantallas.','Calendario de inicio: al cambiar de mes solo se mueve el calendario.','Estudio: al deslizar dentro de un tema, la barra de arriba muestra el nombre del tema, sus pestañas, las notas y la lupa.','Notas del tema en ventana flotante y movible: pluma para la S Pen con colores y borrador, y página de teclado.','Buscador en internet: artículos de PubMed con su resumen y etiquetas oficiales de medicamentos de la Administración de Alimentos y Medicamentos de Estados Unidos (FDA), dentro de la app; atajo a Google.']],['1.13.0',['Estudio: nuevo tema de insuficiencia cardiaca en Cardiología (crónica, aguda y en niños) con 52 preguntas tipo ENARM, repaso en audio y resumen ilustrado e interactivo.','Fracción de eyección con ventrículo que late, intérprete de péptidos natriuréticos, criterios de Framingham, los cuatro pilares con dosis de inicio y objetivo, y decisor de desfibrilador y resincronización.','Descompensación por perfiles, edema agudo de pulmón paso a paso con la dosis de furosemida, corazón dibujado con cinco cardiopatías congénitas y calculadora del tamiz cardiaco neonatal.']],['1.12.0',['Estudio: siete temas de consulta listos para estudiar, todos con resumen ilustrado e interactivo, preguntas tipo ENARM y repaso en audio.','Nuevos: dislipidemia y obesidad (calculadora de índice de masa corporal, síndrome metabólico, metas de colesterol y triglicéridos), infección de vías urinarias (tira reactiva, urocultivo y qué dar a cada paciente), diarrea aguda (incubación, planes A, B y C con volúmenes por peso, cuándo dar antibiótico) y dispepsia con reflujo (datos de alarma, ruta de consulta, Los Ángeles y Helicobacter pylori).','Diabetes tipo 2 e hipertensión ahora también vienen ilustradas: clasificadores, armado del tratamiento, insulina, crisis hipertensiva y más.','Foto clínica de acantosis nigricans con su crédito.']],['1.11.0',['Tarjeta Hoy en el panel: reloj, clima real con pronóstico por hora y por día, y calendario con tus citas y bloques de estudio','Panel completo: recientes, notas rápidas, temporizador, cuenta regresiva al ENARM, tu semana, perla y pregunta del día','Ajustes: modo discreto, animaciones, fecha del ENARM, logo y firma para la receta, y ayuda de cada módulo','Más fluida: el fondo se pausa al tocar, deslizar, abrir hojas y cambiar de pantalla o de modo, sin perder calidad','Estudio: resumen ilustrado e interactivo de infecciones respiratorias altas']],['1.10.2',['Cambio entre modo claro y oscuro más fluido y más rápido']],['1.10.1',['Deslizar más fluido: el fondo animado se pausa mientras deslizas y sigue al soltar']],['1.10.0',['Estudio: tres temas listos para la consulta, cada uno con resumen, 30 preguntas tipo ENARM con explicación y repaso en audio: diabetes tipo 2, hipertensión arterial e infecciones respiratorias agudas','En Mis materias aparece la lista Listos para estudiar']],['1.9.0',['Calculadora de medicamentos paso a paso, con dibujo de jeringa o tableta y horario de tomas; ya no toma el peso del expediente','Vacunas: esquema 2026 con atrasados para niños, adolescentes, adultos, adultos mayores y embarazadas, y registro de dosis en el expediente','Botón para regresar un paso, abajo a la izquierda','Botón Guardar y lista Por terminar en Consultas','75 de 90 Guías de Práctica Clínica ya abren su sitio oficial']],['1.8.1',['Se quitaron los 32 enlaces de Guías de Práctica Clínica que llevaban a sitios no oficiales; esas guías muestran su clave para buscarlas','La app solo abre guías del Instituto Mexicano del Seguro Social y de gob.mx']],['1.8.0',['Las 118 fichas de medicamentos ya están completas, cada una con su fuente oficial','La calculadora muestra dosis únicas, mililitros y gramos cuando corresponde, y redondea con más precisión las dosis pequeñas']],['1.7.1',['Las ilustraciones de las escalas ya no se enciman sobre las opciones','Las letras GCHE2 de la bienvenida responden al mouse y al dedo: se apartan, brillan y, al tocar, estallan y se vuelven a armar','La versión aparece en la bienvenida con sus novedades']],['1.7.0',['Tarjetas de repaso en Mis cursos y Guías de Práctica Clínica en Estudio']],['1.6.0',['Mis materias con 421 temas y Mis cursos con visor y buscador']],['1.5.0',['Impresión profesional en blanco y negro, con la receta en media carta','Calculadora con ficha breve de cada medicamento verificado','Escala de Glasgow ilustrada y texto editable para la nota en todas las herramientas','Mejorar con ChatGPT por copiar y pegar, sin datos del paciente','Referir paciente desde el botón +','Calendario semanal de Estudio','Reloj y animación de entrada corregidos']]];
+const MP={on:false,x:0,y:0},GLOW={l:'#2997ff',d:'#6cb8ff'};let IMP=null;const WBG=$('#wbg');
+const VER='1.16.0',NOVEDADES=[['1.16.0',['La app ahora se llama GECHIEN, con ícono nuevo, y el saludo sale del perfil de cada persona.','Aviso importante al abrir, con opción de no volver a mostrarlo, y pantalla de novedades después de cada actualización.','Entrada nueva al tocar Comenzar: las letras se contraen, estalla una onda de luz y aparece el inicio.','Inicio rediseñado: módulos con modo Editar para acomodarlos, widget de hora y clima que se despliega, Continuar donde te quedaste y racha de estudio.','Botón Atrás más visible y siempre en el mismo lugar; el gesto de regresar cierra las ventanas flotantes.','Tutorial de cada pantalla con el botón ?, y opción de volver a verlos todos.','Mis notas: todas tus notas por tipo y por fecha.','Consultas reorganizado: buscador arriba, Archivar, Eliminar con Papelera de 30 días y Deshacer, resumen de 10 segundos y franja roja de alergias.','Medicamentos en dos columnas, Mis materias con dos botones y Herramientas más fácil de recorrer.','Búsqueda universal con acciones, temas y notas; indicador de sincronización, aviso sin internet, Modo Enfoque y Reportar un problema.','Más fluida: abre al instante desde la memoria de la tableta y carga cada módulo cuando hace falta; el cambio de modo claro u oscuro ya no parpadea.']],['1.15.0',['Nuevo módulo Electrocardiograma (botón rojo en el inicio): curso completo de 10 unidades y 46 lecciones con explicación, animación, práctica, mini examen y repaso en audio.','Escenario de 12 derivaciones con corazón animado sincronizado, ver caras, bandas de ondas, cámara lenta, calibrador, zoom del papel, tocar un punto del trazo y dibujar con la S Pen.','Atlas con las 50 patologías: fisiopatología, clínica, diferenciales con trazos lado a lado, tratamiento de adulto con enlace a Medicamentos y guías mexicanas oficiales.','Practicar: 20 casos clínicos con monitor de signos vitales, 7 niveles con vidas y estrellas, modo examen, contrarreloj, guardia nocturna, repaso de errores y tarjetas de repaso.','Modo guardia con algoritmos de taquicardia, bradicardia y paro (guías 2025) y dosis verificadas; herramientas: eje, Sokolow-Lyon y Cornell, Sgarbossa, constructor y comparador de trazos, glosario, hoja imprimible y Mi colección.','La interpretación del electrocardiograma se pega en la nota de Consultas; el módulo suma a tu racha y a «Tu semana».']],['1.14.0',['Consultas: «Por terminar» ahora aparece debajo del resumen del consultorio.','Botón «Notas extras» junto a Guardar: apuntes tuyos por paciente que no son nota médica y nunca se imprimen; también se ven en el expediente.','Botón «Atrás» arriba a la izquierda, junto a GCHE2, en todas las pantallas.','Calendario de inicio: al cambiar de mes solo se mueve el calendario.','Estudio: al deslizar dentro de un tema, la barra de arriba muestra el nombre del tema, sus pestañas, las notas y la lupa.','Notas del tema en ventana flotante y movible: pluma para la S Pen con colores y borrador, y página de teclado.','Buscador en internet: artículos de PubMed con su resumen y etiquetas oficiales de medicamentos de la Administración de Alimentos y Medicamentos de Estados Unidos (FDA), dentro de la app; atajo a Google.']],['1.13.0',['Estudio: nuevo tema de insuficiencia cardiaca en Cardiología (crónica, aguda y en niños) con 52 preguntas tipo ENARM, repaso en audio y resumen ilustrado e interactivo.','Fracción de eyección con ventrículo que late, intérprete de péptidos natriuréticos, criterios de Framingham, los cuatro pilares con dosis de inicio y objetivo, y decisor de desfibrilador y resincronización.','Descompensación por perfiles, edema agudo de pulmón paso a paso con la dosis de furosemida, corazón dibujado con cinco cardiopatías congénitas y calculadora del tamiz cardiaco neonatal.']],['1.12.0',['Estudio: siete temas de consulta listos para estudiar, todos con resumen ilustrado e interactivo, preguntas tipo ENARM y repaso en audio.','Nuevos: dislipidemia y obesidad (calculadora de índice de masa corporal, síndrome metabólico, metas de colesterol y triglicéridos), infección de vías urinarias (tira reactiva, urocultivo y qué dar a cada paciente), diarrea aguda (incubación, planes A, B y C con volúmenes por peso, cuándo dar antibiótico) y dispepsia con reflujo (datos de alarma, ruta de consulta, Los Ángeles y Helicobacter pylori).','Diabetes tipo 2 e hipertensión ahora también vienen ilustradas: clasificadores, armado del tratamiento, insulina, crisis hipertensiva y más.','Foto clínica de acantosis nigricans con su crédito.']],['1.11.0',['Tarjeta Hoy en el panel: reloj, clima real con pronóstico por hora y por día, y calendario con tus citas y bloques de estudio','Panel completo: recientes, notas rápidas, temporizador, cuenta regresiva al ENARM, tu semana, perla y pregunta del día','Ajustes: modo discreto, animaciones, fecha del ENARM, logo y firma para la receta, y ayuda de cada módulo','Más fluida: el fondo se pausa al tocar, deslizar, abrir hojas y cambiar de pantalla o de modo, sin perder calidad','Estudio: resumen ilustrado e interactivo de infecciones respiratorias altas']],['1.10.2',['Cambio entre modo claro y oscuro más fluido y más rápido']],['1.10.1',['Deslizar más fluido: el fondo animado se pausa mientras deslizas y sigue al soltar']],['1.10.0',['Estudio: tres temas listos para la consulta, cada uno con resumen, 30 preguntas tipo ENARM con explicación y repaso en audio: diabetes tipo 2, hipertensión arterial e infecciones respiratorias agudas','En Mis materias aparece la lista Listos para estudiar']],['1.9.0',['Calculadora de medicamentos paso a paso, con dibujo de jeringa o tableta y horario de tomas; ya no toma el peso del expediente','Vacunas: esquema 2026 con atrasados para niños, adolescentes, adultos, adultos mayores y embarazadas, y registro de dosis en el expediente','Botón para regresar un paso, abajo a la izquierda','Botón Guardar y lista Por terminar en Consultas','75 de 90 Guías de Práctica Clínica ya abren su sitio oficial']],['1.8.1',['Se quitaron los 32 enlaces de Guías de Práctica Clínica que llevaban a sitios no oficiales; esas guías muestran su clave para buscarlas','La app solo abre guías del Instituto Mexicano del Seguro Social y de gob.mx']],['1.8.0',['Las 118 fichas de medicamentos ya están completas, cada una con su fuente oficial','La calculadora muestra dosis únicas, mililitros y gramos cuando corresponde, y redondea con más precisión las dosis pequeñas']],['1.7.1',['Las ilustraciones de las escalas ya no se enciman sobre las opciones','Las letras GCHE2 de la bienvenida responden al mouse y al dedo: se apartan, brillan y, al tocar, estallan y se vuelven a armar','La versión aparece en la bienvenida con sus novedades']],['1.7.0',['Tarjetas de repaso en Mis cursos y Guías de Práctica Clínica en Estudio']],['1.6.0',['Mis materias con 421 temas y Mis cursos con visor y buscador']],['1.5.0',['Impresión profesional en blanco y negro, con la receta en media carta','Calculadora con ficha breve de cada medicamento verificado','Escala de Glasgow ilustrada y texto editable para la nota en todas las herramientas','Mejorar con ChatGPT por copiar y pegar, sin datos del paciente','Referir paciente desde el botón +','Calendario semanal de Estudio','Reloj y animación de entrada corregidos']]];
 const NP=innerWidth<640?420:760,DRAW=.62;
 const size=()=>{const d=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};
 const buildEcg=()=>{
@@ -882,9 +949,9 @@ const buildEcg=()=>{
   peakI=450;peak=ecg[peakI];
 };
 const textPts=n=>{
-  const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d',{willReadFrequently:true}),fs=Math.min(W*.25,H*.26,230);
-  c.font=`800 ${fs}px Inter, system-ui, sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('GCHE2',W/2,H*.4);
-  const d=c.getImageData(0,0,W,H).data,st=Math.max(2,Math.round(fs/44)),pts=[];
+  const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d',{willReadFrequently:true});let fs=Math.min(W*.2,H*.24,210);
+  c.font=`800 ${fs}px Inter, system-ui, sans-serif`;const tw=c.measureText('GECHIEN').width,fit=Math.min(1,W*.88/tw);if(fit<1)c.font=`800 ${Math.floor(fs*fit)}px Inter, system-ui, sans-serif`;c.letterSpacing='-2px';c.textAlign='center';c.textBaseline='middle';c.fillText('GECHIEN',W/2,H*.4);
+  const d=c.getImageData(0,0,W,H).data,st=Math.max(2,Math.round(fs/40)),pts=[];
   for(let y=0;y<H;y+=st)for(let x=0;x<W;x+=st)if(d[(y*W+x)*4+3]>128)pts.push([x,y]);
   for(let i=pts.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[pts[i],pts[k]]=[pts[k],pts[i]]}
   return Array.from({length:n},(_,i)=>{const p=pts[i%Math.max(1,pts.length)]||[W/2,H*.4];return[p[0],p[1]]});
@@ -918,7 +985,8 @@ const frame=now=>{
   const ks=1-Math.pow(.0005,dt),tm=now/1000,grp=new Map();
   for(const p of P){
     if(p.a<=0)continue;
-    if(p.out){p.vx*=.985;p.vy*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a=Math.max(0,p.a-dt*1.3)}
+    if(IMP&&!IMP.boom){const kI=1-Math.pow(.0004,dt);p.x+=(IMP.x-p.x)*kI;p.y+=(IMP.y-p.y)*kI;p.r+=.35}
+    else if(p.out){p.vx*=.97;p.vy*=.97;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a=Math.max(0,p.a-dt*1.15)}
     else if(burst){const fly=t-BT;if(fly<.14+p.d){p.vx*=.9;p.vy*=.9;p.x+=p.vx*dt;p.y+=p.vy*dt}
       else if(p.ex>0){const fr=Math.pow(.04,dt);p.vx*=fr;p.vy*=fr;p.x+=p.vx*dt;p.y+=p.vy*dt;p.ex-=dt*1.5;if(p.ex<.55){const k2=ks*.35;p.x+=(p.tx-p.x)*k2;p.y+=(p.ty-p.y)*k2}}
       else{p.x+=(p.tx+Math.sin(tm*1.3+p.r*9)*1.1-p.x)*ks;p.y+=(p.ty+Math.cos(tm*1.1+p.r*7)*1.1-p.y)*ks;
@@ -928,6 +996,14 @@ const frame=now=>{
     const inS=Math.abs(p.x-shine)<W*.06,gw=p.gl>.22,k=(gw?GLOW[dark?'d':'l']:p.c)+(inS||gw?'f':'s')+(gw?(p.gl>.7?3:p.gl>.45?2:1):p.a>.66?3:p.a>.33?2:1);
     let g=grp.get(k);if(!g){g=[];grp.set(k,g)}g.push(p);
   }
+  if(IMP){const e=(now-IMP.t0)/1000;
+    if(!IMP.boom&&e>=.28){IMP.boom=true;IMP.tb=now;P.forEach(p=>{const a=Math.random()*6.283,v=700+Math.random()*1500;p.x=IMP.x+Math.cos(a)*3;p.y=IMP.y+Math.sin(a)*3;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v;p.out=true;p.a=1});IMP.cb&&IMP.cb();vib([12,30,18])}
+    if(IMP.boom){const e2=(now-IMP.tb)/1000,q=Math.min(1,e2/.75),ez=1-Math.pow(1-q,3),R=ez*IMP.R;
+      if(q<1){cx.save();cx.globalAlpha=(1-q)*.9;cx.strokeStyle=dark?'#7cc2ff':'#2997ff';cx.lineWidth=2+10*(1-q);cx.shadowColor='#2997ff';cx.shadowBlur=30;cx.beginPath();cx.arc(IMP.x,IMP.y,R,0,6.283);cx.stroke();
+        cx.globalAlpha=(1-q)*.5;cx.lineWidth=1.5;cx.strokeStyle='#a48bff';cx.beginPath();cx.arc(IMP.x,IMP.y,R*.82,0,6.283);cx.stroke();cx.restore()}
+      if(e2<.22){cx.save();cx.globalAlpha=(1-e2/.22)*.85;const fg=cx.createRadialGradient(IMP.x,IMP.y,0,IMP.x,IMP.y,160);fg.addColorStop(0,'#fff');fg.addColorStop(.25,'rgba(120,190,255,.8)');fg.addColorStop(1,'rgba(41,151,255,0)');cx.fillStyle=fg;cx.fillRect(IMP.x-170,IMP.y-170,340,340);cx.restore()}
+      WBG.style.setProperty('--hr',Math.max(0,R-30).toFixed(1)+'px')}
+    else{const k=e/.28;cx.save();cx.globalAlpha=k*.7;const fg=cx.createRadialGradient(IMP.x,IMP.y,0,IMP.x,IMP.y,30+k*50);fg.addColorStop(0,'rgba(255,255,255,.95)');fg.addColorStop(1,'rgba(41,151,255,0)');cx.fillStyle=fg;cx.fillRect(IMP.x-90,IMP.y-90,180,180);cx.restore()}}
   for(const [k,g] of grp){const fill=k.slice(-2,-1)==='f',lv=+k.slice(-1);cx.globalAlpha=(lv/3)*(fill?1:.88);cx.beginPath();
     for(const p of g){const s2=fill?p.s*1.6:p.s;for(let q=0;q<3;q++){const a=p.r+q*2.094,px=p.x+Math.cos(a)*s2,py=p.y+Math.sin(a)*s2;q?cx.lineTo(px,py):cx.moveTo(px,py)}cx.closePath()}
     const col=k.slice(0,-2);if(fill){cx.fillStyle=col;cx.fill()}else{cx.strokeStyle=col;cx.stroke()}}
@@ -940,20 +1016,29 @@ const frame=now=>{
   wl.addEventListener('pointermove',e=>{pos(e);MP.on=true},{passive:true});
   wl.addEventListener('pointerleave',()=>{MP.on=false});
   wl.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')MP.on=false});
-  wl.addEventListener('pointerdown',e=>{if(!e.target.closest('.wnew,#wver')&&!$('#wnew').hidden){$('#wnew').hidden=true;$('#wver').setAttribute('aria-expanded','false')}if(e.target.closest('button,.wnew')||!burst||reduced)return;pos(e);MP.on=e.pointerType==='mouse';
+  wl.addEventListener('pointerdown',e=>{if(e.target.closest('button')||!burst||reduced||IMP)return;pos(e);MP.on=e.pointerType==='mouse';
     const now=(performance.now()-T0)/1000;if(now<BT+.7)return;
     for(const p of P){if(p.out||p.a<=0)continue;const dx=p.x-MP.x,dy=p.y-MP.y,d=Math.hypot(dx,dy)||1,v=(900+Math.random()*500)/(d/90+1)+120+Math.random()*160,a=Math.atan2(dy,dx)+(Math.random()-.5)*.6;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v;p.ex=1;p.gl=Math.min(1,1.4-d/600)}
     vib(8)});
-  $('#wverN').textContent=VER;
-  $('#wver').onclick=e=>{const b=e.currentTarget,n=$('#wnew'),o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!o);
-    if(!o)n.innerHTML=NOVEDADES.map(([v,l])=>`<b>Versión ${v}</b><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('');n.hidden=o}}
-const showWelcome=()=>{const w=$('#welcome'),wt=$('#wtext');closeSheet();closeSides();fab(false);w.style.transition=wt.style.transition='none';w.hidden=false;w.classList.remove('out');wt.classList.remove('on');cx.clearRect(0,0,W,H);w.offsetHeight;w.style.transition=wt.style.transition='';netOn=false;startIntro()};
+  $('#wverN').textContent=VER;$('#hver').textContent=`GECHIEN versión ${VER}`;
+  $('#wver').onclick=()=>{vib();window.GX?GX.novedades(true):null}}
+const showWelcome=()=>{const w=$('#welcome'),wt=$('#wtext');closeSheet();closeSides();fab(false);w.style.transition=wt.style.transition='none';w.hidden=false;w.classList.remove('out','hole');wt.classList.remove('on','go');IMP=null;entrando=false;WBG.style.setProperty('--hr','0px');cx.clearRect(0,0,W,H);w.offsetHeight;w.style.transition=wt.style.transition='';netOn=false;startIntro()};
 $('#logo').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();showWelcome()},true);
-$('#start').addEventListener('click',()=>{
-  P.forEach(p=>{const a=Math.atan2(p.y-H*.4,p.x-W/2),v=500+Math.random()*900;p.out=true;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v});done=true;
-  $('#welcome').classList.add('out');
-  setTimeout(()=>{running=false;$('#welcome').hidden=true;root.style.setProperty('--barh',$('#bar').offsetHeight+'px');syncPv();if(!resolve(location.hash.slice(1))&&location.hash!=='#inicio')history.replaceState(null,'','#inicio');route();netOn=true;netLoop()},reduced?0:750);
-});
+/* Comenzar: las letras se contraen hacia el botón, estalla una onda de luz y por el hueco aparece el inicio */
+let entrando=false;
+const alInicio=()=>{const h0=location.hash.slice(1);if(!h0||!(resolve(h0)||/^notas(-|$)/.test(h0)))history.replaceState(null,'','#inicio')};
+const terminaEntrada=()=>{running=false;const w=$('#welcome');w.hidden=true;w.classList.remove('hole','out');$('#wtext').classList.remove('go');IMP=null;netOn=true;netLoop();addEventListener('hashchange',()=>root.classList.remove('entrada'),{once:true});window.GX&&GX.arranque()};
+const entrar=()=>{
+  if(entrando)return;entrando=true;vib();
+  root.style.setProperty('--barh',$('#bar').offsetHeight+'px');syncPv();alInicio();
+  if(reduced){route();terminaEntrada();return}
+  const b=$('#start').getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+  WBG.style.setProperty('--hx',x+'px');WBG.style.setProperty('--hy',y+'px');WBG.style.setProperty('--hr','0px');
+  $('#wtext').classList.add('go');done=true;
+  IMP={x,y,t0:performance.now(),R:Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+80,cb:()=>{$('#welcome').classList.add('hole');root.classList.add('entrada');route()}};
+  setTimeout(terminaEntrada,1150);
+};
+$('#start').addEventListener('click',entrar);
 let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{root.style.setProperty('--barh',$('#bar').offsetHeight+'px');syncPv();moveInd();moveTab();if(mid())$('#side').classList.remove('open');if(wide())closeSides();if(!$('#welcome').hidden){size();buildEcg();const tg=textPts(P.length);P.forEach((p,i)=>{p.tx=tg[i][0];p.ty=tg[i][1]})}netSize()},150)});
 
 /* fondo: red neuronal con impulsos */
@@ -990,11 +1075,11 @@ const netFrame=now=>{
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
 const install=async()=>{
-  if(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches){toast('GCHE2 ya está instalada');return}
-  if(deferred){deferred.prompt();const r=await deferred.userChoice;deferred=null;toast(r.outcome==='accepted'?'Instalando GCHE2':'Instalación cancelada');return}
+  if(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches){toast('GECHIEN ya está instalada');return}
+  if(deferred){deferred.prompt();const r=await deferred.userChoice;deferred=null;toast(r.outcome==='accepted'?'Instalando GECHIEN':'Instalación cancelada');return}
   toast(/iphone|ipad|ipod/i.test(navigator.userAgent)?'En Safari: botón Compartir y luego Agregar a inicio':'Usa el menú del navegador y elige Instalar app');
 };
-addEventListener('appinstalled',()=>toast('GCHE2 quedó instalada'));
+addEventListener('appinstalled',()=>toast('GECHIEN quedó instalada'));
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   let reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)return;reloading=true;location.reload()});
@@ -1006,42 +1091,16 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
   }).catch(()=>{});
 }
-window.G={$,$$,icon,toast,openSheet,closeSheet,go,route,vib,store,PEND,hold,release,renderPanel,closeSides,arrow,ILL,isPinned:h=>pins.includes(h)};
+window.G={$,$$,icon,toast,openSheet,closeSheet,go,route,vib,store,PEND,hold,release,renderPanel,closeSides,arrow,ILL,isPinned:h=>pins.includes(h),need,LOADED,perfilU,setGreet,renderMods,renderNav,ORDER,ORDER0,MODS,APPI,hm,h12,toggleTheme,esc:escH,VER,NOVEDADES,SHEETS,syncSet,syncSw,setAcc,setFs,showWelcome,entrar,resolve,fab,openSide};
 const fontsReady=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
-fontsReady.then(startIntro);
+/* atajos del ícono (mantener presionado): entran directo a la pantalla, sin la bienvenida */
+if(/[?&]atajo=1/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}$('#welcome').hidden=true;running=false;requestAnimationFrame(()=>{root.style.setProperty('--barh',$('#bar').offsetHeight+'px');syncPv();alInicio();route();netOn=true;netLoop();setTimeout(()=>window.GX&&GX.arranque(),400)})}
+else fontsReady.then(startIntro);
 }
 </script>
-<script src="firebase-config.js"></script>
-<script src="consultas-esquema.js"></script>
-<script src="consultas.js"></script>
-<script src="herramientas-datos.js"></script>
-<script src="herramientas-ilus.js"></script>
-<script src="vacunas.js"></script>
-<script src="panel.js"></script>
-<script src="herramientas.js"></script>
-<script src="medicamentos-datos.js"></script>
-<script src="medicamentos-fichas.js"></script>
-<script src="medicamentos-fichas2.js"></script>
-<script src="medicamentos.js"></script>
-<script src="estudio.js"></script>
-<script src="estudio-materias.js"></script>
-<script src="estudio-guias.js"></script>
-<script src="estudio-temas.js"></script>
-<script src="estudio-ilustrado.js"></script>
-<script src="buscador.js"></script>
-<script src="estudio-libros.js"></script>
-<script src="estudio-lectura.js"></script>
-<script src="ecg-motor.js"></script>
-<script src="ecg-corazon.js"></script>
-<script src="ecg.js"></script>
-<script src="ecg-fichas.js"></script>
-<script src="ecg-lecciones.js"></script>
-<script src="ecg-lecciones2.js"></script>
-<script src="ecg-leccion.js"></script>
-<script src="ecg-herr.js"></script>
-<script src="ecg-juego-datos.js"></script>
-<script src="ecg-casos.js"></script>
-<script src="ecg-practica.js"></script>
-<script>{const cargar=()=>{if(window.__nube)return;window.__nube=1;const t=document.createElement('script');t.type='module';t.src='nube.js';document.body.appendChild(t)};setTimeout(cargar,2300);document.getElementById('start').addEventListener('click',cargar)}</script>
+<script src="gechien.js"></script>
+<script>{const G=window.G;G.need('base');
+  const resto=()=>G.need('ecg');(window.requestIdleCallback?requestIdleCallback(resto,{timeout:4000}):setTimeout(resto,2500));
+  const cargar=()=>{if(window.__nube)return;window.__nube=1;G.need('base').then(()=>{const t=document.createElement('script');t.type='module';t.src='nube.js';document.body.appendChild(t)})};setTimeout(cargar,1800);document.getElementById('start').addEventListener('click',cargar)}</script>
 </body>
 </html>

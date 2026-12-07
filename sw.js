@@ -1,11 +1,12 @@
-/* GCHE2: funcionamiento sin internet y actualizaciones */
-const VERSION = 'gche2-1.15.0';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './consultas.css', './consultas.js', './consultas-esquema.js', './nube.js', './firebase-config.js', './herramientas-datos.js', './herramientas-ilus.js', './vacunas.js', './panel.js', './herramientas.js', './medicamentos-datos.js', './medicamentos-fichas.js', './medicamentos-fichas2.js', './medicamentos.js', './estudio.js', './estudio-materias.js', './estudio-guias.js', './estudio-temas.js', './estudio-libros.js', './estudio-ilustrado.js', './estudio-lectura.js', './buscador.js', './ecg.css', './ecg-motor.js', './ecg-corazon.js', './ecg.js', './ecg-fichas.js', './ecg-lecciones.js', './ecg-lecciones2.js', './ecg-leccion.js', './ecg-herr.js', './ecg-juego-datos.js', './ecg-casos.js', './ecg-practica.js', './img/estudio/absceso-periamigdalino.jpg', './img/estudio/acantosis-nigricans.jpg', './img/estudio/faringitis-estreptococica.jpg', './img/estudio/otitis-media-abombada.jpg', './lib/pdf.min.js', './lib/pdf.worker.min.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-48.png'];
+/* GECHIEN: funcionamiento sin internet y actualizaciones */
+const VERSION = 'gche2-1.16.0';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './gechien.css', './gechien.js', './consultas.css', './consultas.js', './consultas-esquema.js', './nube.js', './firebase-config.js', './herramientas-datos.js', './herramientas-ilus.js', './vacunas.js', './panel.js', './herramientas.js', './medicamentos-datos.js', './medicamentos-fichas.js', './medicamentos-fichas2.js', './medicamentos.js', './estudio.js', './estudio-materias.js', './estudio-guias.js', './estudio-temas.js', './estudio-libros.js', './estudio-ilustrado.js', './estudio-lectura.js', './buscador.js', './ecg.css', './ecg-motor.js', './ecg-corazon.js', './ecg.js', './ecg-fichas.js', './ecg-lecciones.js', './ecg-lecciones2.js', './ecg-leccion.js', './ecg-herr.js', './ecg-juego-datos.js', './ecg-casos.js', './ecg-practica.js', './img/estudio/absceso-periamigdalino.jpg', './img/estudio/acantosis-nigricans.jpg', './img/estudio/faringitis-estreptococica.jpg', './img/estudio/otitis-media-abombada.jpg', './lib/pdf.min.js', './lib/pdf.worker.min.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-48.png'];
 const FONTS = 'gche2-fuentes';
 const LIBS = 'gche2-librerias';
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)));
+  /* cache: 'reload' evita que se guarde una copia vieja del navegador junto con archivos nuevos */
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', e => {
@@ -53,10 +54,18 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
-  /* archivos de la app: primero la red para que todo llegue de la misma versión; sin internet, la copia guardada */
+  /* archivos de la app: primero la copia guardada de esta misma versión (abre al instante, aun con mala señal);
+     cada versión trae su propia copia completa, así que nunca se mezclan archivos de versiones distintas */
   const key = req.mode === 'navigate' ? './index.html' : req;
-  e.respondWith(fetch(req).then(r => {
-    if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(key, copy)); }
-    return r;
-  }).catch(() => caches.match(key, { ignoreSearch: true }).then(hit => hit || caches.match('./index.html'))));
+  e.respondWith(caches.open(VERSION).then(async c => {
+    const hit = await c.match(key, { ignoreSearch: true });
+    if (hit) return hit;
+    try {
+      const r = await fetch(req);
+      if (r.ok) c.put(key, r.clone());
+      return r;
+    } catch (err) {
+      return (await caches.match(key, { ignoreSearch: true })) || caches.match('./index.html');
+    }
+  }));
 });

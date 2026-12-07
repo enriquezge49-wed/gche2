@@ -42,18 +42,30 @@ const show=(h,el)=>{el.style.cssText='--c:'+COL;const p=h.split('-');
   }catch(e){console.error(e);el.innerHTML=`<div class="cx">${head([['Medicamentos','medicamentos']],'Algo salió mal',esc(e.message))}</div>`}};
 
 /* inicio */
+/* inicio en dos columnas: a la izquierda las herramientas y a la derecha los grupos terapéuticos
+   (en pantallas angostas, un selector arriba cambia entre las dos) */
+let LADO='herr';
 const vHome=(el,foco)=>{const nf=Object.keys(F).length,favs=fav.map(i=>BY[i]).filter(Boolean),recs=rec.map(i=>BY[i]).filter(Boolean).slice(0,6);
+  const tool=(t,s,ic,h,k)=>`<a class="mx-tool glass rise" style="--i:${k+4}" href="#${h}"><span class="ic">${icon(ic,22)}</span><b>${esc(t)}</b><small>${esc(s)}</small></a>`;
   el.innerHTML=`<div class="cx">${head([['Medicamentos']],'Medicamentos',`${M.length} medicamentos de primer nivel; ${nf} con ficha verificada en fuente oficial`,(G.ILL?G.ILL.medicamentos:'')+pinBtn('medicamentos'))}
-  <label class="sinput cx-search glass">${icon('search',18)}<input id="mq" type="search" placeholder="Nombre, grupo o uso: amoxicilina, otitis, reflujo…" autocomplete="off" aria-label="Buscar medicamento"></label><div id="mres" class="cx-list"></div>
-  <div class="kids">${kid('Comparar medicamentos','Dos o tres lado a lado','swap','medicamentos-cmp',0)}${kid('Calculadora de dosis','Paso a paso: medicamento, peso y presentación','calc','medicamentos-calc',1)}${kid('Receta','Armar, revisar alergias e imprimir','doc','medicamentos-rx',2)}${kid('Mis esquemas','Combinaciones que usas seguido','star','medicamentos-5',3)}</div>
-  ${favs.length?`<div class="cx-card glass rise" style="--i:7;margin-top:16px"><h3>Favoritos</h3><div class="cx-list">${favs.map(m=>fila(m)).join('')}</div></div>`:''}
-  ${recs.length?`<div class="cx-card glass rise" style="--i:8;margin-top:14px"><h3>Recientes</h3><div class="cx-list">${recs.map(m=>fila(m)).join('')}</div></div>`:''}
-  <p class="lbl rise" style="--i:9">Grupos terapéuticos</p><div class="kids" style="margin-top:12px">${GRUPOS.map((g,i)=>{const n=M.filter(m=>m.g===g).length,v=M.filter(m=>m.g===g&&fichaDe(m.id)).length;return kid(g,`${n} medicamentos${v?`, ${v} con ficha`:''}`,'medicamentos','medicamentos-g-'+i,i)}).join('')}</div></div>`;
+  <div class="cxseg mx-seg rise" style="--i:3" role="tablist"><button data-lado="herr" class="${LADO==='herr'?'on':''}">Herramientas</button><button data-lado="grupos" class="${LADO==='grupos'?'on':''}">Grupos terapéuticos</button></div>
+  <div class="mx-split" data-v="${LADO}">
+   <section class="mx-col mx-herr" data-tut="mx-herr"><h3 class="mx-ch">Herramientas</h3>
+    <label class="sinput cx-search glass" data-tut="mx-buscar">${icon('search',18)}<input id="mq" type="search" placeholder="Nombre, grupo o uso: amoxicilina, otitis…" autocomplete="off" aria-label="Buscar medicamento"></label><div id="mres" class="cx-list"></div>
+    <div class="mx-tools">${tool('Calculadora de dosis','Paso a paso: medicamento, peso y presentación','calc','medicamentos-calc',0)}${tool('Comparar','Dos o tres lado a lado','swap','medicamentos-cmp',1)}${tool('Receta','Armar, revisar alergias e imprimir','doc','medicamentos-rx',2)}${tool('Mis esquemas','Combinaciones que usas seguido','star','medicamentos-5',3)}</div>
+    ${favs.length?`<div class="cx-card glass rise" style="--i:8;margin-top:14px"><h3>Favoritos</h3><div class="cx-list">${favs.map(m=>fila(m)).join('')}</div></div>`:''}
+    ${recs.length?`<div class="cx-card glass rise" style="--i:9;margin-top:14px"><h3>Recientes</h3><div class="cx-list">${recs.map(m=>fila(m)).join('')}</div></div>`:''}
+   </section>
+   <section class="mx-col mx-grp" data-tut="mx-grupos"><h3 class="mx-ch">Grupos terapéuticos <small>${GRUPOS.length}</small></h3>
+    <div class="mx-gl glass rise" style="--i:5">${GRUPOS.map((g,i)=>{const n=M.filter(m=>m.g===g).length,v=M.filter(m=>m.g===g&&fichaDe(m.id)).length;return `<a class="mx-g" href="#medicamentos-g-${i}"><span class="av" style="background:linear-gradient(135deg,#03aa49,#30b0c7)">${icon('medicamentos',16)}</span><span><b>${esc(g)}</b><small>${n} medicamentos${v?` · ${v} con ficha`:''}</small></span>${icon('<path d="M9 6l6 6-6 6"/>',16)}</a>`}).join('')}</div>
+   </section>
+  </div></div>`;
+  el.querySelector('.mx-seg').addEventListener('click',e=>{const b=e.target.closest('[data-lado]');if(!b)return;LADO=b.dataset.lado;vib();el.querySelectorAll('[data-lado]').forEach(x=>x.classList.toggle('on',x===b));el.querySelector('.mx-split').dataset.v=LADO});
   const q=$('#mq'),res=$('#mres');
   q.addEventListener('input',()=>{const r=buscarM(q.value);if(!q.value.trim()){res.innerHTML='';return}
     if(!r.length){res.innerHTML='<p class="cx-empty">Sin resultados en la lista de primer nivel.</p>';return}
     const top=r[0],sim=similares(top).slice(0,5);res.innerHTML=r.slice(0,10).map(m=>fila(m)).join('')+(sim.length?`<p class="hint" style="margin-top:10px;font-weight:600">Similares a ${esc(top.n)} (mismo grupo)</p>`+sim.map(m=>fila(m)).join(''):'')});
-  if(foco||matchMedia('(min-width:720px)').matches)setTimeout(()=>q.focus({preventScroll:true}),300)};
+  if(foco||matchMedia('(hover: hover) and (pointer: fine)').matches)setTimeout(()=>q.focus({preventScroll:true}),300)};
 const vGrupos=el=>{el.innerHTML=`<div class="cx">${head([['Medicamentos','medicamentos'],['Grupos terapéuticos']],'Grupos terapéuticos','')}<div class="kids">${GRUPOS.map((g,i)=>kid(g,M.filter(m=>m.g===g).length+' medicamentos','medicamentos','medicamentos-g-'+i,i)).join('')}</div></div>`};
 const vGrupo=(el,i)=>{const g=GRUPOS[i];if(!g)return vGrupos(el);const L=M.filter(m=>m.g===g);el.innerHTML=`<div class="cx">${head([['Medicamentos','medicamentos'],['Grupos','medicamentos-2'],[g]],g,L.length+' medicamentos')}<div class="cx-list" style="margin-top:18px">${L.map(m=>fila(m)).join('')}</div></div>`};
 
@@ -137,7 +149,7 @@ const vCalc=(el,id,paso)=>{const m=BY[id],f=m&&fichaDe(m.id);
   if(m&&!(f&&f.calc&&f.calc.esquemas)){G.go(hF(m.id));return}
   const con=M.filter(x=>{const y=fichaDe(x.id);return y&&y.calc&&y.calc.esquemas});
   if(!m){KZ.id=null;
-    el.innerHTML=`<div class="cx kz">${head([['Medicamentos','medicamentos'],['Calculadora']],'Calculadora','Un paso a la vez. No usa datos del expediente: escribes el peso cada vez.')}
+    el.innerHTML=`<div class="cx kz">${head([['Medicamentos','medicamentos'],['Calculadora']],'Calculadora','Un paso a la vez. Si vienes de un expediente, puedes usar el peso registrado.')}
     <p class="kz-q rise">¿Qué medicamento?</p><label class="sinput">${icon('search',18)}<input id="kzS" type="search" placeholder="Buscar, por ejemplo cefalexina" autocomplete="off" aria-label="Buscar medicamento"></label><div class="kz-grid" id="kzG"></div></div>`;
     const draw=()=>{const w=norm($('#kzS').value.trim()).split(/\s+/).filter(Boolean),r=w.length?con.filter(x=>w.every(p=>norm(x.n+' '+x.u).includes(p))):KZFAV.map(i=>BY[i]).filter(Boolean);
       $('#kzG').innerHTML=r.map(x=>`<a class="kz-tile" href="#medicamentos-calc-${x.id}"><b>${esc(x.n)}</b><small>${esc(x.u)}</small></a>`).join('')||`<p class="cx-empty">Sin resultados. La calculadora tiene los ${con.length} medicamentos con dosis por kilo en su ficha.</p>`};
@@ -152,9 +164,10 @@ const vCalc=(el,id,paso)=>{const m=BY[id],f=m&&fichaDe(m.id);
   if(k==='para'){el.innerHTML=`${top}<p class="kz-q">¿Para qué es?</p><div class="kz-list">${c.esquemas.map((e,i)=>`<button class="kz-opt${i===KZ.e&&!KZ.ov?' on':''}" data-e="${i}"><span><b>${esc(kzSimple(m,e,i))}</b><small>${esc(kzDet(c,e))}</small></span>${i===0?'<em>Habitual</em>':''}</button>`).join('')}</div>
     <details class="kz-more"><summary>Qué es, contraindicaciones y dosis de la ficha</summary>${breve(m,f)}</details></div>`;
     el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{KZ.e=+b.dataset.e;KZ.ov=null;sig()});return}
-  if(k==='peso'){el.innerHTML=`${top}<p class="kz-q">¿Cuánto pesa?</p><p class="hint">Escríbelo o usa los botones. No se toma del expediente.</p>
+  if(k==='peso'){el.innerHTML=`${top}<p class="kz-q">¿Cuánto pesa?</p><p class="hint">Escríbelo o usa los botones.</p>
     <div class="kz-kg"><button id="kzMn" aria-label="Medio kilo menos">−</button><div><input id="kzKv" inputmode="decimal" placeholder="0" value="${esc(KZ.peso)}" aria-label="Peso en kilos"><span>kilos</span></div><button id="kzMs" aria-label="Medio kilo más">+</button></div>
     <input type="range" id="kzKr" class="kz-rng" min="1" max="100" step="0.5" value="${pesoOk()||15}" aria-label="Peso en kilos"><div class="kz-rl"><span>1 kilo</span><span>100 kilos</span></div>
+    ${(()=>{try{const t=store.get('gche2-ultpts',0),pa=window.CX&&CX.pacienteActual&&CX.pacienteActual();if(!pa||!pa.peso||Date.now()-t>3*36e5)return'';return `<div class="kz-pac"><button data-k="${pa.peso}">${icon('person',16)}Usar el peso de ${esc(String(pa.nombre).split(' ')[0])}: ${pa.peso} kilos</button><small>Del último expediente que abriste. Confírmalo antes de seguir.</small></div>`}catch(e){return''}})()}
     <div class="kz-quick">${[5,10,15,20,30,40].map(v=>`<button data-k="${v}">${v} kilos</button>`).join('')}</div>
     <button class="cxb kz-next" id="kzNx">Siguiente</button></div>`;
     const nb=$('#kzNx'),upd=()=>{nb.disabled=!pesoOk()};

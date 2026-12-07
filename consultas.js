@@ -36,7 +36,11 @@ const put=(col,o)=>{
 };
 const del=(col,id)=>{delete S[col][id];if(MODO==='nube')window.NUBE.del(col,id).catch(e=>toast(errTxt(e)));else if(MODO==='local')persist()};
 const L=col=>Object.values(S[col]||{});
-const med=()=>Object.assign({titulo:'Dr.',nombre:'Genaro Chicatti Enríquez'},(S.perfil||{}).medico||{});
+/* pacientes: los de la Papelera (borrado) no aparecen en ningún lado; los archivados solo al buscarlos o en Archivados */
+const vivos=()=>L('pacientes').filter(p=>!p.borrado);
+const activos=()=>vivos().filter(p=>!p.archivado);
+/* datos del médico para los documentos: los de «Datos del médico» y, si faltan, los del perfil de quien usa la app */
+const med=()=>{const u=(G.perfilU&&G.perfilU())||{};return Object.assign({titulo:u.tituloDoc||'',nombre:u.nombre||''},(S.perfil||{}).medico||{})};
 const medTxt=()=>{const m=med();return `${m.titulo} ${m.nombre}`.trim()+(m.cedula?`, cédula profesional ${m.cedula}`:'')};
 const errTxt=e=>{const c=(e&&e.code)||'';return({
   'auth/unauthorized-domain':'Falta autorizar el dominio en Firebase (Authentication, Configuración).',
@@ -83,7 +87,10 @@ const alergias=p=>{const h=p.hc||{};const t=[h.alerg_t,h.alerg_rap].filter(x=>x&
   if((h.alerg||[]).includes('Negadas')||norm(h.alerg_rap)==='negadas')return{txt:'Alergias negadas',neg:true};
   return{txt:'Alergias no registradas',neg:true,nada:true}};
 const STOP=new Set(['medicamentos','medicamento','alimentos','alergia','alergias','reaccion','negadas','otros','picaduras','urticaria','ronchas','comezon','prurito','edema','anafilaxia','choque','rash','exantema','todos','todas']);
-const choqueAlergia=(p,nombre)=>{if(!p||!nombre)return'';const a=alergias(p);if(a.neg)return'';const n=norm(nombre);
+/* alergia a un grupo: avisa también con cualquier medicamento del mismo grupo */
+const FAM=[[['penicilin','betalactam'],['penicilin','amoxicilin','ampicilin','dicloxacilin','piperacilin','bencilpenicilin'],'penicilinas'],[['cefalosporin'],['cefalexin','cefadroxil','cefuroxim','ceftriaxon','cefotaxim','cefixim','cefepim','ceftazidim','cefaclor'],'cefalosporinas'],[['sulfa'],['sulfametoxazol','sulfasalazin','sulfadiazin'],'sulfonamidas'],[['macrolid'],['azitromicin','claritromicin','eritromicin'],'macrólidos'],[['quinolon'],['ciprofloxacin','levofloxacin','moxifloxacin','norfloxacin'],'quinolonas'],[['aine','antiinflamatorio'],['ibuprofen','naproxen','diclofenac','ketorolac','indometacin','meloxicam','piroxicam','acido acetilsalicilic','aspirin','celecoxib','ketoprofen'],'antiinflamatorios no esteroideos'],[['tetraciclin'],['tetraciclin','doxiciclin','minociclin'],'tetraciclinas']];
+const choqueGrupo=(a,n)=>{const t=norm(a.txt);for(const [k,ms,g] of FAM){if(k.some(w=>t.includes(w))||ms.some(w=>t.includes(w))){if(ms.some(w=>n.includes(w)))return g}}return''};
+const choqueAlergia=(p,nombre)=>{if(!p||!nombre)return'';const a=alergias(p);if(a.neg)return'';const n=norm(nombre);const gr=choqueGrupo(a,n);if(gr)return gr;
   const ws=norm(a.txt).split(/[^a-zñ]+/).filter(w=>w.length>=4&&!STOP.has(w));return ws.find(w=>n.includes(w)||(n.split(/[^a-zñ]+/)[0]||'').length>=4&&w.includes(n.split(/[^a-zñ]+/)[0]))||''};
 const hcAvance=p=>{const M=modeloHC(p);const c=M.ctx();let t=0,f=0;M.schema.forEach(s=>{if(!s.f||!vis(s,c))return;s.f.forEach(x=>{if(CNT.has(x.t)&&vis(x,c)){t++;if(filled(x,M.src(x)[x.id]))f++}})});return t?Math.round(f/t*100):0};
 const ultimaConsulta=pid=>consultasDe(pid)[0];
@@ -314,9 +321,56 @@ const pinBtn=h=>{const on=G.isPinned&&G.isPinned(h);return `<button class="pin g
 const modoHTML=(inicio)=>MODO==='local'?`<div class="cx-mode rise" style="--i:3"><i></i><span><b>Modo de prueba.</b> Los datos se guardan solo en este dispositivo. No captures pacientes reales hasta conectar Firebase.</span></div>`
   :MODO==='nube'&&inicio?`<div class="cx-mode ok rise" style="--i:3"><i></i><span><b>Sesión iniciada</b> como ${esc((window.NUBE.user||{}).correo||'')}. Tus pacientes se guardan en tu cuenta, solo tú puedes verlos y funcionan sin internet.</span></div>`:'';
 const avatar=p=>`<span class="av" style="${p.tipo==='e'?'background:linear-gradient(135deg,#ff6482,#8668ff)':p.tipo==='p'?'background:linear-gradient(135deg,#30b0c7,#03aa49)':p.tipo==='g'?'background:linear-gradient(135deg,#ed6300,#ffb829)':''}">${esc(ini(nombreP(p)))}</span>`;
-const itemP=(p,sub)=>{const a=alergias(p),u=ultimaConsulta(p.id);return `<a class="cx-item" href="#consultas-p-${p.id}">${avatar(p)}<span><b>${esc(nombreP(p))}</b><small>${esc([edadP(p),TIPOS[p.tipo]?TIPOS[p.tipo][0]:'',sub||(u?'Última consulta '+fCorta(u.fecha):'Sin consultas')].filter(Boolean).join(' · '))}</small></span>${!a.neg?'<span class="cx-tag red">Alergias</span>':''}</a>`};
+const itemP=(p,sub)=>{const a=alergias(p),u=ultimaConsulta(p.id);return `<a class="cx-item" href="#consultas-p-${p.id}" data-pv="${p.id}">${avatar(p)}<span><b>${esc(nombreP(p))}</b><small>${esc([edadP(p),TIPOS[p.tipo]?TIPOS[p.tipo][0]:'',sub||(u?'Última consulta '+fCorta(u.fecha):'Sin consultas')].filter(Boolean).join(' · '))}</small></span>${p.archivado?'<span class="cx-tag">Archivado</span>':''}${!a.neg?'<span class="cx-tag red">Alergias</span>':''}</a>`};
+/* fila de paciente con acciones: botón de tres puntos y, en pantalla táctil, deslizar a la izquierda */
+const itemP2=(p,modo)=>{const acts=modo==='pap'?[['rest','Restaurar','#0071e3'],['ya','Eliminar','#ff3b30']]:p.archivado?[['desarch','Desarchivar','#8e8e93'],['del','Eliminar','#ff3b30']]:[['arch','Archivar','#ff9f0a'],['del','Eliminar','#ff3b30']];
+  const sub=modo==='pap'?'En la Papelera · se elimina el '+fCorta(p.borrado+30*864e5):null;
+  return `<div class="cxp" data-pid="${p.id}"><div class="cxp-acts">${acts.map(([k,t,c])=>`<button data-pa="${k}" style="--c:${c}">${t}</button>`).join('')}</div><div class="cxp-in">${modo==='pap'?itemP(p,sub).replace('<a class="cx-item" href="#consultas-p-'+p.id+'"','<a class="cx-item" href="#consultas-p-'+p.id+'" data-nohref="1"'):itemP(p)}<button class="cxp-more" data-pm="${p.id}" aria-label="Más acciones para ${esc(nombreP(p))}">${icon('<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',18)}</button></div></div>`};
 const kid=(t,s,ic,h,k)=>`<a class="card kid glass rise" style="--i:${k+3}" href="#${h}" data-peek="${h}"><span class="glow"></span><span class="sheen"></span><span class="ic">${icon(ic,22)}</span><div><b>${t}</b><p>${s}</p></div><span class="go">${G.arrow}</span></a>`;
 const wrap=html=>`<div class="cx">${html}</div>`;
+
+/* archivar, Papelera de 30 días y deshacer */
+const firmado=P=>!!P.hcFirma||consultasDe(P.id).some(c=>c.firma)||refsDe(P.id).some(r=>r.firma);
+const purga=P=>{consultasDe(P.id).forEach(c=>del('consultas',c.id));refsDe(P.id).forEach(r=>del('referencias',r.id));L('citas').filter(c=>c.pid===P.id).forEach(c=>del('citas',c.id));del('pacientes',P.id)};
+const deshacer=(msg,fn)=>{G.toastAct?G.toastAct(msg,'Deshacer',fn):toast(msg)};
+const refrescaVista=()=>{const h=location.hash.slice(1);if(CUR&&owns(h)){const y=scrollY;show(h,$('#v-page'));scrollTo({top:y,behavior:'auto'})}};
+const accionP=(k,P)=>{if(!P)return;
+  if(k==='arch'){P.archivado=Date.now();put('pacientes',P);vib('ok');refrescaVista();deshacer(nombreP(P)+' se archivó',()=>{delete P.archivado;put('pacientes',P);refrescaVista()});return}
+  if(k==='desarch'){delete P.archivado;put('pacientes',P);vib();refrescaVista();toast('Paciente de vuelta en la lista');return}
+  if(k==='del'){if(firmado(P)){vib('warn');SX.archP=()=>{closeSheet();accionP('arch',P)};openSheet('No se puede eliminar',`<div class="cx"><p>${esc(nombreP(P))} tiene documentos firmados. La Norma Oficial Mexicana del expediente clínico (NOM-004-SSA3-2012) pide conservarlo al menos 5 años desde el último acto médico.</p><p>Puedes archivarlo: deja de aparecer en tus listas, pero sigue guardado y lo encuentras al buscarlo o en Archivados.</p><div class="cx-row"><button class="cxb" data-x="archP">Archivar</button></div></div>`);return}
+    P.borrado=Date.now();put('pacientes',P);vib('warn');refrescaVista();deshacer(nombreP(P)+' se movió a la Papelera',()=>{delete P.borrado;put('pacientes',P);refrescaVista()});return}
+  if(k==='rest'){delete P.borrado;put('pacientes',P);vib('ok');refrescaVista();toast('Paciente restaurado');return}
+  if(k==='ya'){SX.ya=()=>{closeSheet();purga(P);vib('warn');refrescaVista();toast('Paciente eliminado definitivamente')};openSheet('Eliminar definitivamente',`<div class="cx"><p>Se borrará ${esc(nombreP(P))} con sus notas, referencias y citas. Esto ya no se puede deshacer.</p><div class="cx-row"><button class="cxb red" data-x="ya">Eliminar definitivamente</button></div></div>`);return}};
+const menuP=P=>{const pap=!!P.borrado;
+  SX.pmA=b=>{closeSheet();const k=b.dataset.k;if(k==='abrir')G.go('consultas-p-'+P.id);else if(k==='nota')G.go(`consultas-p-${P.id}-n-${nid()}`);else if(k==='cita')setTimeout(()=>citaSheet({pid:P.id,nombre:nombreP(P),fecha:hoy()}),260);else setTimeout(()=>accionP(k,P),260)};
+  const ops=pap?[['rest','Restaurar','<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'],['ya','Eliminar definitivamente','<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>']]
+    :[['abrir','Abrir expediente','folder'],['nota','Nueva consulta','note'],['cita','Agendar cita','cal'],P.archivado?['desarch','Desarchivar','<path d="M4 8h16v12H4zM2 4h20v4H2zM12 12v5M9.5 14.5 12 12l2.5 2.5"/>']:['arch','Archivar','<path d="M4 8h16v12H4zM2 4h20v4H2zM10 12h4"/>'],['del','Eliminar','<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>']];
+  openSheet(nombreP(P),`<div class="cx">${resumenHTML(P,true)}<div class="nlist">${ops.map(([k,t,ic])=>`<button data-x="pmA" data-k="${k}"${k==='del'||k==='ya'?' style="color:#ff3b30"':''}><span><b style="font-size:15px">${t}</b></span>${icon(ic,18)}</button>`).join('')}</div></div>`)};
+/* purga de la Papelera: lo que lleva más de 30 días se elimina de verdad */
+let purgado=false;const purgaVieja=()=>{if(purgado||!listo())return;purgado=true;const lim=Date.now()-30*864e5;L('pacientes').filter(p=>p.borrado&&p.borrado<lim&&!firmado(p)).forEach(purga)};
+/* deslizar a la izquierda para ver Archivar y Eliminar (pantalla táctil) */
+let swp=null;
+document.addEventListener('pointerdown',e=>{const row=e.target.closest('.cxp');if(!row||e.pointerType==='mouse'||e.target.closest('.cxp-acts,.cxp-more'))return;
+  document.querySelectorAll('.cxp.open').forEach(r=>{if(r!==row){r.classList.remove('open');r.querySelector('.cxp-in').style.transform=''}});
+  swp={row,x:e.clientX,y:e.clientY,dx:0,on:false,base:row.classList.contains('open')?-row.querySelector('.cxp-acts').offsetWidth:0}},{passive:true});
+document.addEventListener('pointermove',e=>{if(!swp)return;const dx=e.clientX-swp.x,dy=e.clientY-swp.y;
+  if(!swp.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){swp.on=true;swp.row.classList.add('drag')}else if(Math.abs(dy)>12){swp=null;return}else return}
+  const w=swp.row.querySelector('.cxp-acts').offsetWidth;swp.dx=Math.max(-w-30,Math.min(0,swp.base+dx));swp.row.querySelector('.cxp-in').style.transform=`translateX(${swp.dx}px)`},{passive:true});
+const swEnd=()=>{if(!swp)return;const s=swp;swp=null;if(!s.on)return;s.row.classList.remove('drag');const w=s.row.querySelector('.cxp-acts').offsetWidth,open=s.dx<-w*.45;s.row.classList.toggle('open',open);s.row.querySelector('.cxp-in').style.transform=open?`translateX(${-w}px)`:'';s.row.dataset.sw=Date.now();if(open)vib()};
+document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',swEnd);
+document.addEventListener('click',e=>{const row=e.target.closest('.cxp');if(!row)return;
+  if(row.dataset.sw&&Date.now()-row.dataset.sw<350){e.preventDefault();e.stopPropagation();return}
+  const a=e.target.closest('[data-nohref]');if(a){e.preventDefault();e.stopPropagation();menuP(S.pacientes[row.dataset.pid]);return}
+  const m=e.target.closest('[data-pm]');if(m){e.preventDefault();e.stopPropagation();vib();menuP(S.pacientes[m.dataset.pm]);return}
+  const b=e.target.closest('[data-pa]');if(b){e.preventDefault();e.stopPropagation();accionP(b.dataset.pa,S.pacientes[row.dataset.pid]);return}
+  if(row.classList.contains('open')){e.preventDefault();e.stopPropagation();row.classList.remove('open');row.querySelector('.cxp-in').style.transform=''}},true);
+/* mantener presionado un paciente: vista previa con acciones rápidas */
+let lpP=null;
+document.addEventListener('pointerdown',e=>{const a=e.target.closest('[data-pv]');if(!a||e.button>0)return;clearTimeout(lpP);const x=e.clientX,y=e.clientY;const mv=ev=>{if(Math.hypot(ev.clientX-x,ev.clientY-y)>10)cancel()};const cancel=()=>{clearTimeout(lpP);document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',cancel)};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',cancel);
+  lpP=setTimeout(()=>{cancel();if(swp&&swp.on)return;const P=S.pacientes[a.dataset.pv];if(!P)return;vib([8,30,8]);a.dataset.lp=Date.now();menuP(P)},520)});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-pv]');if(a&&a.dataset.lp&&Date.now()-a.dataset.lp<800){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-pv],.cxp'))e.preventDefault()});
 
 /* vistas */
 let CUR=null;
@@ -337,7 +391,8 @@ const show=(h,el)=>{pagina(false);
     if(p[1]==='4')return vPend(el);
     if(p[1]==='doc')return vDoc(el,p[2],p[3],p[4]);
     if(p[1]==='p'){const P=S.pacientes[p[2]];if(!P){el.innerHTML=wrap(head([['Consultas','consultas']],'Expediente no encontrado','Puede que se haya eliminado o que pertenezca a otra cuenta.'));return}
-      store.set('gche2-ultp',P.id);
+      if(P.borrado){SX.restP=()=>{delete P.borrado;put('pacientes',P);toast('Paciente restaurado');show(h,el)};el.innerHTML=wrap(head([['Consultas','consultas']],nombreP(P),'Este paciente está en la Papelera.')+`<div class="cx-card glass" style="margin-top:18px"><p class="cx-empty">Se elimina definitivamente el ${esc(fCorta(P.borrado+30*864e5))}. Si fue un error, restáuralo.</p><div class="cx-row cx"><button class="cxb" onclick="window.CX&&CX._rest('${P.id}')">Restaurar paciente</button></div></div>`);return}
+      store.set('gche2-ultp',P.id);store.set('gche2-ultpts',Date.now());
       if(p[3]==='hc')return vHC(el,P);
       if(p[3]==='n'&&p[4])return vNota(el,P,p[4]);
       if(p[3]==='r'&&p[4])return vRef(el,P,p[4]);
@@ -351,16 +406,28 @@ const vLogin=()=>head([['Consultas']],'Consultas','Pacientes, historia clínica,
 document.addEventListener('click',e=>{if(e.target.closest('#cxLogin'))entrar()});
 const entrar=async()=>{if(!window.NUBE||!window.NUBE.signIn){toast('Firebase todavía se está cargando');return}try{await window.NUBE.signIn()}catch(e){toast(errTxt(e))}};
 
-const vHome=el=>{
+let QH='',TABH='rec';
+const vHome=el=>{purgaVieja();
   const d=hoy(),citas=L('citas').filter(x=>x.fecha===d&&x.estado!=='cancelada').sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
-  const rec=L('pacientes').sort((a,b)=>(b.act||0)-(a.act||0)).slice(0,6);
+  const act=activos(),arch=vivos().filter(p=>p.archivado),pap=L('pacientes').filter(p=>p.borrado),ps=MODO==='login'?[]:pendientes();
   const cs=L('consultas'),t0=new Date();t0.setHours(0,0,0,0);const lun=new Date(t0);lun.setDate(lun.getDate()-((lun.getDay()+6)%7));const mes=new Date(t0.getFullYear(),t0.getMonth(),1);
   const n=a=>cs.filter(c=>c.fecha>=a.getTime()).length;
-  el.innerHTML=wrap(head([['Consultas']],'Consultas','Pacientes, historia clínica, notas y agenda',(G.ILL?G.ILL.consultas:'')+`<a class="cal glass" href="#consultas-0" aria-label="Calendario">${icon('cal',22)}</a>`+pinBtn('consultas'))+modoHTML(true)+
-  `<div class="kids">${kid('Nuevo paciente','Elige el tipo de expediente','personplus','consultas-1',0)}${kid('Buscar paciente','Por nombre, teléfono o diagnóstico','search','consultas-2',1)}${kid('Consulta rápida','Solo nota en formato SOAP','bolt','consultas-3',2)}${kid('Calendario y agenda','Atendidos y citas por día','cal','consultas-0',3)}</div>
-  <div class="cx-grid2"><div class="cx-card glass rise" style="--i:8"><h3>Citas de hoy <small>${citas.length}</small></h3>${citas.length?`<div class="cx-list">${citas.map(itemCita).join('')}</div>`:'<p class="cx-empty">Sin citas para hoy.</p>'}<div class="cx-row"><a class="cxb gris sm" href="#consultas-0">Abrir agenda</a></div></div>
-  <div class="cx-card glass rise" style="--i:9"><h3>Pacientes recientes <small>${L('pacientes').length} en total</small></h3>${rec.length?`<div class="cx-list">${rec.map(p=>itemP(p)).join('')}</div>`:'<p class="cx-empty">Todavía no tienes pacientes. Empieza con Nuevo paciente o Consulta rápida.</p>'}</div></div>
-  <div class="cx-card glass rise" style="--i:10;margin-top:14px"><h3>Resumen del consultorio</h3><div class="cx-row" style="gap:22px">${[['Hoy',n(t0)],['Esta semana',n(lun)],['Este mes',n(mes)]].map(([t,v])=>`<div><b style="font-size:30px;font-weight:700;letter-spacing:-.02em">${v}</b><div class="hint" style="margin:0">${t}</div></div>`).join('')}</div></div>${(()=>{if(MODO==='login')return'';const ps=pendientes();return ps.length?`<div class="cx-card glass rise cx-pend" style="--i:11;margin:14px 0 0"><h3>Por terminar <small>${ps.length}</small></h3><div class="cx-list">${ps.slice(0,4).map(itemPend).join('')}</div>${ps.length>4?`<div class="cx-row"><a class="cxb gris sm" href="#consultas-4">Ver todo (${ps.length})</a></div>`:''}</div>`:''})()}`)};
+  const TABS=[['rec','Recientes',''],['todos','Todos',act.length],['arch','Archivados',arch.length],['pap','Papelera',pap.length]];
+  el.innerHTML=wrap(head([['Consultas']],'Consultas','Pacientes, historia clínica, notas y agenda',(G.ILL?G.ILL.consultas:'')+`<a class="cal glass" href="#consultas-0" aria-label="Calendario y agenda" data-tut="cx-agenda">${icon('cal',22)}</a>`+pinBtn('consultas'))+modoHTML(true)+
+  `<div class="cxh-top rise" style="--i:3"><label class="sinput cx-search glass" data-tut="cx-buscar">${icon('search',18)}<input id="hq" type="search" placeholder="Buscar paciente: nombre, teléfono o diagnóstico" autocomplete="off" value="${esc(QH)}" aria-label="Buscar paciente"></label>
+   <a class="cxb cxh-b" href="#consultas-1" data-tut="cx-nuevo">${icon('personplus',18)}Nuevo paciente</a><a class="cxb gris cxh-b" href="#consultas-3" data-tut="cx-rapida">${icon('bolt',18)}Consulta rápida</a></div>
+  <div class="cx-card glass rise" style="--i:4;margin-top:14px" data-tut="cx-pacientes"><div class="cxh-ph"><h3 id="hlt">Pacientes <small>${act.length}</small></h3><div class="cxseg" id="hseg" role="tablist">${TABS.map(([k,t,c])=>`<button role="tab" data-th="${k}" class="${TABH===k?'on':''}">${t}${c?` <i>${c}</i>`:''}</button>`).join('')}</div></div><div id="hlist" class="cx-list"></div><p class="hint cxh-tip">Toca los tres puntos para archivar o eliminar; en la pantalla táctil también puedes deslizar al paciente hacia la izquierda. Lo eliminado se queda 30 días en la Papelera.</p></div>
+  <div class="cx-grid2"><div class="cx-card glass rise" style="--i:5" data-tut="cx-hoy"><h3>Hoy <small>${citas.length} ${citas.length===1?'cita':'citas'}</small></h3>${citas.length?`<div class="cx-list">${citas.map(itemCita).join('')}</div>`:'<p class="cx-empty">Sin citas para hoy.</p>'}<div class="cx-row"><a class="cxb gris sm" href="#consultas-0">Abrir agenda</a></div></div>
+  <div class="cx-card glass rise cx-pend" style="--i:6" data-tut="cx-pend"><h3>Por terminar <small>${ps.length}</small></h3>${ps.length?`<div class="cx-list">${ps.slice(0,4).map(itemPend).join('')}</div>${ps.length>4?`<div class="cx-row"><a class="cxb gris sm" href="#consultas-4">Ver todo (${ps.length})</a></div>`:''}`:'<p class="cx-empty">Todo firmado. No tienes nada pendiente.</p>'}</div></div>
+  <div class="cx-card glass rise" style="--i:7;margin-top:14px"><h3>Resumen del consultorio</h3><div class="cx-row" style="gap:22px">${[['Hoy',n(t0)],['Esta semana',n(lun)],['Este mes',n(mes)]].map(([t,v])=>`<div><b style="font-size:30px;font-weight:700;letter-spacing:-.02em">${v}</b><div class="hint" style="margin:0">${t}</div></div>`).join('')}</div></div>`);
+  const lista=()=>{const q=norm(QH.trim()),box=$('#hlist');if(!box)return;let r,modo=TABH;
+    if(q){r=vivos().filter(p=>indiceP(p).includes(q)).sort((a,b)=>(b.act||0)-(a.act||0)).slice(0,60);modo='buscar';$('#hlt').innerHTML=`Resultados <small>${r.length}</small>`}
+    else{$('#hlt').innerHTML=`Pacientes <small>${act.length}</small>`;r=TABH==='pap'?pap.sort((a,b)=>b.borrado-a.borrado):TABH==='arch'?arch.sort((a,b)=>(b.archivado||0)-(a.archivado||0)):act.sort((a,b)=>(b.act||0)-(a.act||0));if(TABH==='rec')r=r.slice(0,8)}
+    $('#hseg').hidden=!!q;
+    box.innerHTML=r.length?r.map(p=>itemP2(p,modo==='pap'?'pap':'')).join(''):`<p class="cx-empty">${q?'Sin resultados.':TABH==='pap'?'La Papelera está vacía.':TABH==='arch'?'No tienes pacientes archivados.':'Todavía no tienes pacientes. Empieza con Nuevo paciente o Consulta rápida.'}</p>`};
+  $('#hq').addEventListener('input',e=>{QH=e.target.value;lista()});
+  $('#hseg').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;TABH=b.dataset.th;vib();el.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b));lista()});
+  lista()};
 const itemCita=c=>{const P=c.pid&&S.pacientes[c.pid];return `<div class="cx-item">${P?avatar(P):`<span class="av">${esc(ini(c.nombre||'?'))}</span>`}<span><b>${esc(c.hora||'Sin hora')} · ${esc(dn(c.nombre||'Sin nombre'))}</b><small>${esc(c.motivo||'')}${c.estado!=='pendiente'?' · '+esc(c.estado):''}</small></span>${P?`<a class="cxb gris sm" href="#consultas-p-${P.id}">Abrir</a>`:''}</div>`};
 
 const vNuevo=(el,k)=>{const sel=k!==undefined?ORDEN_T[+k]:null;
@@ -393,17 +460,17 @@ const vBuscar=el=>{
   el.innerHTML=wrap(head([['Consultas','consultas'],['Buscar paciente']],'Buscar paciente','Por nombre, teléfono, Clave Única de Registro de Población o diagnóstico',pinBtn('consultas-2'))+modoHTML()+
   `<label class="sinput cx-search glass">${icon('search',18)}<input id="bq" type="search" placeholder="Escribe para buscar" autocomplete="off" value="${esc(QB)}" aria-label="Buscar paciente"></label>
   <div class="cx-filters">${[['','Todos'],...ORDEN_T.map(t=>[t,TIPOS[t][0]])].map(([t,l])=>`<button class="chip${FILTRO===t?' on':''}" data-ft="${t}">${l}</button>`).join('')}</div><div id="bres" class="cx-list" style="margin-top:14px"></div>`);
-  const pinta=()=>{const q=norm(QB.trim());let r=L('pacientes').filter(p=>!FILTRO||p.tipo===FILTRO);if(q)r=r.filter(p=>indiceP(p).includes(q));r.sort((a,b)=>(b.act||0)-(a.act||0));
-    $('#bres').innerHTML=r.length?r.slice(0,80).map(p=>itemP(p)).join(''):`<p class="cx-empty">${L('pacientes').length?'Sin resultados.':'Todavía no tienes pacientes.'}</p><div class="cx-row"><a class="cxb" href="#consultas-1">Nuevo paciente</a></div>`};
+  const pinta=()=>{const q=norm(QB.trim());let r=vivos().filter(p=>!FILTRO||p.tipo===FILTRO);if(q)r=r.filter(p=>indiceP(p).includes(q));r.sort((a,b)=>(b.act||0)-(a.act||0));
+    $('#bres').innerHTML=r.length?r.slice(0,80).map(p=>itemP2(p,'')).join(''):`<p class="cx-empty">${vivos().length?'Sin resultados.':'Todavía no tienes pacientes.'}</p><div class="cx-row"><a class="cxb" href="#consultas-1">Nuevo paciente</a></div>`};
   $('#bq').addEventListener('input',e=>{QB=e.target.value;pinta()});
   el.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{FILTRO=b.dataset.ft;el.querySelectorAll('[data-ft]').forEach(x=>x.classList.toggle('on',x===b));pinta()});
-  pinta();if(matchMedia('(min-width:720px)').matches)setTimeout(()=>$('#bq')&&$('#bq').focus({preventScroll:true}),300)};
+  pinta();if(matchMedia('(hover: hover) and (pointer: fine)').matches)setTimeout(()=>$('#bq')&&$('#bq').focus({preventScroll:true}),300)};
 
 const vRapidaElegir=el=>{
   el.innerHTML=wrap(head([['Consultas','consultas'],['Consulta rápida']],'Consulta rápida','Para cuando no hace falta una historia clínica completa: solo la nota en formato subjetivo, objetivo, análisis y plan.',pinBtn('consultas-3'))+modoHTML()+
   `<div class="kids">${RAP.map(([t,ic],i)=>kid(t,'Nota rápida con identificación mínima',ic,'consultas-3-'+i,i)).join('')}</div>
   <div class="cx-card glass rise" style="--i:8;margin-top:16px"><h3>¿Ya es tu paciente?</h3><p class="cx-empty">Búscalo para hacer la nota en su expediente.</p><label class="sinput" style="background:var(--ctrl)">${icon('search',18)}<input id="rq" type="search" placeholder="Nombre del paciente" autocomplete="off" aria-label="Buscar paciente"></label><div id="rres" class="cx-list"></div></div>`);
-  const pinta=q=>{q=norm(q.trim());$('#rres').innerHTML=q?L('pacientes').filter(p=>indiceP(p).includes(q)).slice(0,8).map(p=>`<button class="cx-item" data-np="${p.id}">${avatar(p)}<span><b>${esc(nombreP(p))}</b><small>${esc(edadP(p))} · Nueva nota</small></span></button>`).join('')||'<p class="cx-empty">Sin resultados.</p>':''};
+  const pinta=q=>{q=norm(q.trim());$('#rres').innerHTML=q?vivos().filter(p=>indiceP(p).includes(q)).slice(0,8).map(p=>`<button class="cx-item" data-np="${p.id}">${avatar(p)}<span><b>${esc(nombreP(p))}</b><small>${esc(edadP(p))} · Nueva nota</small></span></button>`).join('')||'<p class="cx-empty">Sin resultados.</p>':''};
   $('#rq').addEventListener('input',e=>pinta(e.target.value));
   $('#rres').addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(b)G.go(`consultas-p-${b.dataset.np}-n-${nid()}`)})};
 
@@ -432,21 +499,28 @@ document.addEventListener('click',e=>{if(!e.target.closest('#cxExtra')||!F)retur
 const IDS_ID=new Set((X.IDENT||[]).flatMap(sx=>(sx.f||[]).map(f=>f.id)));
 const hcEmpezada=P=>{const h=P.hc||{};return Object.keys(h).some(k=>!IDS_ID.has(k)&&h[k]!==''&&h[k]!=null&&!(Array.isArray(h[k])&&!h[k].length)&&!(typeof h[k]==='object'&&!Array.isArray(h[k])&&!Object.keys(h[k]).length))};
 const pendientes=()=>{const out=[];
-  L('pacientes').forEach(P=>{if(!P.hcFirma&&hcEmpezada(P))out.push({t:'Historia clínica',P,act:P.act||P.creado||0,h:`consultas-p-${P.id}-hc`})});
-  L('consultas').forEach(C=>{const P=S.pacientes[C.pid];if(P&&!C.firma&&C.tipo!=='respaldo')out.push({t:C.tipo==='rapida'?'Consulta rápida':'Nota de consulta',P,act:C.act||C.fecha||0,h:`consultas-p-${P.id}-n-${C.id}`})});
-  L('referencias').forEach(R=>{const P=S.pacientes[R.pid];if(P&&!R.firma)out.push({t:'Hoja de referencia',P,act:R.act||R.fecha||0,h:`consultas-p-${P.id}-r-${R.id}`})});
+  L('pacientes').forEach(P=>{if(!P.borrado&&!P.hcFirma&&hcEmpezada(P))out.push({t:'Historia clínica',P,act:P.act||P.creado||0,h:`consultas-p-${P.id}-hc`})});
+  L('consultas').forEach(C=>{const P=S.pacientes[C.pid];if(P&&!P.borrado&&!C.firma&&C.tipo!=='respaldo')out.push({t:C.tipo==='rapida'?'Consulta rápida':'Nota de consulta',P,act:C.act||C.fecha||0,h:`consultas-p-${P.id}-n-${C.id}`})});
+  L('referencias').forEach(R=>{const P=S.pacientes[R.pid];if(P&&!P.borrado&&!R.firma)out.push({t:'Hoja de referencia',P,act:R.act||R.fecha||0,h:`consultas-p-${P.id}-r-${R.id}`})});
   return out.sort((a,b)=>b.act-a.act)};
 const itemPend=x=>`<a class="cx-item" href="#${x.h}">${avatar(x.P)}<span><b>${esc(x.t)} · ${esc(nombreP(x.P))}</b><small>Sin firmar · ${esc(fHora(x.act))}</small></span><span class="cxb gris sm">Continuar</span></a>`;
 const vPend=el=>{const ps=pendientes();el.innerHTML=wrap(head([['Consultas','consultas'],['Por terminar']],'Por terminar','Historias clínicas, notas, consultas rápidas y referencias que todavía no firmas. Todo se guarda solo; aquí continúas donde te quedaste.')+modoHTML()+
   `<div class="cx-card glass rise" style="--i:2">${ps.length?`<div class="cx-list">${ps.map(itemPend).join('')}</div>`:'<p class="cx-empty">No tienes nada por terminar.</p>'}</div>`)};
 
-const resumenHTML=P=>{const h=P.hc||{},a=alergias(P),meds=(h.meds||[]).filter(r=>r&&r.n),cron=(h.cron||[]).filter(x=>x!=='Otra');
+/* resumen de 10 segundos al abrir un paciente: alergias, última consulta, pendientes, vacunas y próxima cita */
+const resumenHTML=(P,corto,banda)=>{const h=P.hc||{},a=alergias(P),meds=(h.meds||[]).filter(r=>r&&r.n),cron=(h.cron||[]).filter(x=>x!=='Otra');
+  const u=ultimaConsulta(P.id),ud=(u&&u.datos)||{},dxU=(ud.dx||[]).filter(r=>r&&r.n).map(r=>r.n).join(', ');
+  const porFirmar=(!P.hcFirma&&hcEmpezada(P)?1:0)+consultasDe(P.id).filter(c=>!c.firma&&c.tipo!=='respaldo').length+refsDe(P.id).filter(r=>!r.firma).length;
+  const prox=L('citas').filter(c=>c.pid===P.id&&c.estado==='pendiente'&&c.fecha>=hoy()).sort((x,y)=>(x.fecha+(x.hora||'')).localeCompare(y.fecha+(y.hora||'')))[0];
+  let vac=0;try{if(window.VX&&VX.pendP)vac=VX.pendP(P).filter(x=>x.est==='hoy').length}catch(e){}
+  const k10=[['Última consulta',u?`${fCorta(u.fecha)}${dxU?' · '+dxU:''}`:'Primera vez'],['Próxima cita',prox?`${fLarga(prox.fecha)}${prox.hora?' · '+prox.hora:''}`:'Sin cita'],['Por firmar',porFirmar?`${porFirmar} ${porFirmar===1?'documento':'documentos'}`:'Nada pendiente'],...(window.VX?[['Vacunas',vac?`${vac} por aplicar`:'Al corriente o sin registro']]:[])];
   const items=[['Edad',edadP(P)||'Sin fecha de nacimiento'],['Sexo',sexoP(P)||'Sin registrar'],['Enfermedades crónicas',cron.length?cron.join(', '):'Sin registro'],['Medicamentos actuales',meds.length?meds.map(r=>r.n).join(', '):'Sin registro']];
   if(P.tipo==='e'&&h.fum)items.push(['Embarazo',`${sdgTxt(sdgDe(h.fum))||'Fecha de última menstruación fuera de rango'}${fppDe(h.fum)?'; fecha probable de parto '+fppDe(h.fum):''}`]);
   if(P.tipo==='g'&&meds.length>=5)items.push(['Polifarmacia',meds.length+' medicamentos']);
   if(h.tel)items.push(['Teléfono',h.tel]);
-  return `<div class="cx-sum glass rise" style="--i:3"><div class="al${a.neg?' neg':''}">${icon(a.neg?'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>':'<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/>',18)}${a.neg?'':'Alergias: '}${esc(a.txt)}</div><dl>${items.map(([t,v])=>`<div><dt>${esc(t)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>`};
-
+  return `<div class="cx-sum glass rise" style="--i:3">${banda&&!a.neg?'':`<div class="al${a.neg?' neg':''}">${icon(a.neg?'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>':'<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/>',18)}${a.neg?'':'Alergias: '}${esc(a.txt)}</div>`}<p class="cx-10">En 10 segundos</p><div class="cx-10g">${k10.map(([t,v])=>`<div><small>${esc(t)}</small><b>${esc(v)}</b></div>`).join('')}</div>${corto?'':`<dl>${items.map(([t,v])=>`<div><dt>${esc(t)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`}</div>`};
+/* franja roja de alergias: siempre visible arriba mientras trabajas con el paciente */
+const alBand=P=>{const a=alergias(P);return a.neg?'':`<div class="cx-alband" role="alert">${icon('<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/>',17)}<b>Alergias:</b><span>${esc(a.txt)}</span></div>`};
 const vExp=(el,P)=>{const cs=consultasDe(P.id),rs=refsDe(P.id),av=hcAvance(P),h=P.hc||{};
   const firmados=!!P.hcFirma||cs.some(c=>c.firma)||rs.some(r=>r.firma);
   const tl=[{ts:P.creado||0,html:`<a class="cx-item" href="#consultas-p-${P.id}-hc" style="--c:${COL}"><span><b>Historia clínica</b><small>${P.hcFirma?'Firmada el '+fCorta(P.hcFirma.ts):av+'% capturado'}</small></span>${P.hcFirma?'<span class="cx-tag ok">Firmada</span>':'<span class="cx-tag warn">Borrador</span>'}</a>`},
@@ -454,7 +528,7 @@ const vExp=(el,P)=>{const cs=consultasDe(P.id),rs=refsDe(P.id),av=hcAvance(P),h=
     ...rs.map(r=>({ts:r.fecha,html:`<a class="cx-item" href="#consultas-p-${P.id}-r-${r.id}" style="--c:#ed6300"><span><b>${esc((r.datos||{}).ref_tipo||'Referencia')} · ${esc(fCorta(r.fecha))}</b><small>${esc((r.datos||{}).ref_recibe||'Sin destino')} · Contrarreferencia ${esc(((r.datos||{}).cr_estado||'pendiente').toLowerCase())}</small></span>${r.firma?'<span class="cx-tag ok">Firmada</span>':'<span class="cx-tag warn">Borrador</span>'}</a>`}))].sort((a,b)=>b.ts-a.ts);
   const serie=k=>[...(h[k]?[{t:P.creado||0,v:num(h[k])}]:[]),...cs.slice().reverse().map(c=>({t:c.fecha,v:num((c.datos||{})[k])}))].filter(x=>x.v);
   const graf=[['peso','Peso (kilogramos)','#0071e3'],['ta_s','Presión arterial sistólica','#ff3b30'],['gluc','Glucosa capilar','#8668ff']].map(([k,t,c])=>{const s=serie(k);return s.length>=2?spark(s,t,c):''}).join('');
-  el.innerHTML=wrap(head([['Consultas','consultas'],['Pacientes','consultas-2'],[nombreP(P)]],nombreP(P),esc([TIPOS[P.tipo]?TIPOS[P.tipo][0]:'',P.rapido&&!av?'Expediente creado desde consulta rápida':''].filter(Boolean).join(' · ')))+resumenHTML(P)+
+  el.innerHTML=wrap(head([['Consultas','consultas'],['Pacientes','consultas-2'],[nombreP(P)]],nombreP(P),esc([TIPOS[P.tipo]?TIPOS[P.tipo][0]:'',P.archivado?'Archivado':'',P.rapido&&!av?'Expediente creado desde consulta rápida':''].filter(Boolean).join(' · ')))+alBand(P)+resumenHTML(P,false,true)+
   `<div class="cx-acts">
     <a class="glass" href="#consultas-p-${P.id}-hc"><span class="ic2">${icon('consultas',20)}</span><span>Historia clínica<small>${P.hcFirma?'Firmada':av+'% capturado'}</small></span></a>
     <a class="glass" href="#consultas-p-${P.id}-n-${nid()}"><span class="ic2">${icon('note',20)}</span><span>Nueva consulta<small>Nota en formato SOAP</small></span></a>
@@ -471,16 +545,16 @@ const vExp=(el,P)=>{const cs=consultasDe(P.id),rs=refsDe(P.id),av=hcAvance(P),h=
   {const b=el.querySelector('#eExtra');if(b)b.onclick=()=>extrasSheet(P,()=>vExp(el,P))}
   $('#eDocs').onclick=()=>{const u=cs[0];openSheet('Documentos',`<div class="nlist">${[['Historia clínica',`consultas-doc-hc-${P.id}-x`],...(u?[['Última nota de consulta',`consultas-doc-nota-${P.id}-${u.id}`],['Receta de la última consulta',`consultas-doc-receta-${P.id}-${u.id}`],['Indicaciones para el paciente',`consultas-doc-ind-${P.id}-${u.id}`]]:[]),...rs.map(r=>['Hoja de referencia del '+fCorta(r.fecha),`consultas-doc-ref-${P.id}-${r.id}`])].map(([t,h])=>`<button data-cxh="${h}"><i></i><span><b style="font-size:15px">${esc(t)}</b></span>${icon('doc',18)}</button>`).join('')}</div><p>Cada documento se abre listo para imprimir o guardar como PDF.</p>`)};
   $('#eMas').onclick=()=>{SX.tipo=b=>{P.tipo=b.dataset.t;put('pacientes',P);closeSheet();toast('Expediente cambiado a '+TIPOS[P.tipo][0].toLowerCase());suave(true)};
-    SX.borrar=()=>{SX.borrar2=()=>{cs.forEach(c=>del('consultas',c.id));rs.forEach(r=>del('referencias',r.id));L('citas').filter(c=>c.pid===P.id).forEach(c=>del('citas',c.id));del('pacientes',P.id);closeSheet();toast('Paciente eliminado');G.go('consultas-2')};
-      openSheet('Eliminar paciente',`<p>Se borrará ${esc(nombreP(P))} con sus notas, referencias y citas. Esta acción no se puede deshacer.</p><div class="cx-row cx"><button class="cxb red" data-x="borrar2">Eliminar definitivamente</button></div>`)};
+    SX.archE=()=>{closeSheet();setTimeout(()=>accionP(P.archivado?'desarch':'arch',P),260)};SX.borrar=()=>{closeSheet();setTimeout(()=>{accionP('del',P);if(P.borrado)G.go('consultas')},260)};
     openSheet('Más opciones',`<div class="cx"><p>Cambiar el tipo de expediente. Los datos capturados se conservan; solo cambian los apartados que se muestran.</p><div class="opts" style="margin-top:12px">${ORDEN_T.map(t=>`<button class="chip${P.tipo===t?' on':''}" data-x="tipo" data-t="${t}">${TIPOS[t][0]}</button>`).join('')}</div>
-    ${firmados?'<p style="margin-top:18px">Este expediente tiene documentos firmados. La norma pide conservar el expediente al menos 5 años desde el último acto médico, así que no se puede eliminar.</p>':'<div class="cx-row" style="margin-top:18px"><button class="cxb red sm" data-x="borrar">Eliminar paciente</button></div><p>Solo se puede eliminar mientras no tenga documentos firmados.</p>'}</div>`)}};
+    <div class="cx-row" style="margin-top:18px"><button class="cxb gris sm" data-x="archE">${P.archivado?'Desarchivar':'Archivar paciente'}</button>${firmados?'':'<button class="cxb red sm" data-x="borrar">Eliminar paciente</button>'}</div>
+    <p>${firmados?'Este expediente tiene documentos firmados: la norma pide conservarlo al menos 5 años desde el último acto médico, así que no se puede eliminar, pero sí archivar.':'Archivar lo quita de tus listas sin borrarlo. Eliminar lo manda 30 días a la Papelera, por si te equivocas.'}</p></div>`)}};
 const spark=(s,t,c)=>{const W=300,H=70,vs=s.map(x=>x.v),mn=Math.min(...vs),mx=Math.max(...vs),r=mx-mn||1;const pts=s.map((x,i)=>[(i/(s.length-1))*(W-12)+6,H-8-((x.v-mn)/r)*(H-20)]);
   return `<div><div class="hint" style="margin:0;font-weight:600">${esc(t)}: ${vs[vs.length-1]} <span style="font-weight:400">(antes ${vs[vs.length-2]})</span></div><svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${c}"/>`).join('')}</svg></div>`};
 
 const HCPOS={};
 const vHC=(el,P)=>{CUR.ed=true;const M=modeloHC(P);
-  el.innerHTML=wrap(head([['Consultas','consultas'],[nombreP(P),'consultas-p-'+P.id],['Historia clínica']],'Historia clínica',esc(`${nombreP(P)} · ${TIPOS[P.tipo][0]}`))+formTop()+`<div id="cxForm"></div>`);
+  el.innerHTML=wrap(head([['Consultas','consultas'],[nombreP(P),'consultas-p-'+P.id],['Historia clínica']],'Historia clínica',esc(`${nombreP(P)} · ${TIPOS[P.tipo][0]}`))+alBand(P)+formTop()+`<div id="cxForm"></div>`);
   saveInd();
   montarForm(el,M,true,HCPOS[P.id]??(P.hc&&P.hc.interrog?1:0));
   const o=F.cur;Object.defineProperty(F,'cur',{get(){return this._c},set(v){this._c=v;HCPOS[P.id]=v},configurable:true});F.cur=o};
@@ -488,7 +562,7 @@ const vHC=(el,P)=>{CUR.ed=true;const M=modeloHC(P);
 const vNota=(el,P,cid)=>{CUR.ed=true;let C=S.consultas[cid];
   if(!C){const u=ultimaConsulta(P.id),h=P.hc||{},ud=(u&&u.datos)||{};C={id:cid,pid:P.id,tipo:'evol',fecha:Date.now(),datos:{}};
     if(P.tipo!=='p'&&(ud.talla||h.talla))C.datos.talla=ud.talla||h.talla;if(P.tipo==='e'&&(ud.fum||h.fum))C.datos.fum=ud.fum||h.fum}
-  el.innerHTML=wrap(head([['Consultas','consultas'],[nombreP(P),'consultas-p-'+P.id],[C.tipo==='rapida'?'Consulta rápida':'Nota de consulta']],C.tipo==='rapida'?'Consulta rápida':'Nota de consulta',esc(`${nombreP(P)} · ${fHora(C.fecha)}`))+resumenHTML(P)+formTop(S.consultas[cid]?'':'Se guarda al escribir')+`<div id="cxForm"></div>`);
+  el.innerHTML=wrap(head([['Consultas','consultas'],[nombreP(P),'consultas-p-'+P.id],[C.tipo==='rapida'?'Consulta rápida':'Nota de consulta']],C.tipo==='rapida'?'Consulta rápida':'Nota de consulta',esc(`${nombreP(P)} · ${fHora(C.fecha)}`))+alBand(P)+resumenHTML(P,false,true)+formTop(S.consultas[cid]?'':'Se guarda al escribir')+`<div id="cxForm"></div>`);
   if(S.consultas[cid])saveInd();
   montarForm(el,modeloNota(P,C,false),false)};
 
@@ -507,7 +581,7 @@ const referir=()=>{const h=location.hash.slice(1).split('-');let pid=null,cid=nu
 const vRef=(el,P,rid)=>{CUR.ed=true;let R=S.referencias[rid];
   if(!R){const m=med();R={id:rid,pid:P.id,fecha:Date.now(),datos:{ref_tipo:'Referencia',ref_urg:'Ordinaria',cr_estado:'Pendiente'}};const env=[m.consultorio,m.domicilio].filter(Boolean).join(', ');if(env)R.datos.ref_envia=env;
     const src=store.get('gche2-refsrc',null);store.set('gche2-refsrc',null);const C=(src&&src.pid===P.id&&S.consultas[src.cid])||ultimaConsulta(P.id);if(C)Object.assign(R.datos,prellenaRef(P,C))}
-  el.innerHTML=wrap(head([['Consultas','consultas'],[nombreP(P),'consultas-p-'+P.id],['Referencia']],'Hoja de referencia',esc(`${nombreP(P)} · ${fHora(R.fecha)}`))+formTop(S.referencias[rid]?'':'Se guarda al escribir')+`<div id="cxForm"></div>`);
+  el.innerHTML=wrap(head([['Consultas','consultas'],[nombreP(P),'consultas-p-'+P.id],['Referencia']],'Hoja de referencia',esc(`${nombreP(P)} · ${fHora(R.fecha)}`))+alBand(P)+formTop(S.referencias[rid]?'':'Se guarda al escribir')+`<div id="cxForm"></div>`);
   if(S.referencias[rid])saveInd();
   montarForm(el,modeloRef(P,R),false)};
 
@@ -671,8 +745,8 @@ const respaldo=()=>{
   <p class="hint" style="font-weight:600;margin-top:22px;color:var(--ink)">Restaurar desde un archivo</p>
   <p class="hint">Agrega lo que no tengas y actualiza lo que sea más reciente en el archivo. No borra nada de lo que ya está en la app.</p>
   <div class="cx-row"><label class="cxb gris" for="rpFile" style="cursor:pointer">Elegir archivo de respaldo</label><input id="rpFile" type="file" accept=".json,application/json" hidden></div><div id="rpRes"></div></div>`);
-  $('#rpFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(_){$('#rpRes').innerHTML='<p class="hint" style="color:#ff3b30">El archivo no es un respaldo de GCHE2.</p>';return}
-    if(!o||o.app!=='GCHE2'){$('#rpRes').innerHTML='<p class="hint" style="color:#ff3b30">El archivo no es un respaldo de GCHE2.</p>';return}
+  $('#rpFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(_){$('#rpRes').innerHTML='<p class="hint" style="color:#ff3b30">El archivo no es un respaldo de GECHIEN.</p>';return}
+    if(!o||(o.app!=='GCHE2'&&o.app!=='GECHIEN')){$('#rpRes').innerHTML='<p class="hint" style="color:#ff3b30">El archivo no es un respaldo de GECHIEN.</p>';return}
     if(o.tipo==='respaldo-cifrado'){$('#rpRes').innerHTML=`<div class="fx" style="margin-top:12px"><div class="fw full"><label for="rpPwR">Este respaldo está protegido. Escribe su contraseña</label><input id="rpPwR" type="password" autocomplete="current-password"></div></div><div class="cx-row"><button class="cxb" data-x="rpAbrir">Abrir respaldo</button></div>`;
       SX.rpAbrir=async()=>{try{previa(await descifrar(o,$('#rpPwR').value))}catch(_){toast('Contraseña incorrecta')}};return}
     previa(o)})};
@@ -698,15 +772,15 @@ const utc=ts=>new Date(ts).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'
 const lugar=()=>{const m=med();return [m.consultorio,m.domicilio].filter(Boolean).join(', ')};
 const evento=(c,a)=>{const t=citaTs(c),L1=['BEGIN:VEVENT','UID:'+c.id+'@gche2','DTSTAMP:'+utc(Date.now())];
   if(c.hora)L1.push('DTSTART:'+utc(t),'DTEND:'+utc(t+30*60000));else L1.push('DTSTART;VALUE=DATE:'+c.fecha.replace(/-/g,''));
-  L1.push('SUMMARY:'+icsTxt(tituloCita(c,a)));if(lugar())L1.push('LOCATION:'+icsTxt(lugar()));L1.push('DESCRIPTION:'+icsTxt('Cita registrada en GCHE2'));
+  L1.push('SUMMARY:'+icsTxt(tituloCita(c,a)));if(lugar())L1.push('LOCATION:'+icsTxt(lugar()));L1.push('DESCRIPTION:'+icsTxt('Cita registrada en GECHIEN'));
   L1.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsTxt(tituloCita(c,a)),'TRIGGER:'+(c.hora?'-PT'+a.min+'M':'PT8H'),'END:VALARM','END:VEVENT');return L1};
-const ics=(cs,a)=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GCHE2//Consultas//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH'].concat(...cs.map(c=>evento(c,a)),['END:VCALENDAR']).join('\r\n');
+const ics=(cs,a)=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GECHIEN//Consultas//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH'].concat(...cs.map(c=>evento(c,a)),['END:VCALENDAR']).join('\r\n');
 const esIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const alCalendario=(cs,nombre)=>{const t=ics(cs,ALM());
   if(esIOS()){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(t);return}
   bajar(nombre,t,'text/calendar');toast('Abre el archivo descargado para agregarlo a tu calendario')};
 const gcal=(c,a)=>{const t=citaTs(c);const d=c.hora?utc(t)+'/'+utc(t+30*60000):c.fecha.replace(/-/g,'')+'/'+fISO(new Date(t+864e5)).replace(/-/g,'');
-  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(tituloCita(c,a))+'&dates='+d+'&details='+encodeURIComponent('Cita registrada en GCHE2')+(lugar()?'&location='+encodeURIComponent(lugar()):'')};
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(tituloCita(c,a))+'&dates='+d+'&details='+encodeURIComponent('Cita registrada en GECHIEN')+(lugar()?'&location='+encodeURIComponent(lugar()):'')};
 const MINS=[[10,'10 minutos'],[30,'30 minutos'],[60,'1 hora'],[120,'2 horas'],[1440,'1 día']];
 const almOpts=()=>{const a=ALM();return `<div class="fw full"><label>Avisar antes de la cita</label><div class="opts">${MINS.map(([m,t])=>`<button class="chip${a.min===m?' on':''}" data-x="almMin" data-m="${m}">${t}</button>`).join('')}</div></div>
   <div class="fw full"><label class="cx-ck"><input type="checkbox" id="almIni" ${a.ini?'checked':''}> En el calendario, mostrar solo las iniciales del paciente</label></div>`};
@@ -744,7 +818,7 @@ const revisarCitas=()=>{const a=ALM();if(!a.avisar||MODO==='login'||!('Notificat
 setInterval(revisarCitas,30000);setTimeout(revisarCitas,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)revisarCitas()});
 const avisos=()=>{if(MODO==='login')return '<p>Inicia sesión para ver los avisos de tus citas.</p>';
   const now=Date.now(),cs=L('citas').filter(c=>c.estado==='pendiente'&&citaTs(c)>=now-36e5&&citaTs(c)<=now+48*36e5).sort((x,y)=>citaTs(x)-citaTs(y));
-  const u=store.get('gche2-ultresp',0),np=L('pacientes').length,viejo=np&&(!u||now-u>7*864e5);
+  const u=store.get('gche2-ultresp',0),np=vivos().length,viejo=np&&(!u||now-u>7*864e5);
   return `<p class="slabel" style="margin:4px 0 0">Citas de las próximas 48 horas</p>${cs.length?`<div class="nlist">${cs.map(c=>`<button data-cxh="consultas-0"><i></i><span><b style="font-size:15px">${esc(c.fecha===hoy()?'Hoy':fLarga(c.fecha))}${c.hora?' · '+esc(c.hora):''}</b><small>${esc(dn(c.nombre))}${c.motivo?' · '+esc(c.motivo):''}</small></span></button>`).join('')}</div>`:'<p class="hint">Sin citas pendientes.</p>'}
   ${(()=>{const P=S.pacientes[store.get('gche2-ultp','')];if(!P||!window.VX)return'';const pe=VX.pendP(P).filter(x=>x.est==='hoy');return pe.length?`<p class="slabel" style="margin:16px 0 0">Vacunas pendientes de ${esc(nombreP(P))}</p><div class="nlist">${pe.slice(0,5).map(x=>`<button data-cxh="consultas-p-${P.id}"><i style="background:#03aa49"></i><span><b style="font-size:15px">${esc(x.v?x.v.n:x.n)}${x.t?' · '+esc(x.t):''}</b><small>${esc(x.txt||'Toca hoy')}</small></span></button>`).join('')}</div>`:''})()}
   ${viejo?`<p class="slabel" style="margin:16px 0 0">Respaldo</p><div class="nlist"><button data-cxr="1"><i style="background:#ff9f0a"></i><span><b style="font-size:15px">${u?'Tu último respaldo tiene más de una semana':'Aún no respaldas tus pacientes'}</b><small>Toca para descargar el archivo</small></span></button></div>`:''}`};
@@ -760,15 +834,15 @@ const panel=id=>{
 const panelAct=id=>{if(id==='paciente'){const p=store.get('gche2-ultp','');return S.pacientes[p]?'consultas-p-'+p:'consultas-2'}return 'consultas-0'};
 
 /* búsqueda global */
-const buscar=q=>{if(!q||MODO==='login')return'';const r=L('pacientes').filter(p=>indiceP(p).includes(q)).slice(0,5);return r.length?`<p class="slabel" style="margin:14px 0 0">Pacientes</p><div class="nlist">${r.map(p=>`<button data-cxh="consultas-p-${p.id}" style="--c:${COL}"><i></i><span><b style="font-size:15px">${esc(nombreP(p))}</b><small>${esc([edadP(p),TIPOS[p.tipo][0]].filter(Boolean).join(' · '))}</small></span>${icon('person',18)}</button>`).join('')}</div>`:''};
+const buscar=q=>{if(!q||MODO==='login')return'';const r=vivos().filter(p=>indiceP(p).includes(q)).slice(0,5);return r.length?`<p class="slabel" style="margin:14px 0 0">Pacientes</p><div class="nlist">${r.map(p=>`<button data-cxh="consultas-p-${p.id}" style="--c:${COL}"><i></i><span><b style="font-size:15px">${esc(nombreP(p))}</b><small>${esc([edadP(p),TIPOS[p.tipo][0]].filter(Boolean).join(' · '))}</small></span>${icon('person',18)}</button>`).join('')}</div>`:''};
 
 const pacienteActual=()=>{const P=S.pacientes[store.get('gche2-ultp','')];if(!P)return null;const h=P.hc||{},u=ultimaConsulta(P.id),ud=(u&&u.datos)||{};const a=aniosP(P),sx=sexoP(P);
   return{nombre:nombreP(P),edad:a!=null?Math.floor(a):null,sexo:sx==='Hombre'?'H':sx==='Mujer'?'M':null,peso:num(ud.peso)||num(h.peso),talla:num(ud.talla)||num(h.talla),fum:ud.fum||h.fum||null}};
-const pacPorNombre=n=>{n=norm(n).trim();return n?L('pacientes').find(p=>norm(nombreP(p))===n):null};
+const pacPorNombre=n=>{n=norm(n).trim();return n?vivos().find(p=>norm(nombreP(p))===n):null};
 const alergiaDe=n=>{const P=pacPorNombre(n);return P?alergias(P):null};
 const choque=(n,med)=>{const P=pacPorNombre(n);return P?choqueAlergia(P,med):''};
-const nombres=()=>L('pacientes').map(nombreP);
-window.CX={owns,show,flush,perfil,respaldo,logoFirma,referir,col:L,guarda:put,borra:del,alarmasConfig,avisos,cuentaRow,cuenta,panel,panelAct,buscar,pacienteActual,alergiaDe,choque,nombres,medicoDatos:med,get modo(){return MODO}};
+const nombres=()=>vivos().map(nombreP);
+window.CX={owns,show,flush,perfil,respaldo,logoFirma,referir,col:L,guarda:put,borra:del,alarmasConfig,avisos,cuentaRow,cuenta,panel,panelAct,buscar,pacienteActual,alergiaDe,choque,nombres,medicoDatos:med,vivos,activos,alergias,nombreP,get modo(){return MODO},get pendiente(){return PEND},_rest:id=>{const P=S.pacientes[id];if(P){delete P.borrado;put('pacientes',P);toast('Paciente restaurado');refrescaVista()}}};
 const h0=location.hash.slice(1);if(owns(h0))G.route();
 if(MODO==='local')G.renderPanel&&G.renderPanel();
 })();

@@ -100,7 +100,7 @@ const vGlo=el=>{marco(el,'Glosario','Términos del electrocardiograma',`<label c
   const pinta=()=>{const q=nm($('#ekGq').value.trim());$('#ekGl').innerHTML=GLO.filter(([t,d])=>!q||nm(t+' '+d).includes(q)).sort((a,b)=>a[0].localeCompare(b[0],'es')).map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')||'<p class="ek-mut">Sin resultados.</p>'};$('#ekGq').oninput=pinta;pinta()};
 
 /* ---------- hoja de resumen imprimible ---------- */
-const HOJA=`<h1>Electrocardiograma: hoja de resumen</h1><p class="s">GCHE2 · Dr. Genaro Chicatti Enríquez</p>
+const HOJA=`<h1>Electrocardiograma: hoja de resumen</h1><p class="s">GECHIEN</p>
 <h2>Papel</h2><p>25 milímetros por segundo: cuadro chico 40 milisegundos, grande 200. 10 milímetros = 1 milivoltio.</p>
 <h2>Lectura en 8 pasos</h2><ol><li>Ritmo: P positiva en DII y negativa en aVR antes de cada QRS.</li><li>Frecuencia: 300 ÷ cuadros grandes; 1500 ÷ chicos; QRS en 6 segundos × 10 si es irregular.</li><li>Eje: normal de −30° a +90° (DI y aVF positivos).</li><li>PR: 120 a 200 milisegundos.</li><li>QRS: menor de 120; transición en V3 o V4.</li><li>QT corregido: menor de 450 (hombres) o 460 (mujeres); 500 o más es riesgo alto.</li><li>ST y T: elevación de 1 milímetro en dos contiguas (V2 y V3: 2 en hombres de 40 o más, 2.5 en menores de 40, 1.5 en mujeres).</li><li>Crecimientos: Sokolow-Lyon 35 o más; Cornell mayor de 28 (hombres) o 20 (mujeres).</li></ol>
 <h2>Caras</h2><p>Inferior DII, DIII, aVF (coronaria derecha). Lateral DI, aVL, V5, V6 (circunfleja). Septal V1, V2 y anterior V3, V4 (descendente anterior). Posterior V7 a V9. Ventrículo derecho V4R.</p>

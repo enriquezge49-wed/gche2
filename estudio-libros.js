@@ -135,6 +135,7 @@ const tema=(a,j,i)=>{const m=A[a]&&A[a][1][j],t=m&&m[2][i];if(!t){G.go('estudio-
   const PH=[['El resumen con lo más preguntado se arma cuando estudies este tema: definición, epidemiología, fisiopatología, cuadro clínico, diagnóstico, tratamiento y perlas para el examen.','Aquí irá la diferencia con la Guía de Práctica Clínica mexicana vigente, si la hay.'+(t[3]?' Este tema está hecho para España: se rehace con la normativa mexicana.':'')],['Aquí irán las 30 preguntas tipo ENARM del tema, con caso clínico, explicación de cada opción y su fuente.'],null,['Aquí irá el repaso en audio, en bloques cortos de pregunta y respuesta.'],['Aquí irán los capítulos del Harrison, Principios de Medicina Interna, 21.ª edición, que corresponden a este tema.','Aquí irá el enlace a la Guía de Práctica Clínica vigente.']];
   let body='';
   if(tb===2)body=`<textarea class="sx-note" id="sxNota" placeholder="Escribe aquí tus notas de este tema. Se guardan solas.">${esc(leeNota(id))}</textarea><p class="sx-hint">${enCuenta()?'Se guardan en tu cuenta.':'Se guardan en este dispositivo. Al iniciar sesión se pasan a tu cuenta.'}</p>`;
+  else if(tb===0&&window.SXPRES&&SXPRES[ck]&&window.PRES)body=PRES.card(ck);
   else if(T&&tb===0)body=ILU(ck)?`${ILU(ck).html()}<details class="sx-sec glass sx-txt"><summary>Resumen en texto completo</summary>${resumenHTML(T)}</details>`:resumenHTML(T);
   else if(T&&tb===1)body=`<div id="sxQz">${quizHTML(ck,T)}</div>`;
   else if(T&&tb===3)body=`<div id="sxAu"></div>`;
@@ -143,10 +144,10 @@ const tema=(a,j,i)=>{const m=A[a]&&A[a][1][j],t=m&&m[2][i];if(!t){G.go('estudio-
     <section class="sx-sec glass"><h3>Fuentes de este tema</h3><ul>${T.fuentes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`;
   else body=PH[tb].map(x=>`<div class="sx-ph">${x}</div>`).join('');
   EL.innerHTML=`<div class="cx">${crumbs([['Mis materias','estudio-1'],[m[0],`estudio-1-${a}-${j}`],['Tema '+(i+1)]])}<div class="phead"><div><h1 class="rise" style="--i:1">${esc(T&&T.titulo||t[0])}</h1><p class="sx-src rise" style="--i:2">${T?`Capítulo ${i+1} de ${esc(m[0])}: ${esc(t[0])}. `:''}Fuente base: ${LIB}, ${esc(m[0])}, capítulo ${i+1}, páginas ${t[1]} a ${t[2]} del archivo.</p></div></div>
-  <div class="sx-tabs rise" style="--i:3" role="tablist">${TABS.map((x,n)=>`<button role="tab" aria-selected="${n===tb}" class="${n===tb?'on':''}" data-tb="${n}">${x}${T&&n===1?` · ${T.preguntas.length}`:''}</button>`).join('')}</div>
+  <div class="sx-tabs rise" style="--i:3" role="tablist">${TABS.map((x,n)=>`<button role="tab" aria-selected="${n===tb}" class="${n===tb?'on':''}" data-tb="${n}">${n===0&&window.SXPRES&&SXPRES[ck]?'Presentación':x}${T&&n===1?` · ${T.preguntas.length}`:''}</button>`).join('')}</div>
   <div class="rise" style="--i:4">${body}</div></div>`;
   window.SX&&(SX.cur={id,meta:{materia:m[0],tema:t[0]},titulo:T&&T.titulo||t[0]});/* para la barra de lectura y las notas flotantes (estudio-lectura.js) */
-  if(T&&tb===0&&ILU(ck))try{ILU(ck).init(EL.querySelector('.sxi'))}catch(e){console.error(e)}
+  if(T&&tb===0&&ILU(ck)&&!(window.SXPRES&&SXPRES[ck]))try{ILU(ck).init(EL.querySelector('.sxi'))}catch(e){console.error(e)}
   EL.querySelector('.sx-tabs').onclick=e=>{const b=e.target.closest('[data-tb]');if(!b)return;tab[k]=+b.dataset.tb;vib();tema(a,j,i)};
   const ta=$('#sxNota');if(ta){let tt;ta.oninput=()=>{clearTimeout(tt);tt=setTimeout(()=>guardaNota(id,{materia:m[0],tema:t[0]},ta.value),600)};ta.onblur=()=>{clearTimeout(tt);guardaNota(id,{materia:m[0],tema:t[0]},ta.value)}}
   const qz=$('#sxQz');if(qz)qz.onclick=e=>{const o=e.target.closest('[data-op]'),b=e.target.closest('[data-qz]');const Z=QZ;
@@ -238,6 +239,6 @@ addEventListener('hashchange',()=>{if(vw.classList.contains('on'))cierra();try{A
 addEventListener('nube',()=>setTimeout(migra,900));
 carga();
 /* para Mis notas: de la clave de una nota a la pantalla del tema */
-const rutaNota=id=>{const m=/^nota-(.+)-(\d+)$/.exec(id||'');if(!m)return null;for(let i=0;i<A.length;i++)for(let j=0;j<A[i][1].length;j++)if(slug(A[i][1][j][0])===m[1])return `estudio-1-${i}-${j}-${(+m[2])-1}`;return null};
+const rutaNota=id=>{const pm=/^nota-pres-(.+?-\d+)-s-/.exec(id||'');if(pm){for(let i=0;i<A.length;i++)for(let j=0;j<A[i][1].length;j++)for(let k=0;k<A[i][1][j][2].length;k++)if(`${slug(A[i][1][j][0])}-${k+1}`===pm[1])return `estudio-1-${i}-${j}-${k}`;return null}const m=/^nota-(.+)-(\d+)$/.exec(id||'');if(!m)return null;for(let i=0;i<A.length;i++)for(let j=0;j<A[i][1].length;j++)if(slug(A[i][1][j][0])===m[1])return `estudio-1-${i}-${j}-${(+m[2])-1}`;return null};
 window.SX={owns,show,leeNota,guardaNota,rutaNota};
 })();

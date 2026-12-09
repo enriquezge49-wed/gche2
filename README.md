@@ -34,3 +34,10 @@ App personal de consultas, medicamentos, estudio y herramientas clínicas del Dr
 
 - Estudio: siete temas de consulta completos (resumen ilustrado e interactivo, preguntas tipo ENARM, audio y fuentes): diabetes tipo 2, hipertensión arterial, infecciones respiratorias altas, dislipidemia y obesidad, infección de vías urinarias, diarrea aguda, y dispepsia con reflujo gastroesofágico.
 - `estudio-ilustrado.js` se genera desde los modelos de cada tema; las fotos clínicas están en `img/estudio/` con sus créditos en `img/estudio/CREDITOS.md`.
+
+## 1.17.0
+
+- Estudio: diabetes mellitus tipo 2 pasa a ser una presentación interactiva (`pres/diabetes-tipo-2.html`, registrada en `estudio-pres.js`): 45 diapositivas con ilustraciones animadas, calculadoras, dos casos clínicos de opción múltiple, perlas, comparación entre la Guía de Práctica Clínica, el PRONAM y el Harrison, examen de 20 preguntas y Camino al simulacro.
+- Barra de estudio dentro de la presentación: resaltador, lápiz con Deshacer y Rehacer (también con toque de dos dedos), notas por diapositiva, favoritas, buscador, tamaño de letra y videoclase de YouTube que recuerda el minuto.
+- Los datos de la presentación viven en la colección `estudio` de la cuenta: `pres-{clave}`, `pres-{clave}-ink-{diapositiva}` y `nota-pres-{clave}-{diapositiva}` (estas últimas salen en Mis notas).
+- El fondo animado se pausa mientras hay una presentación abierta.

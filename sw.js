@@ -1,5 +1,5 @@
 /* GECHIEN: funcionamiento sin internet y actualizaciones */
-const VERSION = 'gche2-1.17.0';
+const VERSION = 'gche2-1.17.1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './gechien.css', './gechien.js', './consultas.css', './consultas.js', './consultas-esquema.js', './nube.js', './firebase-config.js', './herramientas-datos.js', './herramientas-ilus.js', './vacunas.js', './panel.js', './herramientas.js', './medicamentos-datos.js', './medicamentos-fichas.js', './medicamentos-fichas2.js', './medicamentos.js', './estudio.js', './estudio-materias.js', './estudio-guias.js', './estudio-temas.js', './estudio-pres.js', './estudio-libros.js', './pres/diabetes-tipo-2.html', './estudio-ilustrado.js', './estudio-lectura.js', './buscador.js', './ecg.css', './ecg-motor.js', './ecg-corazon.js', './ecg.js', './ecg-fichas.js', './ecg-lecciones.js', './ecg-lecciones2.js', './ecg-leccion.js', './ecg-herr.js', './ecg-juego-datos.js', './ecg-casos.js', './ecg-practica.js', './img/estudio/absceso-periamigdalino.jpg', './img/estudio/acantosis-nigricans.jpg', './img/estudio/faringitis-estreptococica.jpg', './img/estudio/otitis-media-abombada.jpg', './lib/pdf.min.js', './lib/pdf.worker.min.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-48.png'];
 const FONTS = 'gche2-fuentes';
 const LIBS = 'gche2-librerias';
@@ -56,7 +56,8 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
   /* archivos de la app: primero la copia guardada de esta misma versión (abre al instante, aun con mala señal);
      cada versión trae su propia copia completa, así que nunca se mezclan archivos de versiones distintas */
-  const key = req.mode === 'navigate' ? './index.html' : req;
+  /* las presentaciones de Estudio (pres/) se abren dentro de un iframe: esa navegación debe recibir su propia página, no la app */
+  const key = req.mode === 'navigate' && !url.pathname.includes('/pres/') ? './index.html' : req;
   e.respondWith(caches.open(VERSION).then(async c => {
     const hit = await c.match(key, { ignoreSearch: true });
     if (hit) return hit;

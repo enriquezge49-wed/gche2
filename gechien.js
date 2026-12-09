@@ -1,4 +1,4 @@
-/* GECHIEN · experiencia general de la app (versión 1.17.0)
+/* GECHIEN · experiencia general de la app (versión 1.17.1)
    Perfil de quien la usa, aviso importante, novedades, bienvenida, tutoriales con resaltado, Mis notas,
    inicio (widget de hora y clima, módulos editables, Continuar donde te quedaste), portada de Estudio,
    búsqueda universal, sincronización, aviso sin internet, Modo Enfoque y reporte de problemas.
@@ -82,7 +82,7 @@ const avisoSheet=(conOpcion=true)=>{let no=store.get('gche2-aviso-no',false);
 
 /* ---------- novedades (una vez después de cada actualización) ---------- */
 const NOV=[
-  ['<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>','#0071e3','Diabetes tipo 2 como presentación','45 diapositivas con ilustraciones animadas, casos clínicos de opción múltiple y examen.'],
+  ['<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>','#0071e3','Diabetes tipo 2 como presentación','Ya abre bien: 45 diapositivas con ilustraciones animadas, casos clínicos de opción múltiple y examen.'],
   ['<path d="M4 20l1-4L16 5a2.1 2.1 0 0 1 3 3L8 19z"/>','#8668ff','Estudia con la S Pen','Resaltador, lápiz con Deshacer y Rehacer (también con dos dedos) y notas por diapositiva en tu cuenta.'],
   ['<rect x="3" y="5.5" width="13" height="13" rx="3"/><path d="M16 10l5-3v10l-5-3"/>','#e0352b','Videoclase','Pega el enlace de YouTube de tu video y se reproduce dentro del tema, recordando el minuto.'],
   ['<path d="M4 18l5-6 4 3 7-9"/>','#03aa49','Camino al simulacro','Cada tema terminado y aprobado cuenta como tema visto.']];

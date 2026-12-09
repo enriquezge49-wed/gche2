@@ -1,4 +1,4 @@
-/* GECHIEN · experiencia general de la app (versión 1.16.0)
+/* GECHIEN · experiencia general de la app (versión 1.17.0)
    Perfil de quien la usa, aviso importante, novedades, bienvenida, tutoriales con resaltado, Mis notas,
    inicio (widget de hora y clima, módulos editables, Continuar donde te quedaste), portada de Estudio,
    búsqueda universal, sincronización, aviso sin internet, Modo Enfoque y reporte de problemas.
@@ -82,12 +82,10 @@ const avisoSheet=(conOpcion=true)=>{let no=store.get('gche2-aviso-no',false);
 
 /* ---------- novedades (una vez después de cada actualización) ---------- */
 const NOV=[
-  ['star','#0071e3','GECHIEN, con ícono nuevo','La app cambia de nombre y te saluda con los datos de tu perfil.'],
-  ['<path d="M4 6h16M4 12h16M4 18h10"/>','#8668ff','Inicio rediseñado','Módulos que acomodas con Editar, widget de hora y clima, y Continuar donde te quedaste.'],
-  ['<path d="M15 5l-7 7 7 7"/>','#03aa49','Siempre sabes cómo regresar','Botón Atrás arriba a la izquierda en todas las pantallas y tutorial con el botón ?.'],
-  ['<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/>','#ff9f0a','Mis notas','Todas tus notas en un solo lugar, por tipo y por fecha.'],
-  ['<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>','#e0352b','Consultas más claro','Buscador arriba, Archivar, Papelera de 30 días con Deshacer y resumen del paciente en 10 segundos.'],
-  ['<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>','#0a8f94','Más fluida','Abre al instante, carga cada módulo cuando hace falta y el modo oscuro ya no parpadea.']];
+  ['<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>','#0071e3','Diabetes tipo 2 como presentación','45 diapositivas con ilustraciones animadas, casos clínicos de opción múltiple y examen.'],
+  ['<path d="M4 20l1-4L16 5a2.1 2.1 0 0 1 3 3L8 19z"/>','#8668ff','Estudia con la S Pen','Resaltador, lápiz con Deshacer y Rehacer (también con dos dedos) y notas por diapositiva en tu cuenta.'],
+  ['<rect x="3" y="5.5" width="13" height="13" rx="3"/><path d="M16 10l5-3v10l-5-3"/>','#e0352b','Videoclase','Pega el enlace de YouTube de tu video y se reproduce dentro del tema, recordando el minuto.'],
+  ['<path d="M4 18l5-6 4 3 7-9"/>','#03aa49','Camino al simulacro','Cada tema terminado y aprobado cuenta como tema visto.']];
 const novedades=(manual)=>{store.set('gche2-ver-vista',G.VER);
   const prev=(G.NOVEDADES||[]).filter(([v])=>v!==G.VER);
   openSheet('Novedades',`<div class="gxz gx-nov"><img src="icons/icon-192.png" alt="" class="gx-novi" width="76" height="76"><h2>Novedades de GECHIEN</h2><p class="gx-novv">Versión ${esc(G.VER)}</p>

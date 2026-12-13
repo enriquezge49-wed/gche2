@@ -167,7 +167,7 @@ const expHTML=P=>{const reg=(P.vac||[]).slice().sort((a,b)=>(b.f||'').localeComp
   ${reg.length?`<p class="lbl" style="margin:12px 0 0">Aplicadas</p><div class="vx-list">${reg.map((x,i)=>`<div class="vx-it" style="--c:#03aa49"><i></i><span><b>${esc(NOM[x.v]||x.n||'Vacuna')}${x.d?' · '+esc(x.d):''}</b><small>${esc(x.f?fL(D0(x.f)):'Sin fecha')}${x.lote?' · lote '+esc(x.lote):''}${x.sitio?' · '+esc(x.sitio):''}</small></span><button class="vx-del" data-vxdel="${esc(x.id)}" aria-label="Borrar registro">✕</button></div>`).join('')}</div>`:''}
   <div class="cx-row"><button class="cxb sm" id="vxAdd">Registrar vacuna</button><a class="cxb gris sm" href="#herramientas-vacunas">Ver esquema completo</a></div></div>`};
 const bindExp=(P,el,put,redraw,openSheet,closeSheet)=>{const b=el.querySelector('#vxAdd');if(!b)return;
-  el.querySelectorAll('[data-vxdel]').forEach(x=>x.onclick=()=>{P.vac=(P.vac||[]).filter(v=>v.id!==x.dataset.vxdel);put('pacientes',P);toast('Registro borrado');redraw()});
+  el.querySelectorAll('[data-vxdel]').forEach(x=>x.onclick=()=>{const fin=()=>{P.vac=(P.vac||[]).filter(v=>v.id!==x.dataset.vxdel);put('pacientes',P);toast('Registro borrado');redraw()};window.G&&G.eliminando?G.eliminando(x.closest('.vx-it'),fin,'Borrando registro…'):fin()});
   b.onclick=()=>{openSheet('Registrar vacuna',`<div class="cx"><div class="fx">
     <div class="fw full"><label for="vxV">Vacuna</label><select id="vxV">${TODAS.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}</select></div>
     <div class="fw"><label for="vxD">Dosis</label><select id="vxD"></select></div>

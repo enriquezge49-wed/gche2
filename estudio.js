@@ -74,7 +74,7 @@ const editor=(b,d,h)=>{const n=!b;b=b||{id:nid(),d,i:h,f:Math.min(h+1,H1),tipo:'
   q('ecT').onclick=e=>{const x=e.target.closest('button');if(!x)return;tipo=x.dataset.t;q('ecT').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));if(tipo==='guardia'&&!q('ecMat').value)q('ecMat').value='Guardia';if(tipo==='consulta'&&!q('ecMat').value)q('ecMat').value='Consulta privada'};
   q('ecNx').onchange=()=>{q('ecNxB').hidden=!q('ecNx').checked};
   q('ecRep').onclick=e=>{const x=e.target.closest('button');if(x)q('ecRep').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x))};
-  if(q('ecDel'))q('ecDel').onclick=()=>{borra(b.id);closeSheet();toast('Bloque eliminado');pinta()};
+  if(q('ecDel'))q('ecDel').onclick=()=>{closeSheet();const fin=()=>{borra(b.id);toast('Bloque eliminado');pinta()};G.eliminando?G.eliminando(null,fin):fin()};
   q('ecOk').onclick=()=>{const i=+q('ecIni').value,f=+q('ecFin').value,nx=q('ecNx').checked;if(!nx&&f<=i){toast('La hora de término debe ser después del inicio');return}
     const rep=q('ecRep').querySelector('.on').dataset.r==='1';const o={id:b.id,d:+q('ecDia').value,i,f:nx?H1:f,tipo,mat:q('ecMat').value.trim()||TIP[tipo][0],tema:q('ecTema').value.trim(),lug:q('ecLug').value.trim(),not:q('ecNot').value.trim(),rec:+q('ecRec').value,rep};
     if(!rep)o.wk=wkey(wk);if(nx)o.nx=+q('ecNxH').value;guarda(o);closeSheet();dSel=o.d;vib();pinta();toast(o.rec?'Guardado, con recordatorio':'Guardado')}};

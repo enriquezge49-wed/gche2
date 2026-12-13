@@ -77,7 +77,7 @@ const hoyCard=()=>{const now=new Date();
   return `<div class="hoy hoy-c" data-hoy role="button" tabindex="0" aria-label="Ver calendario y pronóstico"><div class="hoy-top"><span class="hoy-clk"><b id="hoyH">${hm(now)}</b><small>${esc(fLarga(now))}</small></span>${wxMini()}</div><small class="hoy-mas">Toca para ver el calendario y el pronóstico</small></div>`};
 /* datos del clima para otros widgets (inicio) */
 const wxResumen=()=>{const ok=st.get('gche2-wxok',false),d=wx();if(!ok)return{off:true,ico:ico('parcial',false,40)};if(!d)return{carga:true,ico:ico('nube',false,40),err:wxErr};
-  const c=d.j.current,[t,k]=WMO(c.weather_code),dl=d.j.daily;return{temp:Math.round(c.temperature_2m),txt:t,city:d.city||'',max:Math.round(dl.temperature_2m_max[0]),min:Math.round(dl.temperature_2m_min[0]),ico:ico(k,!c.is_day,44)}};
+  const c=d.j.current,[t,k]=WMO(c.weather_code),dl=d.j.daily;return{temp:Math.round(c.temperature_2m),txt:t,city:d.city||'',max:Math.round(dl.temperature_2m_max[0]),min:Math.round(dl.temperature_2m_min[0]),hum:c.relative_humidity_2m,wind:Math.round(c.wind_speed_10m),ico:ico(k,!c.is_day,44)}};
 const hoySheet=()=>{const G=g(),now=new Date(),d=wx(),ok=st.get('gche2-wxok',false);mesOf=0;
   let wxh='';if(!ok)wxh=`<button class="hs-wx off" data-wxon>${ico('parcial',false,40)}<span><b>Clima</b><small>Toca para activarlo con la ubicación de este dispositivo</small></span></button>`;
   else if(d){const c=d.j.current,[t,k]=WMO(c.weather_code),dl=d.j.daily,lo=Math.min(...dl.temperature_2m_min),hi=Math.max(...dl.temperature_2m_max);
@@ -117,7 +117,7 @@ const notasSheet=()=>{const G=g(),draw=()=>{const L=notas();document.getElementB
   G.openSheet('Notas rápidas',`<div class="cx"><textarea id="nqT" rows="3" placeholder="Escribe una nota…"></textarea><div class="cx-row"><button class="cxb" id="nqG">Guardar nota</button></div><div id="nqL" style="margin-top:12px"></div><p class="hint">Se guardan solo en este dispositivo. No escribas datos de pacientes aquí.</p></div>`);
   draw();const t=document.getElementById('nqT');
   document.getElementById('nqG').onclick=()=>{const v=t.value.trim();if(!v){t.focus();return}st.set('gche2-qnotas',[{id:Date.now().toString(36),t:v,ts:Date.now()},...notas()].slice(0,100));t.value='';draw();refresh();g().vib&&g().vib()};
-  document.getElementById('nqL').onclick=e=>{const b=e.target.closest('[data-nqd]');if(!b)return;st.set('gche2-qnotas',notas().filter(n=>n.id!==b.dataset.nqd));draw();refresh()}};
+  document.getElementById('nqL').onclick=e=>{const b=e.target.closest('[data-nqd]');if(!b)return;const fin=()=>{st.set('gche2-qnotas',notas().filter(n=>n.id!==b.dataset.nqd));draw();refresh()};g().eliminando?g().eliminando(b.closest('.nq'),fin,'Borrando nota…'):fin()}};
 
 /* ---------- temporizador ---------- */
 const TM=()=>st.get('gche2-timer',{dur:25*60,end:0,rem:25*60});

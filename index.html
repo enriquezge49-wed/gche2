@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f7">
 <title>GECHIEN</title>
-<meta name="description" content="Consultas, medicamentos, estudio, electrocardiograma y herramientas clínicas.">
+<meta name="description" content="Consultas, medicamentos, estudio y herramientas clínicas.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-48.png" sizes="48x48">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,7 +17,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="consultas.css">
-<link rel="stylesheet" href="ecg.css">
 <style>
 /* VOICE clínico y sereno, como una app de Apple, con movimiento elegante y vivo
    IDEA consultorio de bolsillo: un latido que se vuelve GECHIEN, red neuronal viva de fondo, herramientas a los lados
@@ -361,6 +360,7 @@ h1{margin:0;font-weight:600;font-size:clamp(34px,5.4vw,62px);line-height:1.05;le
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 <link rel="stylesheet" href="gechien.css">
+<link rel="stylesheet" href="gechien18.css">
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -370,19 +370,18 @@ h1{margin:0;font-weight:600;font-size:clamp(34px,5.4vw,62px);line-height:1.05;le
 <div class="prog" id="prog" aria-hidden="true"></div>
 
 <section id="welcome" aria-label="Bienvenida">
-  <div class="wbg" id="wbg"></div>
   <canvas id="pc" aria-hidden="true"></canvas>
+  <button class="wver" id="wver">Versión <span id="wverN"></span> · Qué hay de nuevo</button>
   <div class="wtext" id="wtext">
-    <button class="wver" id="wver">Versión <span id="wverN"></span> · Qué hay de nuevo</button>
     <p class="hello" id="hello">Hola</p>
     <button class="pill" id="start">Comenzar <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <span class="whint">Pasa el dedo o la S Pen sobre el búho y las letras; tócalos para que estallen y se vuelvan a armar.</span>
   </div>
 </section>
 
 <header class="bar" id="bar">
   <button class="ib narrow-menu" id="bMenu" aria-label="Abrir menú"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
-  <button class="tback" id="backb" aria-label="Regresar un paso" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Atrás</span></button>
-  <a class="logo" href="#inicio" id="logo" aria-label="GECHIEN, volver al saludo"><span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13h4l2-5 3 10 3-13 2 8h6"/></svg></span><span class="lgt">GECHIEN</span></a>
+  <a class="logo" href="#inicio" id="logo" aria-label="GECHIEN, volver al saludo"><span class="mark"><svg class="owl" width="15" height="30" viewBox="0 0 78 160" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M37.1 152.9C36.8 128.2 36.8 130.1 37.6 129.3C38.0 128.9 39.2 128.4 39.7 128.4C40.0 128.4 40.3 128.5 40.5 128.7C40.8 129.0 40.8 129.0 40.8 135.8C40.8 139.5 40.8 145.2 40.7 148.4C40.7 151.6 40.6 155.5 40.6 157.1L40.6 160.0L38.9 160.0L37.2 160.0L37.1 152.9ZM42.2 151.8C41.5 150.9 41.8 149.9 43.0 148.6C44.2 147.2 44.3 146.3 43.1 145.2C42.1 144.2 42.0 143.9 42.0 142.1C42.1 140.4 42.2 140.1 43.1 140.1C44.3 140.1 47.1 142.3 47.8 143.8C49.1 146.5 47.9 149.5 44.7 151.4C43.3 152.2 42.7 152.3 42.2 151.8ZM28.4 151.4C26.9 150.7 22.9 147.2 20.3 144.4C16.8 140.6 13.3 134.9 11.7 130.4C9.0 123.1 8.5 116.0 10.3 110.6C11.1 108.3 13.0 105.1 14.1 104.3C15.2 103.4 17.5 104.2 19.9 106.2C21.3 107.4 22.7 109.6 23.4 111.7C24.0 113.5 24.1 114.0 24.0 116.6C24.0 118.9 24.0 119.2 23.6 120.9C22.5 126.2 22.2 128.0 22.2 130.7C22.2 133.7 22.7 136.7 23.8 139.9C24.9 143.3 26.1 145.8 28.5 149.6C29.6 151.3 29.6 151.9 28.4 151.4ZM48.6 151.4C48.4 151.2 48.8 150.5 50.0 148.5C52.7 144.3 54.3 140.3 55.1 136.3C56.1 131.4 56.0 128.5 54.6 122.1C54.3 121.1 54.0 119.3 53.9 118.2C53.7 116.3 53.7 116.0 53.9 114.5C54.5 109.8 56.7 106.4 60.3 104.6C62.8 103.4 63.5 103.6 65.2 106.0C67.8 109.7 69.0 114.7 68.6 119.6C67.8 129.7 63.2 139.1 55.4 146.6C52.0 149.9 49.0 152.0 48.6 151.4ZM32.7 141.4C29.1 139.7 27.0 137.4 26.4 134.6C26.2 133.4 26.2 133.1 26.4 131.9C27.0 129.4 28.7 127.1 31.4 125.4C32.7 124.6 35.0 123.5 36.1 123.1C36.5 122.9 37.3 122.6 37.8 122.3C38.3 122.1 38.8 121.9 38.8 121.9C39.1 121.9 42.1 120.5 42.7 120.2C44.4 119.1 44.6 118.0 43.4 116.6C42.6 115.7 42.5 115.3 42.5 113.8C42.5 111.1 43.0 110.8 45.2 111.9C50.4 114.4 51.7 119.0 48.2 122.7C47.1 123.9 45.1 125.1 42.3 126.2C40.3 126.9 37.0 128.4 35.7 129.0C32.8 130.5 31.5 132.8 32.4 134.7C32.8 135.4 33.2 135.8 34.4 136.7C35.5 137.5 35.6 137.8 35.8 139.0C36.0 140.3 35.8 141.3 35.4 141.7C34.9 142.2 34.3 142.1 32.7 141.4ZM64.3 138.7C64.2 138.5 64.4 138.0 65.4 135.8C69.7 126.8 71.4 118.5 70.2 111.8C69.7 108.8 68.5 105.8 67.1 103.6C66.3 102.4 66.1 101.9 66.2 101.4C66.4 101.0 68.2 98.3 68.5 98.0C69.2 97.5 70.2 98.1 71.8 99.9C76.1 104.8 77.5 110.7 76.3 117.7C75.2 124.3 71.5 131.6 66.5 137.2C65.3 138.6 64.5 139.1 64.3 138.7ZM11.7 137.5C8.8 134.5 5.4 129.2 3.6 124.7C-0.5 114.3 0.5 105.6 6.7 99.4C7.3 98.8 8.0 98.2 8.2 98.1C8.9 97.7 9.6 98.0 10.1 98.9C10.2 99.1 10.6 99.8 11.0 100.3C11.8 101.6 11.8 101.9 11.0 103.2C7.9 108.0 6.7 114.0 7.7 120.6C8.1 123.5 8.3 124.2 8.9 126.4C9.7 129.4 10.8 132.1 12.3 135.4C13.7 138.4 13.8 138.8 13.2 138.8C13.0 138.8 12.5 138.3 11.7 137.5ZM37.4 121.1C36.7 120.9 36.7 120.7 36.6 114.2C36.5 107.3 36.6 107.7 34.8 106.1C31.5 103.3 27.6 101.7 22.1 101.1C15.3 100.4 11.7 98.2 9.6 93.7C7.1 88.6 8.2 82.2 12.5 77.3C13.9 75.7 15.0 75.2 15.7 75.9C16.1 76.4 16.1 76.9 15.6 77.7C13.7 80.7 12.9 84.4 13.4 87.2C14.5 92.8 18.3 96.3 24.6 97.8C30.1 99.1 34.6 101.9 37.5 105.6C38.4 106.7 38.5 106.8 39.0 106.7C39.4 106.7 39.6 106.5 40.2 105.8C43.2 101.9 47.7 99.2 53.2 97.8C55.0 97.4 56.4 96.9 57.3 96.5C61.8 94.2 64.4 90.4 64.6 85.7C64.7 83.1 63.9 80.2 62.4 77.9C61.8 76.9 61.7 76.5 62.2 76.0C63.2 75.0 64.9 76.2 67.0 79.4C70.2 84.3 70.5 90.6 67.6 95.0C65.4 98.6 61.7 100.5 56.1 101.1C53.9 101.3 53.3 101.4 51.4 101.9C47.8 102.8 44.5 104.7 42.3 107.0C41.2 108.2 41.3 107.9 41.1 113.9C41.0 119.7 41.0 119.7 40.2 120.3C39.7 120.7 38.4 121.3 38.0 121.2C37.8 121.2 37.6 121.2 37.4 121.1ZM38.4 100.5C38.2 100.3 37.8 99.6 37.2 98.4C35.7 94.8 35.7 94.8 35.7 93.8C35.8 91.5 35.9 91.6 35.3 90.9C34.3 89.5 33.5 89.2 32.6 90.0C31.8 90.7 30.2 91.8 29.6 92.0C29.3 92.1 28.6 92.3 28.1 92.4C22.8 93.5 17.8 89.5 17.8 84.2C17.7 83.2 18.0 82.0 18.4 80.8C18.9 79.8 18.9 79.7 18.8 78.9C18.6 77.2 19.1 77.3 25.2 80.5C30.2 83.2 33.4 85.4 36.0 88.2C36.6 88.9 37.2 89.5 37.4 89.6C37.7 89.8 40.1 89.8 40.5 89.6C40.7 89.5 41.2 89.0 41.6 88.5C43.9 85.7 48.0 82.9 54.8 79.5C59.1 77.3 59.2 77.3 59.1 79.0C59.1 79.9 59.2 80.1 59.5 80.8C60.0 82.0 60.1 82.6 60.1 84.2C60.1 85.8 59.9 86.7 59.3 87.9C56.6 92.9 50.3 94.1 45.8 90.4C44.3 89.3 44.1 89.3 43.1 90.3C42.1 91.2 42.0 91.5 42.1 93.1C42.1 94.1 42.1 94.6 42.0 95.0C41.7 95.9 39.8 100.2 39.5 100.5C39.2 100.9 38.8 100.9 38.4 100.5ZM27.9 90.2C28.9 89.9 29.5 89.6 30.1 88.9C30.9 88.2 31.1 87.7 30.8 87.3C30.5 86.9 30.1 86.9 29.2 87.5C27.7 88.6 26.3 88.8 24.8 88.1C23.3 87.3 22.5 85.9 22.5 83.8C22.5 82.8 22.5 82.7 22.2 82.4C21.0 81.2 20.0 83.7 20.7 86.1C21.7 89.2 25.0 91.0 27.9 90.2ZM52.8 90.2C54.0 89.9 54.6 89.5 55.5 88.7C56.5 87.7 57.0 86.8 57.3 85.4C57.7 83.6 57.1 81.9 56.1 82.2C55.6 82.3 55.4 82.7 55.4 84.1C55.3 85.7 55.0 86.3 54.2 87.2C52.9 88.7 50.6 88.9 48.9 87.7C47.8 86.9 47.6 86.8 47.2 87.0C46.6 87.4 46.8 88.2 47.9 89.1C49.1 90.2 51.1 90.6 52.8 90.2ZM33.7 83.7C29.3 79.7 25.5 77.5 19.7 75.7C12.8 73.6 10.8 72.6 8.2 70.4C5.7 68.2 2.9 63.8 3.7 63.0C3.9 62.8 4.2 62.9 5.6 63.8C8.4 65.7 11.0 66.9 16.2 68.4C25.1 71.1 30.0 74.3 33.8 80.0C35.0 81.7 36.0 83.9 36.0 84.7C36.1 85.8 35.8 85.6 33.7 83.7ZM41.8 85.2C41.3 84.0 44.5 78.7 47.3 76.0C51.1 72.4 54.8 70.5 61.9 68.4C66.5 67.0 70.0 65.5 72.3 63.9C73.9 62.7 74.4 62.6 74.4 63.4C74.4 64.8 71.8 68.5 69.7 70.4C67.3 72.4 63.9 74.2 60.2 75.1C58.9 75.4 56.4 76.2 55.0 76.8C50.0 78.9 47.4 80.5 43.8 84.0C42.4 85.4 42.0 85.6 41.8 85.2ZM38.5 83.8C38.4 83.7 37.8 82.7 37.3 81.6C36.1 79.3 36.0 78.9 36.5 78.0C36.8 77.4 37.1 77.2 38.6 76.4C40.4 75.5 41.2 75.7 41.4 77.1C41.5 77.8 41.3 79.8 41.1 80.4C40.8 81.2 39.6 83.6 39.5 83.7C39.2 84.0 38.8 84.0 38.5 83.8ZM34.4 76.8C34.3 76.7 33.9 76.3 33.4 75.9C33.0 75.4 32.2 74.6 31.6 74.1C29.9 72.5 30.0 72.2 32.9 70.6C34.8 69.5 38.6 67.7 41.2 66.5C45.3 64.7 47.5 62.9 47.6 61.2C47.7 60.0 46.9 59.1 44.8 58.1C43.1 57.2 43.1 57.3 43.1 53.8C43.1 50.2 43.2 49.9 44.5 49.9C45.6 49.9 49.7 51.7 51.7 53.0C56.8 56.5 57.8 61.8 54.3 66.3C52.3 68.7 49.4 70.6 43.4 73.1C42.1 73.6 39.8 74.7 38.2 75.5C35.5 76.8 35.0 77.0 34.4 76.8ZM36.7 66.9C36.2 66.7 36.1 66.2 36.1 62.5C35.9 54.6 35.7 34.8 35.7 34.1C35.8 32.7 36.3 32.2 37.9 32.0C40.3 31.7 41.5 31.9 41.9 32.5C42.1 32.9 42.0 42.1 41.7 57.2C41.6 64.4 41.6 64.5 40.8 65.2C39.9 66.2 37.3 67.2 36.7 66.9ZM31.0 54.3C26.1 52.8 23.5 51.5 21.1 49.5C18.7 47.4 17.3 45.1 16.7 42.5C15.0 34.3 22.1 26.4 33.6 23.7C37.3 22.8 39.3 22.6 46.8 22.6C51.0 22.6 51.4 22.6 52.8 22.8C58.2 23.8 62.4 26.8 64.6 31.0C65.1 31.9 65.1 31.9 65.0 33.2C65.0 34.2 65.0 34.5 65.2 34.8C65.5 35.2 66.5 36.0 67.9 36.8C68.7 37.3 69.6 38.1 69.6 38.3C69.6 38.4 68.5 39.5 68.2 39.7C67.9 39.8 67.4 39.5 66.6 38.5C65.6 37.2 64.5 36.0 63.9 35.6C63.5 35.3 63.2 35.3 61.3 35.2C59.7 35.2 58.9 35.1 58.1 34.8C57.4 34.7 55.3 34.1 53.4 33.6C49.6 32.7 48.9 32.4 47.0 31.6C44.6 30.4 41.1 30.2 36.8 30.9C34.6 31.3 34.4 31.3 32.6 31.9C28.1 33.4 25.0 36.5 25.0 39.5C25.0 42.3 27.2 44.4 31.9 46.2C33.6 46.8 34.2 47.2 34.4 47.8C34.4 48.0 34.5 49.5 34.5 51.2C34.6 54.1 34.6 54.1 34.2 54.5C33.6 55.0 33.3 55.0 31.0 54.3ZM57.8 29.4C58.4 29.2 57.6 28.2 56.6 27.8C55.9 27.6 55.6 27.6 55.6 28.0C55.6 28.8 57.0 29.7 57.8 29.4ZM36.2 21.7C36.0 21.6 35.7 21.2 35.4 20.6C35.2 20.2 34.8 19.6 34.6 19.3C33.9 18.4 33.8 17.8 34.4 17.1C35.1 16.3 35.6 16.2 39.1 16.3C42.5 16.3 42.7 16.4 43.5 17.2C44.0 17.8 43.9 18.3 42.8 19.8C41.9 21.1 41.5 21.3 40.7 21.4C40.3 21.5 39.3 21.6 38.6 21.7C36.9 21.9 36.7 21.9 36.2 21.7ZM35.3 15.4C33.6 15.0 31.9 13.5 31.2 12.0C29.1 7.7 31.2 3.2 36.0 1.6C37.1 1.2 37.3 1.2 38.9 1.2C40.4 1.2 40.6 1.2 41.8 1.6C44.6 2.5 46.6 4.6 47.2 7.1C47.4 8.1 47.4 10.0 47.1 10.9C46.4 12.8 44.7 14.6 42.9 15.3C42.1 15.6 36.4 15.7 35.3 15.4ZM36.1 8.4C37.8 7.6 39.0 5.8 38.6 4.8C38.2 3.8 36.7 4.0 35.3 5.3C33.2 7.2 33.8 9.6 36.1 8.4Z"/></svg></span><span class="lgt">GECHIEN</span></a>
   <button class="search" id="bSearch" aria-label="Buscar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Buscar medicamentos, escalas, temas o pacientes</span><kbd>/</kbd></button>
   <div class="tools">
     <span class="clock wideonly" id="clock">--:--</span>
@@ -414,16 +413,17 @@ h1{margin:0;font-weight:600;font-size:clamp(34px,5.4vw,62px);line-height:1.05;le
 
   <main>
     <div class="wrap" id="wrap">
+      <div class="gbackw" id="gbackw" hidden><button class="gback" id="backb" aria-label="Regresar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span id="backL">Inicio</span></button></div>
       <section class="view" id="v-home" aria-label="Inicio">
         <div class="hhead">
-          <div class="hgreet"><p class="date rise" id="date"></p>
-          <h1 class="rise" style="--i:1" id="greet">Hola</h1>
-          <p class="lead rise" style="--i:2">Elige por dónde empezar.</p></div>
-          <div class="hwid rise" style="--i:2" id="hwid"></div>
+          <div class="hgreet"><p class="date" id="date" hidden></p>
+          <h1 class="rise" style="--i:1" id="greet">Hola</h1></div>
         </div>
+        <div class="hwid rise" style="--i:2" id="hwid"></div>
         <div class="pins rise" style="--i:3" id="pins"></div>
         <div class="mhead rise" style="--i:3"><h3>Módulos</h3><button class="ed" id="mEdit" data-tut="editar">Editar</button></div>
-        <div class="mods m5" id="mods"></div>
+        <div class="mods m18" id="mods"></div>
+        <div class="mods m18 ekgw" id="ekgb"></div>
         <div id="hextra"></div>
         <div class="foot rise" style="--i:14"><span id="hver">GECHIEN</span><span class="netst" id="netst">Guardado · En línea</span></div>
       </section>
@@ -434,6 +434,7 @@ h1{margin:0;font-weight:600;font-size:clamp(34px,5.4vw,62px);line-height:1.05;le
   <aside class="panel" id="panel" aria-label="Panel"></aside>
 </div>
 <div class="dim" id="dim"></div>
+<button class="phandle" id="pHandle" aria-label="Abrir el panel Hoy"><i></i></button>
 
 <nav class="tabbar" id="tabbar" aria-label="Módulos"><span class="tind" id="tind"></span></nav>
 
@@ -453,6 +454,7 @@ h1{margin:0;font-weight:600;font-size:clamp(34px,5.4vw,62px);line-height:1.05;le
 
 <script>
 {
+const OWL_D='M37.1 152.9C36.8 128.2 36.8 130.1 37.6 129.3C38.0 128.9 39.2 128.4 39.7 128.4C40.0 128.4 40.3 128.5 40.5 128.7C40.8 129.0 40.8 129.0 40.8 135.8C40.8 139.5 40.8 145.2 40.7 148.4C40.7 151.6 40.6 155.5 40.6 157.1L40.6 160.0L38.9 160.0L37.2 160.0L37.1 152.9ZM42.2 151.8C41.5 150.9 41.8 149.9 43.0 148.6C44.2 147.2 44.3 146.3 43.1 145.2C42.1 144.2 42.0 143.9 42.0 142.1C42.1 140.4 42.2 140.1 43.1 140.1C44.3 140.1 47.1 142.3 47.8 143.8C49.1 146.5 47.9 149.5 44.7 151.4C43.3 152.2 42.7 152.3 42.2 151.8ZM28.4 151.4C26.9 150.7 22.9 147.2 20.3 144.4C16.8 140.6 13.3 134.9 11.7 130.4C9.0 123.1 8.5 116.0 10.3 110.6C11.1 108.3 13.0 105.1 14.1 104.3C15.2 103.4 17.5 104.2 19.9 106.2C21.3 107.4 22.7 109.6 23.4 111.7C24.0 113.5 24.1 114.0 24.0 116.6C24.0 118.9 24.0 119.2 23.6 120.9C22.5 126.2 22.2 128.0 22.2 130.7C22.2 133.7 22.7 136.7 23.8 139.9C24.9 143.3 26.1 145.8 28.5 149.6C29.6 151.3 29.6 151.9 28.4 151.4ZM48.6 151.4C48.4 151.2 48.8 150.5 50.0 148.5C52.7 144.3 54.3 140.3 55.1 136.3C56.1 131.4 56.0 128.5 54.6 122.1C54.3 121.1 54.0 119.3 53.9 118.2C53.7 116.3 53.7 116.0 53.9 114.5C54.5 109.8 56.7 106.4 60.3 104.6C62.8 103.4 63.5 103.6 65.2 106.0C67.8 109.7 69.0 114.7 68.6 119.6C67.8 129.7 63.2 139.1 55.4 146.6C52.0 149.9 49.0 152.0 48.6 151.4ZM32.7 141.4C29.1 139.7 27.0 137.4 26.4 134.6C26.2 133.4 26.2 133.1 26.4 131.9C27.0 129.4 28.7 127.1 31.4 125.4C32.7 124.6 35.0 123.5 36.1 123.1C36.5 122.9 37.3 122.6 37.8 122.3C38.3 122.1 38.8 121.9 38.8 121.9C39.1 121.9 42.1 120.5 42.7 120.2C44.4 119.1 44.6 118.0 43.4 116.6C42.6 115.7 42.5 115.3 42.5 113.8C42.5 111.1 43.0 110.8 45.2 111.9C50.4 114.4 51.7 119.0 48.2 122.7C47.1 123.9 45.1 125.1 42.3 126.2C40.3 126.9 37.0 128.4 35.7 129.0C32.8 130.5 31.5 132.8 32.4 134.7C32.8 135.4 33.2 135.8 34.4 136.7C35.5 137.5 35.6 137.8 35.8 139.0C36.0 140.3 35.8 141.3 35.4 141.7C34.9 142.2 34.3 142.1 32.7 141.4ZM64.3 138.7C64.2 138.5 64.4 138.0 65.4 135.8C69.7 126.8 71.4 118.5 70.2 111.8C69.7 108.8 68.5 105.8 67.1 103.6C66.3 102.4 66.1 101.9 66.2 101.4C66.4 101.0 68.2 98.3 68.5 98.0C69.2 97.5 70.2 98.1 71.8 99.9C76.1 104.8 77.5 110.7 76.3 117.7C75.2 124.3 71.5 131.6 66.5 137.2C65.3 138.6 64.5 139.1 64.3 138.7ZM11.7 137.5C8.8 134.5 5.4 129.2 3.6 124.7C-0.5 114.3 0.5 105.6 6.7 99.4C7.3 98.8 8.0 98.2 8.2 98.1C8.9 97.7 9.6 98.0 10.1 98.9C10.2 99.1 10.6 99.8 11.0 100.3C11.8 101.6 11.8 101.9 11.0 103.2C7.9 108.0 6.7 114.0 7.7 120.6C8.1 123.5 8.3 124.2 8.9 126.4C9.7 129.4 10.8 132.1 12.3 135.4C13.7 138.4 13.8 138.8 13.2 138.8C13.0 138.8 12.5 138.3 11.7 137.5ZM37.4 121.1C36.7 120.9 36.7 120.7 36.6 114.2C36.5 107.3 36.6 107.7 34.8 106.1C31.5 103.3 27.6 101.7 22.1 101.1C15.3 100.4 11.7 98.2 9.6 93.7C7.1 88.6 8.2 82.2 12.5 77.3C13.9 75.7 15.0 75.2 15.7 75.9C16.1 76.4 16.1 76.9 15.6 77.7C13.7 80.7 12.9 84.4 13.4 87.2C14.5 92.8 18.3 96.3 24.6 97.8C30.1 99.1 34.6 101.9 37.5 105.6C38.4 106.7 38.5 106.8 39.0 106.7C39.4 106.7 39.6 106.5 40.2 105.8C43.2 101.9 47.7 99.2 53.2 97.8C55.0 97.4 56.4 96.9 57.3 96.5C61.8 94.2 64.4 90.4 64.6 85.7C64.7 83.1 63.9 80.2 62.4 77.9C61.8 76.9 61.7 76.5 62.2 76.0C63.2 75.0 64.9 76.2 67.0 79.4C70.2 84.3 70.5 90.6 67.6 95.0C65.4 98.6 61.7 100.5 56.1 101.1C53.9 101.3 53.3 101.4 51.4 101.9C47.8 102.8 44.5 104.7 42.3 107.0C41.2 108.2 41.3 107.9 41.1 113.9C41.0 119.7 41.0 119.7 40.2 120.3C39.7 120.7 38.4 121.3 38.0 121.2C37.8 121.2 37.6 121.2 37.4 121.1ZM38.4 100.5C38.2 100.3 37.8 99.6 37.2 98.4C35.7 94.8 35.7 94.8 35.7 93.8C35.8 91.5 35.9 91.6 35.3 90.9C34.3 89.5 33.5 89.2 32.6 90.0C31.8 90.7 30.2 91.8 29.6 92.0C29.3 92.1 28.6 92.3 28.1 92.4C22.8 93.5 17.8 89.5 17.8 84.2C17.7 83.2 18.0 82.0 18.4 80.8C18.9 79.8 18.9 79.7 18.8 78.9C18.6 77.2 19.1 77.3 25.2 80.5C30.2 83.2 33.4 85.4 36.0 88.2C36.6 88.9 37.2 89.5 37.4 89.6C37.7 89.8 40.1 89.8 40.5 89.6C40.7 89.5 41.2 89.0 41.6 88.5C43.9 85.7 48.0 82.9 54.8 79.5C59.1 77.3 59.2 77.3 59.1 79.0C59.1 79.9 59.2 80.1 59.5 80.8C60.0 82.0 60.1 82.6 60.1 84.2C60.1 85.8 59.9 86.7 59.3 87.9C56.6 92.9 50.3 94.1 45.8 90.4C44.3 89.3 44.1 89.3 43.1 90.3C42.1 91.2 42.0 91.5 42.1 93.1C42.1 94.1 42.1 94.6 42.0 95.0C41.7 95.9 39.8 100.2 39.5 100.5C39.2 100.9 38.8 100.9 38.4 100.5ZM27.9 90.2C28.9 89.9 29.5 89.6 30.1 88.9C30.9 88.2 31.1 87.7 30.8 87.3C30.5 86.9 30.1 86.9 29.2 87.5C27.7 88.6 26.3 88.8 24.8 88.1C23.3 87.3 22.5 85.9 22.5 83.8C22.5 82.8 22.5 82.7 22.2 82.4C21.0 81.2 20.0 83.7 20.7 86.1C21.7 89.2 25.0 91.0 27.9 90.2ZM52.8 90.2C54.0 89.9 54.6 89.5 55.5 88.7C56.5 87.7 57.0 86.8 57.3 85.4C57.7 83.6 57.1 81.9 56.1 82.2C55.6 82.3 55.4 82.7 55.4 84.1C55.3 85.7 55.0 86.3 54.2 87.2C52.9 88.7 50.6 88.9 48.9 87.7C47.8 86.9 47.6 86.8 47.2 87.0C46.6 87.4 46.8 88.2 47.9 89.1C49.1 90.2 51.1 90.6 52.8 90.2ZM33.7 83.7C29.3 79.7 25.5 77.5 19.7 75.7C12.8 73.6 10.8 72.6 8.2 70.4C5.7 68.2 2.9 63.8 3.7 63.0C3.9 62.8 4.2 62.9 5.6 63.8C8.4 65.7 11.0 66.9 16.2 68.4C25.1 71.1 30.0 74.3 33.8 80.0C35.0 81.7 36.0 83.9 36.0 84.7C36.1 85.8 35.8 85.6 33.7 83.7ZM41.8 85.2C41.3 84.0 44.5 78.7 47.3 76.0C51.1 72.4 54.8 70.5 61.9 68.4C66.5 67.0 70.0 65.5 72.3 63.9C73.9 62.7 74.4 62.6 74.4 63.4C74.4 64.8 71.8 68.5 69.7 70.4C67.3 72.4 63.9 74.2 60.2 75.1C58.9 75.4 56.4 76.2 55.0 76.8C50.0 78.9 47.4 80.5 43.8 84.0C42.4 85.4 42.0 85.6 41.8 85.2ZM38.5 83.8C38.4 83.7 37.8 82.7 37.3 81.6C36.1 79.3 36.0 78.9 36.5 78.0C36.8 77.4 37.1 77.2 38.6 76.4C40.4 75.5 41.2 75.7 41.4 77.1C41.5 77.8 41.3 79.8 41.1 80.4C40.8 81.2 39.6 83.6 39.5 83.7C39.2 84.0 38.8 84.0 38.5 83.8ZM34.4 76.8C34.3 76.7 33.9 76.3 33.4 75.9C33.0 75.4 32.2 74.6 31.6 74.1C29.9 72.5 30.0 72.2 32.9 70.6C34.8 69.5 38.6 67.7 41.2 66.5C45.3 64.7 47.5 62.9 47.6 61.2C47.7 60.0 46.9 59.1 44.8 58.1C43.1 57.2 43.1 57.3 43.1 53.8C43.1 50.2 43.2 49.9 44.5 49.9C45.6 49.9 49.7 51.7 51.7 53.0C56.8 56.5 57.8 61.8 54.3 66.3C52.3 68.7 49.4 70.6 43.4 73.1C42.1 73.6 39.8 74.7 38.2 75.5C35.5 76.8 35.0 77.0 34.4 76.8ZM36.7 66.9C36.2 66.7 36.1 66.2 36.1 62.5C35.9 54.6 35.7 34.8 35.7 34.1C35.8 32.7 36.3 32.2 37.9 32.0C40.3 31.7 41.5 31.9 41.9 32.5C42.1 32.9 42.0 42.1 41.7 57.2C41.6 64.4 41.6 64.5 40.8 65.2C39.9 66.2 37.3 67.2 36.7 66.9ZM31.0 54.3C26.1 52.8 23.5 51.5 21.1 49.5C18.7 47.4 17.3 45.1 16.7 42.5C15.0 34.3 22.1 26.4 33.6 23.7C37.3 22.8 39.3 22.6 46.8 22.6C51.0 22.6 51.4 22.6 52.8 22.8C58.2 23.8 62.4 26.8 64.6 31.0C65.1 31.9 65.1 31.9 65.0 33.2C65.0 34.2 65.0 34.5 65.2 34.8C65.5 35.2 66.5 36.0 67.9 36.8C68.7 37.3 69.6 38.1 69.6 38.3C69.6 38.4 68.5 39.5 68.2 39.7C67.9 39.8 67.4 39.5 66.6 38.5C65.6 37.2 64.5 36.0 63.9 35.6C63.5 35.3 63.2 35.3 61.3 35.2C59.7 35.2 58.9 35.1 58.1 34.8C57.4 34.7 55.3 34.1 53.4 33.6C49.6 32.7 48.9 32.4 47.0 31.6C44.6 30.4 41.1 30.2 36.8 30.9C34.6 31.3 34.4 31.3 32.6 31.9C28.1 33.4 25.0 36.5 25.0 39.5C25.0 42.3 27.2 44.4 31.9 46.2C33.6 46.8 34.2 47.2 34.4 47.8C34.4 48.0 34.5 49.5 34.5 51.2C34.6 54.1 34.6 54.1 34.2 54.5C33.6 55.0 33.3 55.0 31.0 54.3ZM57.8 29.4C58.4 29.2 57.6 28.2 56.6 27.8C55.9 27.6 55.6 27.6 55.6 28.0C55.6 28.8 57.0 29.7 57.8 29.4ZM36.2 21.7C36.0 21.6 35.7 21.2 35.4 20.6C35.2 20.2 34.8 19.6 34.6 19.3C33.9 18.4 33.8 17.8 34.4 17.1C35.1 16.3 35.6 16.2 39.1 16.3C42.5 16.3 42.7 16.4 43.5 17.2C44.0 17.8 43.9 18.3 42.8 19.8C41.9 21.1 41.5 21.3 40.7 21.4C40.3 21.5 39.3 21.6 38.6 21.7C36.9 21.9 36.7 21.9 36.2 21.7ZM35.3 15.4C33.6 15.0 31.9 13.5 31.2 12.0C29.1 7.7 31.2 3.2 36.0 1.6C37.1 1.2 37.3 1.2 38.9 1.2C40.4 1.2 40.6 1.2 41.8 1.6C44.6 2.5 46.6 4.6 47.2 7.1C47.4 8.1 47.4 10.0 47.1 10.9C46.4 12.8 44.7 14.6 42.9 15.3C42.1 15.6 36.4 15.7 35.3 15.4ZM36.1 8.4C37.8 7.6 39.0 5.8 38.6 4.8C38.2 3.8 36.7 4.0 35.3 5.3C33.2 7.2 33.8 9.6 36.1 8.4Z';
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement;
@@ -513,6 +515,7 @@ const I={
   flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>',
   swap:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>'
 };
+const owlSvg=(w=15,h=30,c='owl')=>`<svg class="${c}" width="${w}" height="${h}" viewBox="0 0 78 160" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${OWL_D}"/></svg>`;
 const icon=(p,s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[p]||p}</svg>`;
 const KW=[['calendario','cal'],['agenda','cal'],['nuevo paciente','personplus'],['buscar paciente','search'],['buscador','search'],['buscar más','globe'],['rápida','bolt'],['expediente','folder'],['nueva consulta','note'],['referencia','send'],['documento','doc'],['embarazada','preg'],['pediátrico','baby'],['adulto mayor','elder'],['adulto','person'],['historia','consultas'],['compar','cmp'],['grupos','grid'],['ficha','medicamentos'],['calculadora','calc'],['receta','rx'],['esquemas','layers'],['favoritos','star'],['materias','books'],['cursos','folder'],['guías','doc'],['repaso','cards'],['tarjetas','cards'],['simulacro','timer'],['biblioteca','books'],['progreso','chart'],['cuaderno','book'],['agregar','plus'],['guardias','moon'],['tema','target'],['resumen','text'],['guía','shield'],['banco','quest'],['caso','steth'],['notas','pen'],['glasgow','gauge'],['urgencias','heart'],['cardiología','heart'],['neumología','lungs'],['nefrología','drop'],['neurología','brain'],['salud mental','brain'],['traumatología','bone'],['laboratorio','flask'],['conversores','swap'],['interpretadores','chart'],['cirugía','steth'],['ginecología','preg'],['pediatría','baby'],['geriatría','elder']];
 const pickIcon=(t,id)=>{const s=t.toLowerCase();const k=KW.find(([w])=>s.includes(w));return k?k[1]:(id==='herramientas'?'gauge':id)};
@@ -549,15 +552,14 @@ const MODS={
     L('Progreso','Avance, aciertos y racha',['Aquí iría tu avance por materia','Aquí irían tus temas débiles','Aquí iría tu racha']),
     L('Cuaderno','Todas tus notas',['Aquí irían tus notas por materia'])
   ],['Aquí iría el tema que toca hoy']),{c:'#8668ff'}),
-  electrocardiograma:Object.assign(N('Electrocardiograma','Aprender a leerlo, atlas de patologías y casos clínicos',[],[]),{c:'#ff3b30'}),
   herramientas:Object.assign(N('Herramientas','Escalas, calculadoras e interpretadores',[
     L('Buscador','Encuentra cualquier herramienta',['Aquí iría la búsqueda de herramientas']),
     ...CATS.map(c=>c==='Urgencias'?N(c,'Escalas y calculadoras',[L('Escala de Glasgow','Ejemplo de herramienta',['Aquí iría la vista previa','Aquí iría la ventana flotante para capturar','Aquí iría el resultado con interpretación','Aquí iría Agregar a la nota'])],['Aquí irían las herramientas de urgencias']):L(c,'Escalas y calculadoras',['Aquí irían las herramientas de '+c.toLowerCase(),'Aquí iría la ventana flotante con Agregar a la nota']))
   ],['Aquí irían tus favoritos y recientes']),{c:'#ed6300'})
 };
-const ORDER0=['consultas','medicamentos','estudio','electrocardiograma','herramientas'];
+const ORDER0=['consultas','medicamentos','estudio','herramientas'];
 /* orden de los módulos: cada quien lo acomoda con Editar; se respeta en el inicio, el menú y la barra de abajo */
-const ORDER=(()=>{try{const o=JSON.parse(localStorage.getItem('gche2-orden')||'null');if(Array.isArray(o)&&o.length===ORDER0.length&&ORDER0.every(x=>o.includes(x)))return o}catch(e){}return ORDER0.slice()})();
+const ORDER=(()=>{try{let o=JSON.parse(localStorage.getItem('gche2-orden')||'null');if(Array.isArray(o))o=o.filter(x=>ORDER0.includes(x));if(Array.isArray(o)&&o.length===ORDER0.length&&ORDER0.every(x=>o.includes(x)))return o}catch(e){}return ORDER0.slice()})();
 const resolve=h=>{const parts=h.split('-'),id=parts[0],m=MODS[id];if(!m)return null;let node=m;const trail=[[m.t,id]];for(let k=1;k<parts.length;k++){const n=node.kids[+parts[k]];if(!n)break;node=n;trail.push([n.t,parts.slice(0,k+1).join('-')])}return{id,m,node,trail,h:trail[trail.length-1][1]}};
 const INDEX=[];const walk=(n,h,id,path)=>{INDEX.push({t:n.t,h,id,path});n.kids.forEach((k,i)=>walk(k,h+'-'+i,id,path.concat(n.t)))};ORDER.forEach(id=>walk(MODS[id],id,id,[]));
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -571,11 +573,13 @@ const ILL={
 };
 /* inicio, menú y barra de pestañas */
 const APPI={consultas:['#2a8cff','#0060df'],medicamentos:['#30d158','#03aa49'],estudio:['#a48bff','#6e4cf0'],electrocardiograma:['#ff6b5e','#e0241b'],herramientas:['#ffa53a','#ed6300']};
-const modCard=(id,k)=>{const m=MODS[id],[c1,c2]=APPI[id];return `<a class="card mod glass rise" style="--c:${m.c};--i:${k+4};--g1:${c1};--g2:${c2}" href="#${id}" data-peek="${id}" data-mod="${id}" data-tut="mod-${id}"><span class="glow"></span><span class="sheen"></span><span class="appic">${icon(id,30)}</span><span class="go">${arrow}</span><span class="mgrip" aria-hidden="true">${icon('<path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"/>',18)}</span><h2>${m.t}</h2><p>${m.s}</p><small class="minfo" data-minfo="${id}"></small></a>`};
-const renderMods=()=>{$('#mods').innerHTML=ORDER.map(modCard).join('');window.GX&&GX.infoMods&&GX.infoMods()};
+const modCard=(id,k)=>{const m=MODS[id],[c1,c2]=APPI[id];return `<a class="card mod glass rise" style="--c:${m.c};--i:${k+4};--g1:${c1};--g2:${c2}" href="#${id}" data-peek="${id}" data-mod="${id}" data-tut="mod-${id}"><span class="sheen"></span><span class="appic">${icon(id,30)}</span><span class="mtx"><h2>${m.t}</h2><p>${m.s}</p><small class="minfo" data-minfo="${id}"></small></span><span class="go">${arrow}</span><span class="mgrip" aria-hidden="true">${icon('<path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"/>',18)}</span></a>`};
+const EKGURL='https://enriquezge49-wed.github.io/Ekg/';
+const ekgCard=()=>`<a class="card mod glass rise ekg" style="--c:#ff3b30;--i:9;--g1:#ff6b5e;--g2:#e0241b" href="${EKGURL}" data-ekg data-tut="mod-ekg"><span class="sheen"></span><span class="appic">${icon('electrocardiograma',30)}</span><span class="mtx"><h2>EKG <span class="ext">${icon('<path d="M7 17 17 7M9 7h8v8"/>',12)}App aparte</span></h2><p>Abre tu aplicación de electrocardiograma</p></span><span class="go">${arrow}</span></a>`;
+const renderMods=()=>{$('#mods').innerHTML=ORDER.map(modCard).join('');$('#ekgb').innerHTML=ekgCard();window.GX&&GX.infoMods&&GX.infoMods()};
 renderMods();
 const renderNav=()=>{const NAVS=[['inicio','Inicio','#0071e3'],...ORDER.map(id=>[id,MODS[id].t,MODS[id].c])];
-  $('#navl').innerHTML=NAVS.map(([id,t,c])=>`<a href="#${id}" data-n="${id}" data-l="${t}" style="--c:${c}"><span class="ni">${icon(id,18)}</span><span class="lb">${t}</span></a>`).join('');
+  $('#navl').innerHTML=NAVS.map(([id,t,c])=>`<a href="#${id}" data-n="${id}" data-l="${t}" style="--c:${c}"><span class="ni">${icon(id,18)}</span><span class="lb">${t}</span></a>`).join('')+`<a href="${EKGURL}" data-ekg data-l="EKG, app aparte" style="--c:#ff3b30"><span class="ni">${icon('electrocardiograma',18)}</span><span class="lb">EKG</span></a>`;
   $$('.tabbar a').forEach(a=>a.remove());$('#tabbar').insertAdjacentHTML('beforeend',NAVS.map(([id,t,c])=>`<a href="#${id}" data-n="${id}" style="--c:${c}">${icon(id,22)}<span>${id==='electrocardiograma'?'Electro&shy;cardiograma':id==='herramientas'?'Herra&shy;mientas':id==='medicamentos'?'Medica&shy;mentos':t}</span></a>`).join(''))};
 renderNav();
 const FACTS=[['Referir paciente','referir','<path d="M4 12h13M12 6l6 6-6 6"/>'],['Nueva consulta','consultas-1','consultas'],['Consulta rápida','consultas-3','bolt'],['Nota rápida','f:nota','note'],['Agregar bloque de estudio','estudio-0-0','cal'],['Modo Enfoque','f:enfoque','target']];
@@ -618,16 +622,13 @@ const FS=[['Normal',1],['Grande',1.1],['Muy grande',1.2]];
 const setFs=v=>{root.style.setProperty('--fs',v);store.set('gche2-fs',v)};setFs(store.get('gche2-fs',1));
 /* cambio de modo sin parpadeo: se apagan las transiciones de color mientras se toma la foto de la pantalla,
    el círculo descubre el modo nuevo ya terminado y las estrellas del fondo vuelven solo al final, con un desvanecido */
-let themeBusy=false;
-const toggleTheme=e=>{
-  if(themeBusy)return;const d=!root.classList.contains('dark');
-  if(!document.startViewTransition||reduced){root.classList.add('notr');applyMode(d);requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('notr')));return}
-  themeBusy=true;
-  const x=e&&e.clientX?e.clientX:innerWidth-40,y=e&&e.clientY?e.clientY:30,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
-  root.classList.add('vt-theme','notr','netoff');hold('modo');
-  const vt=document.startViewTransition(()=>applyMode(d));
-  vt.ready.then(()=>root.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:520,easing:'cubic-bezier(.2,.8,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
-  vt.finished.finally(()=>{root.classList.remove('vt-theme');requestAnimationFrame(()=>requestAnimationFrame(()=>{root.classList.remove('notr');release('modo',120);setTimeout(()=>{root.classList.remove('netoff');themeBusy=false},160)}))});
+let themeBusy=false,wPaused=false;
+/* cambio de modo sin trabas: todo se pausa (animaciones, fondo y bienvenida), se cambia de golpe y se reanuda al terminar */
+const toggleTheme=()=>{
+  if(themeBusy)return;themeBusy=true;const d=!root.classList.contains('dark');
+  root.classList.add('swap','notr','netoff');hold('modo');wPaused=true;
+  applyMode(d);
+  setTimeout(()=>{root.classList.remove('swap','notr');wPaused=false;release('modo',60);setTimeout(()=>{root.classList.remove('netoff');themeBusy=false},140)},380);
 };
 const toggleNight=()=>{const on=!root.classList.contains('guardia');root.classList.toggle('guardia',on);if(on&&!root.classList.contains('dark'))applyMode(true);syncSw();toast(on?'Modo guardia nocturna activado':'Modo guardia nocturna desactivado')};
 const toggleHc=()=>{const on=!root.classList.contains('hc');root.classList.toggle('hc',on);store.set('gche2-hc',on);syncSw()};
@@ -635,7 +636,8 @@ const full=async()=>{try{document.fullscreenElement?await document.exitFullscree
 $('#bTheme').addEventListener('click',toggleTheme);$('#bFull').addEventListener('click',full);
 
 /* menú plegable y panel plegable */
-const wide=()=>innerWidth>=1280,mid=()=>innerWidth>=720;
+/* el panel Hoy ya no ocupa una columna fija: aparece solo al tocar o deslizar la pestaña de la orilla izquierda */
+const wide=()=>false,mid=()=>innerWidth>=720;
 if(store.get('gche2-sexp',false))root.classList.add('sexp');
 if(store.get('gche2-pcol',false))root.classList.add('pcol');
 const syncPv=()=>{root.classList.toggle('pvis',wide()&&!root.classList.contains('pcol'));$('#bPanel').classList.toggle('on',wide()&&!root.classList.contains('pcol'));$('#sTogI').style.transform=root.classList.contains('sexp')?'rotate(180deg)':'';$('#sTog .lb').textContent=root.classList.contains('sexp')?'Plegar menú':'Desplegar menú';$('#sTog').dataset.l=root.classList.contains('sexp')?'Plegar menú':'Desplegar menú'};
@@ -643,7 +645,9 @@ const openSide=w=>{closeSides();$(w).classList.add('open');$('#dim').classList.a
 const closeSides=()=>{$('#side').classList.remove('open');$('#panel').classList.remove('open');$('#dim').classList.remove('on')};
 $('#sTog').addEventListener('click',()=>{root.classList.toggle('sexp');store.set('gche2-sexp',root.classList.contains('sexp'));syncPv();setTimeout(moveInd,520)});
 $('#bMenu').addEventListener('click',()=>openSide('#side'));
-$('#bPanel').addEventListener('click',()=>{if(wide()){root.classList.toggle('pcol');store.set('gche2-pcol',root.classList.contains('pcol'));syncPv()}else openSide('#panel')});
+const openPanel=()=>{renderPanel();openSide('#panel');vib()};
+$('#bPanel').addEventListener('click',()=>{$('#panel').classList.contains('open')?closeSides():openPanel()});
+{const hb=$('#pHandle');let hx=null,hm=false;hb.addEventListener('pointerdown',e=>{hx=e.clientX;hm=false;try{hb.setPointerCapture(e.pointerId)}catch(x){}});hb.addEventListener('pointermove',e=>{if(hx!==null&&e.clientX-hx>24&&!hm){hm=true;openPanel()}});hb.addEventListener('pointerup',()=>{if(hx!==null&&!hm)openPanel();hx=null});hb.addEventListener('pointercancel',()=>{hx=null})}
 $('#dim').addEventListener('click',closeSides);
 $('#nav').addEventListener('click',e=>{if(e.target.closest('a'))closeSides()});
 const moveInd=()=>{const a=$('.nav a.on'),ind=$('#ind');if(!a){ind.style.opacity=0;return}ind.style.opacity=1;ind.style.transform=`translateY(${a.offsetTop}px)`};
@@ -674,10 +678,10 @@ let pctx='inicio',ptab='Hoy',editing=false;
 const lay=(c,t)=>store.get(`gche2-lay-${c}-${t}`,{o:LAYOUT[c][t],h:[]});
 const renderPanel=()=>{
   const L0=LAYOUT[pctx],tabs=Object.keys(L0);if(!L0[ptab])ptab=tabs[0];
-  const L1=lay(pctx,ptab),o=L1.o.filter(id=>CARDS[id]),h=L1.h.filter(id=>CARDS[id]),vis=o.filter(id=>!h.includes(id)),ti=tabs.indexOf(ptab);
+  const L1=lay(pctx,ptab),o=L1.o.filter(id=>CARDS[id]),h=L1.h.filter(id=>CARDS[id]),vis=o.filter(id=>!h.includes(id)&&id!=='reloj'),ti=tabs.indexOf(ptab);
   const tb=tabs.length>1?`<div class="ptabs">${tabs.map(t=>`<button data-pt="${t}">${t}</button>`).join('')}<i style="transform:translateX(${ti*100}%)"></i></div>`:'';
   $('#panel').classList.toggle('edit',editing);
-  $('#panel').innerHTML=`<div class="phd"><b>${tabs.length>1?'Mi día':tabs[0]}</b><button class="ed" id="pEdit">${editing?'Listo':'Editar'}</button></div>${tb}`+vis.map((id,k)=>{const [t,ic,body,act]=CARDS[id];return `<button class="pcard glass rise" style="--i:${k}" data-id="${id}" data-act="${act}"><h5>${icon(ic,16)}${t}</h5>${body()}<span class="pctl"><span data-up title="Subir">↑</span><span data-dn title="Bajar">↓</span><span data-x title="Ocultar">×</span></span></button>`}).join('')+(editing&&h.length?`<p class="slabel" style="margin:6px 4px">Ocultas, toca para mostrar</p><div class="hidl">${h.map(id=>`<button class="chip" data-show="${id}">${CARDS[id][0]}</button>`).join('')}</div>`:'')+(editing?`<button class="chip" id="pReset" style="margin-top:10px">Restablecer</button>`:'');
+  $('#panel').innerHTML=(window.GX18?GX18.mini():'')+`<div class="phd"><b>${tabs.length>1?'Mi día':tabs[0]}</b><button class="ed" id="pEdit">${editing?'Listo':'Editar'}</button></div>${tb}`+vis.map((id,k)=>{const [t,ic,body,act]=CARDS[id];return `<button class="pcard glass rise" style="--i:${k}" data-id="${id}" data-act="${act}"><h5>${icon(ic,16)}${t}</h5>${body()}<span class="pctl"><span data-up title="Subir">↑</span><span data-dn title="Bajar">↓</span><span data-x title="Ocultar">×</span></span></button>`}).join('')+(editing&&h.length?`<p class="slabel" style="margin:6px 4px">Ocultas, toca para mostrar</p><div class="hidl">${h.map(id=>`<button class="chip" data-show="${id}">${CARDS[id][0]}</button>`).join('')}</div>`:'')+(editing?`<button class="chip" id="pReset" style="margin-top:10px">Restablecer</button>`:'');
   tick();
   setTimeout(()=>{$$('.rg').forEach(c=>c.style.strokeDashoffset=c.dataset.v);$$('[data-count]').forEach(el=>{const to=+el.dataset.count,t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/1100);el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+'°';if(k<1)requestAnimationFrame(st)};reduced?el.textContent=to+'°':requestAnimationFrame(st)})},350);
 };
@@ -723,7 +727,7 @@ const sres=q=>{const n=norm(q.trim());if(!n)return `${hist.length?`<p class="sla
 const row=h=>{const r=resolve(h);if(!r)return'';return `<button data-h="${h}" style="--c:${r.m.c}"><i></i><span><b style="font-size:15px">${r.node.t}</b><small>${r.trail.slice(0,-1).map(x=>x[0]).join(' › ')||'Módulo'}</small></span>${icon(pickIcon(r.node.t,r.id),18)}</button>`};
 const SHEETS={
   search:()=>{openSheet('Buscar',`<label class="sinput">${icon('search',18)}<input id="sq" type="search" placeholder="Pacientes, medicamentos, escalas, temas, notas o acciones" autocomplete="off" aria-label="Buscar"></label><div id="sres">${sres('')}</div><div id="snet"></div>`);const sq=$('#sq'),sn=$('#snet');let nt;
-    need('ecg').then(()=>{const r=$('#sres');if(r&&$('#sq'))r.innerHTML=sres($('#sq').value)});setTimeout(()=>sq&&sq.focus({preventScroll:true}),120);
+    need('est').then(()=>{const r=$('#sres');if(r&&$('#sq'))r.innerHTML=sres($('#sq').value)});setTimeout(()=>sq&&sq.focus({preventScroll:true}),120);
     $('#sq').addEventListener('input',e=>{$('#sres').innerHTML=sres(e.target.value);clearTimeout(nt);nt=setTimeout(()=>{if(window.BX)sn.innerHTML=BX.barra(sq.value)},250)});
     if(window.BX){BX.bind(sn,()=>sq.value);sq.addEventListener('keydown',e=>{if(e.key==='Enter'&&sq.value.trim().length>=3){e.preventDefault();clearTimeout(nt);sq.blur();sn.innerHTML=BX.barra(sq.value);BX.buscar(sn,sq.value)}})}},
   timer:()=>window.PX?PX.timerSheet():null,
@@ -767,7 +771,7 @@ const SHEETS={
    <details><summary>Medicamentos</summary><p>A la izquierda están las herramientas (buscar, calculadora de dosis, comparar y receta) y a la derecha los grupos terapéuticos. Cada ficha trae su fuente oficial.</p></details>
    <details><summary>Estudio</summary><p>Mis materias tiene dos botones: Listos para estudiar y Todas las materias por área del ENARM (Examen Nacional de Aspirantes a Residencias Médicas). En el inicio aparece Continuar donde te quedaste.</p></details>
    <details><summary>Herramientas</summary><p>Busca por nombre o por lo que necesitas (por ejemplo «coma», «neumonía» o «riñón»). Marca con la estrella tus favoritas para tenerlas arriba.</p></details>
-   <details><summary>Mis notas</summary><p>El botón de hoja de arriba abre todas tus notas: rápidas, de estudio, de pacientes y de electrocardiograma, ordenadas por fecha.</p></details>
+   <details><summary>Mis notas</summary><p>El botón de hoja de arriba abre todas tus notas: rápidas, de estudio y de pacientes, ordenadas por fecha.</p></details>
   </div>
   <p class="lbl" style="margin:14px 0 6px">Atajos de teclado</p><div class="nlist">${[['/','Abrir el buscador'],['N','Mis notas'],['C','Abrir la calculadora'],['M','Medicamentos rápidos'],['T','Temporizador'],['D','Modo claro u oscuro'],['P','Mostrar u ocultar el panel']].map(([k,t])=>`<div><b style="min-width:34px;text-align:center;padding:4px 0;border-radius:8px;border:1px solid var(--line)">${k}</b><span>${t}</span></div>`).join('')}</div>
   <p><b>Instalar en Android:</b> menú de Chrome y luego Instalar aplicación. <b>Instalar en iPhone:</b> botón Compartir de Safari y luego Agregar a inicio.</p>`),
@@ -823,13 +827,13 @@ $('#v-page').addEventListener('click',e=>{
 });
 const restart=el=>el.querySelectorAll('.rise').forEach(x=>{x.style.animation='none';x.offsetHeight;x.style.animation=''});
 /* carga por partes: al abrir solo se carga lo indispensable; cada módulo se carga al usarlo o cuando la tableta está libre */
-const GRUPOS=[['base',['firebase-config.js','consultas-esquema.js','consultas.js','panel.js']],['herr',['herramientas-datos.js','herramientas-ilus.js','vacunas.js','herramientas.js']],['med',['medicamentos-datos.js','medicamentos-fichas.js','medicamentos-fichas2.js','medicamentos.js']],['est',['estudio.js','estudio-materias.js','estudio-guias.js','estudio-temas.js','estudio-ilustrado.js','buscador.js','estudio-pres.js','estudio-libros.js','estudio-lectura.js']],['ecg',['ecg-motor.js','ecg-corazon.js','ecg.js','ecg-fichas.js','ecg-lecciones.js','ecg-lecciones2.js','ecg-leccion.js','ecg-herr.js','ecg-juego-datos.js','ecg-casos.js','ecg-practica.js']]];
+const GRUPOS=[['base',['firebase-config.js','consultas-esquema.js','consultas.js','panel.js']],['herr',['herramientas-datos.js','herramientas-ilus.js','vacunas.js','herramientas.js']],['med',['medicamentos-datos.js','medicamentos-fichas.js','medicamentos-fichas2.js','medicamentos.js']],['est',['estudio.js','estudio-materias.js','estudio-guias.js','estudio-temas.js','estudio-ilustrado.js','buscador.js','estudio-pres.js','estudio-libros.js','estudio-lectura.js']]];
 const LOADED=new Set(),GP=[];
 const cargaJS=src=>new Promise(ok=>{const t=document.createElement('script');t.src=src;t.onload=()=>ok();t.onerror=()=>{console.error('No se pudo cargar '+src);ok()};document.body.appendChild(t)});
 const pausa=()=>new Promise(r=>(window.requestIdleCallback?requestIdleCallback(()=>r(),{timeout:120}):setTimeout(r,16)));
 const loadG=k=>{if(k<0)return Promise.resolve();if(GP[k])return GP[k];return GP[k]=loadG(k-1).then(()=>GRUPOS[k][1].reduce((p,src)=>p.then(()=>cargaJS(src)).then(pausa),Promise.resolve())).then(()=>{LOADED.add(GRUPOS[k][0]);dispatchEvent(new CustomEvent('gx-cargado',{detail:GRUPOS[k][0]}))})};
 const need=g=>loadG(GRUPOS.findIndex(x=>x[0]===g));
-const grupoDe=h=>/^consultas/.test(h)?'base':/^herramientas/.test(h)?'herr':/^medicamentos/.test(h)?'med':/^estudio/.test(h)||/^notas/.test(h)?'est':/^electrocardiograma/.test(h)?'ecg':null;
+const grupoDe=h=>/^consultas/.test(h)?'base':/^herramientas/.test(h)?'herr':/^medicamentos/.test(h)?'med':/^estudio/.test(h)||/^notas/.test(h)?'est':null;
 const esqueleto=()=>`<div class="skel"><div class="sk" style="width:120px;height:14px"></div><div class="sk" style="width:46%;height:42px;margin-top:18px;border-radius:12px"></div><div class="sk" style="width:64%;height:16px;margin-top:14px"></div><div class="skg">${'<div class="skc"></div>'.repeat(6)}</div></div>`;
 const route=()=>{
   const h=location.hash.slice(1),r=resolve(h),pr=$('#prog');
@@ -838,7 +842,7 @@ const route=()=>{
   const gr=grupoDe(h);
   if(gr&&!LOADED.has(gr)){const v=$('#v-page');v.style.cssText='';v.innerHTML=esqueleto();v.classList.add('on');need(gr).then(()=>{if(location.hash.slice(1)===h)route()});}
   else{
-  window.CX&&CX.flush();const gxo=!!(window.GX&&GX.owns(h)),cxo=!gxo&&!!(window.CX&&CX.owns(h)),hxo=!gxo&&!cxo&&!!(window.HX&&HX.owns(h)),mxo=!gxo&&!cxo&&!hxo&&!!(window.MX&&MX.owns(h));const kxo=!gxo&&!cxo&&!hxo&&!mxo&&!!(window.KX&&KX.owns(h));const exo=!gxo&&!cxo&&!hxo&&!mxo&&!kxo&&!!(window.EX&&EX.owns(h));const sxo=!gxo&&!cxo&&!hxo&&!mxo&&!kxo&&!exo&&!!(window.SX&&SX.owns(h));
+  window.CX&&CX.flush();const gxo=!!(window.GX&&GX.owns(h)),cxo=!gxo&&!!(window.CX&&CX.owns(h)),hxo=!gxo&&!cxo&&!!(window.HX&&HX.owns(h)),mxo=!gxo&&!cxo&&!hxo&&!!(window.MX&&MX.owns(h));const kxo=false;const exo=!gxo&&!cxo&&!hxo&&!mxo&&!kxo&&!!(window.EX&&EX.owns(h));const sxo=!gxo&&!cxo&&!hxo&&!mxo&&!kxo&&!exo&&!!(window.SX&&SX.owns(h));
   const V=$('#v-page');
   if(gxo){GX.show(h,V);V.classList.add('on')}else if(cxo){CX.show(h,V);V.classList.add('on')}else if(hxo){HX.show(h,V);V.classList.add('on')}else if(mxo){MX.show(h,V);V.classList.add('on')}else if(kxo){KX.show(h,V);V.classList.add('on')}else if(exo){EX.show(h,V);V.classList.add('on')}else if(sxo){SX.show(h,V);V.classList.add('on')}else if(r){render(r);V.classList.add('on')}else{renderPins();const v=$('#v-home');v.classList.add('on');restart(v);window.GX&&GX.inicio&&GX.inicio()}
   }
@@ -847,14 +851,19 @@ const route=()=>{
   const nc=LAYOUT[ctx]?ctx:'otro';if(nc!==pctx){pctx=nc;ptab=Object.keys(LAYOUT[nc])[0];editing=false}renderPanel();
   scrollTo({top:0,behavior:'auto'});
   window.GX&&GX.trasRuta&&GX.trasRuta(h);
+  setTimeout(()=>window.G&&G.syncBack&&G.syncBack(),0);
 };
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 /* botón de regresar: un paso atrás; si no hay historial en la app, sube al nivel anterior de la ruta */
 let navDepth=0;addEventListener('hashchange',()=>{navDepth++});
-const syncBack=()=>{const h=location.hash.slice(1);$('#backb').hidden=!h||h==='inicio'};
-addEventListener('hashchange',syncBack);
-$('#backb').addEventListener('click',()=>{vib();if(navDepth>0&&history.length>1){navDepth-=2;history.back();return}
-  const cr=[...document.querySelectorAll('#v-page .crumbs a[href^="#"]')].map(a=>a.getAttribute('href').slice(1)).filter(x=>x!==location.hash.slice(1));go(cr.length?cr[cr.length-1]:'inicio')});
+const TIT={inicio:'Inicio'},HST=[];
+const titDe=h=>!h||h==='inicio'?'Inicio':TIT[h]||(()=>{const r=resolve(h);return r?r.node.t:(/^notas/.test(h)?'Mis notas':'')})();
+const destino=()=>{if(navDepth>0&&history.length>1&&HST.length>1)return HST[HST.length-2];const cr=[...document.querySelectorAll('#v-page .crumbs a[href^="#"]')].map(a=>a.getAttribute('href').slice(1)).filter(x=>x!==location.hash.slice(1));return cr.length?cr[cr.length-1]:'inicio'};
+const syncBack=()=>{const h=location.hash.slice(1),hid=!h||h==='inicio';$('#gbackw').hidden=hid;if(hid)return;const t=document.querySelector('#v-page h1');if(t&&t.textContent.trim())TIT[h]=t.textContent.trim();
+  if(HST.length>1&&HST[HST.length-2]===h)HST.pop();else if(HST[HST.length-1]!==h)HST.push(h);
+  const d=destino();$('#backL').textContent=titDe(d)||'Atrás';$('#backb').setAttribute('aria-label','Regresar a '+(titDe(d)||'la pantalla anterior'))};
+addEventListener('hashchange',()=>setTimeout(syncBack,0));addEventListener('gx-cargado',()=>setTimeout(syncBack,60));
+$('#backb').addEventListener('click',()=>{vib();if(navDepth>0&&history.length>1){navDepth-=2;history.back();return}go(destino())});
 syncBack();
 addEventListener('hashchange',route);
 addEventListener('hashchange',()=>setTimeout(()=>{const t=document.querySelector('#v-page h1');window.PX&&PX.visto(location.hash.slice(1),t&&t.textContent.trim())},400));
@@ -901,12 +910,11 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-peek],.pc
 /* gestos en celular: orilla izquierda regresa, orilla derecha abre el panel */
 const parentOf=h=>{const p=h.split('-');p.pop();return p.length?p.join('-'):'inicio'};
 let gx=null,gy=0,gdx=0;
-addEventListener('touchstart',e=>{const t=e.touches[0];gx=null;if(mid()&&t.clientX<22)return;if(t.clientX<22||t.clientX>innerWidth-22){gx=t.clientX;gy=t.clientY;gdx=0}},{passive:true});
+addEventListener('touchstart',e=>{const t=e.touches[0];gx=null;if(mid()&&t.clientX<22)return;if(t.clientX<22){gx=t.clientX;gy=t.clientY;gdx=0}},{passive:true});
 addEventListener('touchmove',e=>{if(gx===null)return;const t=e.touches[0];gdx=t.clientX-gx;if(gx<22&&gdx>0&&$('#v-page').classList.contains('on')){const v=$('#v-page');v.classList.add('drag');v.style.transform=`translateX(${Math.min(gdx,innerWidth)*.9}px)`;v.style.opacity=1-Math.min(.5,gdx/innerWidth)}},{passive:true});
 addEventListener('touchend',e=>{
   if(gx===null)return;const t=e.changedTouches[0],dy=Math.abs(t.clientY-gy),v=$('#v-page');
   if(gx<22){v.classList.remove('drag');if(gdx>80&&dy<80&&v.classList.contains('on')){v.classList.add('snap');v.style.transform=`translateX(${innerWidth}px)`;setTimeout(()=>{v.classList.remove('snap');v.style.transform='';v.style.opacity='';go(parentOf(location.hash.slice(1)||'inicio'))},300)}else{v.classList.add('snap');v.style.transform='';v.style.opacity='';setTimeout(()=>v.classList.remove('snap'),350)}}
-  else if(gdx<-50&&dy<60&&!wide())openSide('#panel');
   gx=null;
 },{passive:true});
 
@@ -935,111 +943,65 @@ if(hoverable&&!reduced){
   });
 }
 
-/* bienvenida: latido que estalla en partículas y forma GECHIEN */
-const cv=$('#pc'),cx=cv.getContext('2d');
-let W=0,H=0,P=[],T0=0,running=false,burst=false,peak=[0,0],ecg=[],peakI=0,done=false,last=0,BT=.31;
-const MP={on:false,x:0,y:0},GLOW={l:'#2997ff',d:'#6cb8ff'};let IMP=null;const WBG=$('#wbg');
-const VER='1.17.1',NOVEDADES=[['1.17.1',['Corrección: la presentación de diabetes tipo 2 ya abre dentro de la app instalada (antes se cargaba la app otra vez en su lugar).']],['1.17.0',['Estudio: diabetes mellitus tipo 2 ahora es una presentación interactiva de 45 diapositivas con ilustraciones animadas, calculadoras, dos casos clínicos de opción múltiple, perlas para el examen y examen de 20 preguntas.','Barra de estudio dentro del tema: resaltador, lápiz para la S Pen con Deshacer y Rehacer (también tocando con dos dedos), notas por diapositiva, favoritas, buscador y tamaño de letra.','Tus subrayados, dibujos, notas y avance se guardan en tu cuenta; las notas también aparecen en Mis notas.','Videoclase: pega el enlace de YouTube de tu video y se reproduce dentro del tema, recordando el minuto donde te quedaste.','Camino al simulacro: cada tema terminado y aprobado cuenta como tema visto.','Mientras estudias una presentación, el fondo animado se apaga para que todo vaya más fluido.']],['1.16.0',['La app ahora se llama GECHIEN, con ícono nuevo, y el saludo sale del perfil de cada persona.','Aviso importante al abrir, con opción de no volver a mostrarlo, y pantalla de novedades después de cada actualización.','Entrada nueva al tocar Comenzar: las letras se contraen, estalla una onda de luz y aparece el inicio.','Inicio rediseñado: módulos con modo Editar para acomodarlos, widget de hora y clima que se despliega, Continuar donde te quedaste y racha de estudio.','Botón Atrás más visible y siempre en el mismo lugar; el gesto de regresar cierra las ventanas flotantes.','Tutorial de cada pantalla con el botón ?, y opción de volver a verlos todos.','Mis notas: todas tus notas por tipo y por fecha.','Consultas reorganizado: buscador arriba, Archivar, Eliminar con Papelera de 30 días y Deshacer, resumen de 10 segundos y franja roja de alergias.','Medicamentos en dos columnas, Mis materias con dos botones y Herramientas más fácil de recorrer.','Búsqueda universal con acciones, temas y notas; indicador de sincronización, aviso sin internet, Modo Enfoque y Reportar un problema.','Más fluida: abre al instante desde la memoria de la tableta y carga cada módulo cuando hace falta; el cambio de modo claro u oscuro ya no parpadea.']],['1.15.0',['Nuevo módulo Electrocardiograma (botón rojo en el inicio): curso completo de 10 unidades y 46 lecciones con explicación, animación, práctica, mini examen y repaso en audio.','Escenario de 12 derivaciones con corazón animado sincronizado, ver caras, bandas de ondas, cámara lenta, calibrador, zoom del papel, tocar un punto del trazo y dibujar con la S Pen.','Atlas con las 50 patologías: fisiopatología, clínica, diferenciales con trazos lado a lado, tratamiento de adulto con enlace a Medicamentos y guías mexicanas oficiales.','Practicar: 20 casos clínicos con monitor de signos vitales, 7 niveles con vidas y estrellas, modo examen, contrarreloj, guardia nocturna, repaso de errores y tarjetas de repaso.','Modo guardia con algoritmos de taquicardia, bradicardia y paro (guías 2025) y dosis verificadas; herramientas: eje, Sokolow-Lyon y Cornell, Sgarbossa, constructor y comparador de trazos, glosario, hoja imprimible y Mi colección.','La interpretación del electrocardiograma se pega en la nota de Consultas; el módulo suma a tu racha y a «Tu semana».']],['1.14.0',['Consultas: «Por terminar» ahora aparece debajo del resumen del consultorio.','Botón «Notas extras» junto a Guardar: apuntes tuyos por paciente que no son nota médica y nunca se imprimen; también se ven en el expediente.','Botón «Atrás» arriba a la izquierda, junto a GCHE2, en todas las pantallas.','Calendario de inicio: al cambiar de mes solo se mueve el calendario.','Estudio: al deslizar dentro de un tema, la barra de arriba muestra el nombre del tema, sus pestañas, las notas y la lupa.','Notas del tema en ventana flotante y movible: pluma para la S Pen con colores y borrador, y página de teclado.','Buscador en internet: artículos de PubMed con su resumen y etiquetas oficiales de medicamentos de la Administración de Alimentos y Medicamentos de Estados Unidos (FDA), dentro de la app; atajo a Google.']],['1.13.0',['Estudio: nuevo tema de insuficiencia cardiaca en Cardiología (crónica, aguda y en niños) con 52 preguntas tipo ENARM, repaso en audio y resumen ilustrado e interactivo.','Fracción de eyección con ventrículo que late, intérprete de péptidos natriuréticos, criterios de Framingham, los cuatro pilares con dosis de inicio y objetivo, y decisor de desfibrilador y resincronización.','Descompensación por perfiles, edema agudo de pulmón paso a paso con la dosis de furosemida, corazón dibujado con cinco cardiopatías congénitas y calculadora del tamiz cardiaco neonatal.']],['1.12.0',['Estudio: siete temas de consulta listos para estudiar, todos con resumen ilustrado e interactivo, preguntas tipo ENARM y repaso en audio.','Nuevos: dislipidemia y obesidad (calculadora de índice de masa corporal, síndrome metabólico, metas de colesterol y triglicéridos), infección de vías urinarias (tira reactiva, urocultivo y qué dar a cada paciente), diarrea aguda (incubación, planes A, B y C con volúmenes por peso, cuándo dar antibiótico) y dispepsia con reflujo (datos de alarma, ruta de consulta, Los Ángeles y Helicobacter pylori).','Diabetes tipo 2 e hipertensión ahora también vienen ilustradas: clasificadores, armado del tratamiento, insulina, crisis hipertensiva y más.','Foto clínica de acantosis nigricans con su crédito.']],['1.11.0',['Tarjeta Hoy en el panel: reloj, clima real con pronóstico por hora y por día, y calendario con tus citas y bloques de estudio','Panel completo: recientes, notas rápidas, temporizador, cuenta regresiva al ENARM, tu semana, perla y pregunta del día','Ajustes: modo discreto, animaciones, fecha del ENARM, logo y firma para la receta, y ayuda de cada módulo','Más fluida: el fondo se pausa al tocar, deslizar, abrir hojas y cambiar de pantalla o de modo, sin perder calidad','Estudio: resumen ilustrado e interactivo de infecciones respiratorias altas']],['1.10.2',['Cambio entre modo claro y oscuro más fluido y más rápido']],['1.10.1',['Deslizar más fluido: el fondo animado se pausa mientras deslizas y sigue al soltar']],['1.10.0',['Estudio: tres temas listos para la consulta, cada uno con resumen, 30 preguntas tipo ENARM con explicación y repaso en audio: diabetes tipo 2, hipertensión arterial e infecciones respiratorias agudas','En Mis materias aparece la lista Listos para estudiar']],['1.9.0',['Calculadora de medicamentos paso a paso, con dibujo de jeringa o tableta y horario de tomas; ya no toma el peso del expediente','Vacunas: esquema 2026 con atrasados para niños, adolescentes, adultos, adultos mayores y embarazadas, y registro de dosis en el expediente','Botón para regresar un paso, abajo a la izquierda','Botón Guardar y lista Por terminar en Consultas','75 de 90 Guías de Práctica Clínica ya abren su sitio oficial']],['1.8.1',['Se quitaron los 32 enlaces de Guías de Práctica Clínica que llevaban a sitios no oficiales; esas guías muestran su clave para buscarlas','La app solo abre guías del Instituto Mexicano del Seguro Social y de gob.mx']],['1.8.0',['Las 118 fichas de medicamentos ya están completas, cada una con su fuente oficial','La calculadora muestra dosis únicas, mililitros y gramos cuando corresponde, y redondea con más precisión las dosis pequeñas']],['1.7.1',['Las ilustraciones de las escalas ya no se enciman sobre las opciones','Las letras GCHE2 de la bienvenida responden al mouse y al dedo: se apartan, brillan y, al tocar, estallan y se vuelven a armar','La versión aparece en la bienvenida con sus novedades']],['1.7.0',['Tarjetas de repaso en Mis cursos y Guías de Práctica Clínica en Estudio']],['1.6.0',['Mis materias con 421 temas y Mis cursos con visor y buscador']],['1.5.0',['Impresión profesional en blanco y negro, con la receta en media carta','Calculadora con ficha breve de cada medicamento verificado','Escala de Glasgow ilustrada y texto editable para la nota en todas las herramientas','Mejorar con ChatGPT por copiar y pegar, sin datos del paciente','Referir paciente desde el botón +','Calendario semanal de Estudio','Reloj y animación de entrada corregidos']]];
-const NP=innerWidth<640?420:760,DRAW=.62;
-const size=()=>{const d=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)};
-const buildEcg=()=>{
-  const x0=W*.04,x1=W*.96,cy=H*.4,A=Math.min(H*.22,170),g=(u,m,s,a)=>a*Math.exp(-((u-m)**2)/(2*s*s));
-  const f=u=>g(u,.36,.03,.1)+g(u,.475,.007,-.13)+g(u,.5,.01,1)+g(u,.525,.009,-.3)+g(u,.7,.045,.22);
-  ecg=[];for(let i=0;i<=900;i++){const u=i/900;ecg.push([x0+u*(x1-x0),cy-A*f(u)])}
-  peakI=450;peak=ecg[peakI];
-};
-const textPts=n=>{
-  const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d',{willReadFrequently:true});let fs=Math.min(W*.2,H*.24,210);
-  c.font=`800 ${fs}px Inter, system-ui, sans-serif`;const tw=c.measureText('GECHIEN').width,fit=Math.min(1,W*.88/tw);if(fit<1)c.font=`800 ${Math.floor(fs*fit)}px Inter, system-ui, sans-serif`;c.letterSpacing='-2px';c.textAlign='center';c.textBaseline='middle';c.fillText('GECHIEN',W/2,H*.4);
-  const d=c.getImageData(0,0,W,H).data,st=Math.max(2,Math.round(fs/40)),pts=[];
-  for(let y=0;y<H;y+=st)for(let x=0;x<W;x+=st)if(d[(y*W+x)*4+3]>128)pts.push([x,y]);
-  for(let i=pts.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[pts[i],pts[k]]=[pts[k],pts[i]]}
-  return Array.from({length:n},(_,i)=>{const p=pts[i%Math.max(1,pts.length)]||[W/2,H*.4];return[p[0],p[1]]});
-};
-const tri=(x,y,s,r,fill)=>{cx.beginPath();for(let k=0;k<3;k++){const a=r+k*2.094,px=x+Math.cos(a)*s,py=y+Math.sin(a)*s;k?cx.lineTo(px,py):cx.moveTo(px,py)}cx.closePath();fill?cx.fill():cx.stroke()};
-const startIntro=()=>{
-  size();buildEcg();const tg=textPts(NP);
-  P=tg.map(t=>({x:peak[0],y:peak[1],tx:t[0],ty:t[1],vx:0,vy:0,c:COLS[Math.floor(Math.random()*COLS.length)],s:1.6+Math.random()*2.4,r:Math.random()*6.28,vr:(Math.random()-.5)*.08,d:Math.random()*.12,a:0}));
-  burst=false;done=false;BT=.31;$('#wtext').classList.remove('on');
-  if(reduced){P.forEach(p=>{p.x=p.tx;p.y=p.ty;p.a=1});burst=true;$('#wtext').classList.add('on')}
-  T0=performance.now();last=T0;if(!running){running=true;requestAnimationFrame(frame)}
-};
-const frame=now=>{
-  if(!running)return;
-  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;const t=Math.max(0,(now-T0)/1000),dark=root.classList.contains('dark');
-  cx.clearRect(0,0,W,H);
-  if(!reduced&&!done){
-    const prog=Math.min(1,.5-Math.cos(Math.min(1,t/DRAW)*Math.PI)/2),head=Math.max(0,Math.floor(prog*(ecg.length-1))),fade=Math.max(0,1-Math.max(0,t-DRAW)/.45);
-    if(fade>0){
-      const gr=cx.createLinearGradient(ecg[0][0],0,ecg[ecg.length-1][0],0);gr.addColorStop(0,'rgba(0,113,227,0)');gr.addColorStop(.35,'#0071e3');gr.addColorStop(1,'#8668ff');
-      cx.globalAlpha=fade;cx.strokeStyle=gr;cx.lineWidth=2.4;cx.lineJoin='round';cx.lineCap='round';cx.beginPath();
-      for(let i=0;i<=head;i++){i?cx.lineTo(ecg[i][0],ecg[i][1]):cx.moveTo(ecg[i][0],ecg[i][1])}cx.stroke();
-      const hp=ecg[head];cx.fillStyle=dark?'#fff':'#0071e3';cx.shadowColor='#2997ff';cx.shadowBlur=18;cx.beginPath();cx.arc(hp[0],hp[1],3.6,0,6.3);cx.fill();cx.shadowBlur=0;cx.globalAlpha=1;
-    }
-    if(!burst&&head>=peakI){burst=true;BT=t;P.forEach(p=>{const a=Math.random()*6.28,v=240+Math.random()*900;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v-120;p.a=1})}
-    if(burst&&t<BT+.45){const k=(t-BT)/.45;cx.globalAlpha=(1-k)*.5;const rg=cx.createRadialGradient(peak[0],peak[1],0,peak[0],peak[1],60+k*Math.max(W,H)*.5);rg.addColorStop(0,'rgba(41,151,255,.9)');rg.addColorStop(1,'rgba(41,151,255,0)');cx.fillStyle=rg;cx.fillRect(0,0,W,H);cx.globalAlpha=1}
-    if(t>1.55&&!$('#wtext').classList.contains('on'))$('#wtext').classList.add('on');
-  }
-  const shine=t>1.3&&t<2.1?(W*-.15)+((t-1.3)/.8)*W*1.3:-9999;
-  cx.lineWidth=1.1;
-  const ks=1-Math.pow(.0005,dt),tm=now/1000,grp=new Map();
-  for(const p of P){
-    if(p.a<=0)continue;
-    if(IMP&&!IMP.boom){const kI=1-Math.pow(.0004,dt);p.x+=(IMP.x-p.x)*kI;p.y+=(IMP.y-p.y)*kI;p.r+=.35}
-    else if(p.out){p.vx*=.97;p.vy*=.97;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a=Math.max(0,p.a-dt*1.15)}
-    else if(burst){const fly=t-BT;if(fly<.14+p.d){p.vx*=.9;p.vy*=.9;p.x+=p.vx*dt;p.y+=p.vy*dt}
-      else if(p.ex>0){const fr=Math.pow(.04,dt);p.vx*=fr;p.vy*=fr;p.x+=p.vx*dt;p.y+=p.vy*dt;p.ex-=dt*1.5;if(p.ex<.55){const k2=ks*.35;p.x+=(p.tx-p.x)*k2;p.y+=(p.ty-p.y)*k2}}
-      else{p.x+=(p.tx+Math.sin(tm*1.3+p.r*9)*1.1-p.x)*ks;p.y+=(p.ty+Math.cos(tm*1.1+p.r*7)*1.1-p.y)*ks;
-        if(MP.on&&!reduced){const dx=p.x-MP.x,dy=p.y-MP.y,d2=dx*dx+dy*dy,R=W<640?70:105;if(d2<R*R){const d=Math.sqrt(d2)||1,f=1-d/R;p.x+=dx/d*f*f*R*.42;p.y+=dy/d*f*f*R*.42;p.gl=Math.max(p.gl||0,f*1.25)}}}}
-    if(p.gl){p.gl*=Math.pow(.18,dt);if(p.gl<.05)p.gl=0}
-    p.r+=p.vr*(burst?.5:1);
-    const inS=Math.abs(p.x-shine)<W*.06,gw=p.gl>.22,k=(gw?GLOW[dark?'d':'l']:p.c)+(inS||gw?'f':'s')+(gw?(p.gl>.7?3:p.gl>.45?2:1):p.a>.66?3:p.a>.33?2:1);
-    let g=grp.get(k);if(!g){g=[];grp.set(k,g)}g.push(p);
-  }
-  if(IMP){const e=(now-IMP.t0)/1000;
-    if(!IMP.boom&&e>=.28){IMP.boom=true;IMP.tb=now;P.forEach(p=>{const a=Math.random()*6.283,v=700+Math.random()*1500;p.x=IMP.x+Math.cos(a)*3;p.y=IMP.y+Math.sin(a)*3;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v;p.out=true;p.a=1});IMP.cb&&IMP.cb();vib([12,30,18])}
-    if(IMP.boom){const e2=(now-IMP.tb)/1000,q=Math.min(1,e2/.75),ez=1-Math.pow(1-q,3),R=ez*IMP.R;
-      if(q<1){cx.save();cx.globalAlpha=(1-q)*.9;cx.strokeStyle=dark?'#7cc2ff':'#2997ff';cx.lineWidth=2+10*(1-q);cx.shadowColor='#2997ff';cx.shadowBlur=30;cx.beginPath();cx.arc(IMP.x,IMP.y,R,0,6.283);cx.stroke();
-        cx.globalAlpha=(1-q)*.5;cx.lineWidth=1.5;cx.strokeStyle='#a48bff';cx.beginPath();cx.arc(IMP.x,IMP.y,R*.82,0,6.283);cx.stroke();cx.restore()}
-      if(e2<.22){cx.save();cx.globalAlpha=(1-e2/.22)*.85;const fg=cx.createRadialGradient(IMP.x,IMP.y,0,IMP.x,IMP.y,160);fg.addColorStop(0,'#fff');fg.addColorStop(.25,'rgba(120,190,255,.8)');fg.addColorStop(1,'rgba(41,151,255,0)');cx.fillStyle=fg;cx.fillRect(IMP.x-170,IMP.y-170,340,340);cx.restore()}
-      WBG.style.setProperty('--hr',Math.max(0,R-30).toFixed(1)+'px')}
-    else{const k=e/.28;cx.save();cx.globalAlpha=k*.7;const fg=cx.createRadialGradient(IMP.x,IMP.y,0,IMP.x,IMP.y,30+k*50);fg.addColorStop(0,'rgba(255,255,255,.95)');fg.addColorStop(1,'rgba(41,151,255,0)');cx.fillStyle=fg;cx.fillRect(IMP.x-90,IMP.y-90,180,180);cx.restore()}}
-  for(const [k,g] of grp){const fill=k.slice(-2,-1)==='f',lv=+k.slice(-1);cx.globalAlpha=(lv/3)*(fill?1:.88);cx.beginPath();
-    for(const p of g){const s2=fill?p.s*1.6:p.s;for(let q=0;q<3;q++){const a=p.r+q*2.094,px=p.x+Math.cos(a)*s2,py=p.y+Math.sin(a)*s2;q?cx.lineTo(px,py):cx.moveTo(px,py)}cx.closePath()}
-    const col=k.slice(0,-2);if(fill){cx.fillStyle=col;cx.fill()}else{cx.strokeStyle=col;cx.stroke()}}
+/* bienvenida: partículas que forman el búho con el bastón de Asclepio arriba y GECHIEN abajo;
+   al formarse queda el logo nítido con un brillo que lo recorre; se apartan con el dedo o la S Pen y al tocarlos estallan y se rearman */
+const cv=$('#pc'),cx=cv.getContext('2d'),OWL=new Path2D(OWL_D);
+let W=0,H=0,DPR=1,P=[],stars=[],running=false,T0=0,burstEnd=0,calm=0,WMX=-1e4,WMY=-1e4,WBX={},WC={},wDark=null,wraf=0;
+const VER='1.18.0',NOVEDADES=[['1.18.0',['Logo nuevo: el búho con el bastón de Asclepio, en el ícono, en la barra de arriba y en la bienvenida.','Bienvenida nueva: las partículas forman el búho y GECHIEN; se apartan con el dedo o la S Pen y al tocarlas estallan y se vuelven a armar. Al tocar Comenzar todo crece y se desvanece.','Inicio rediseñado: hora grande, fecha, clima con máxima, mínima, humedad y viento, y frase del día con autor y obra verificados.','Botones de módulos nuevos con ícono en degradado, dato del momento y brillo al tocar; se conserva Editar.','El panel Hoy ya no ocupa espacio fijo: se abre tocando o deslizando la pestaña de la orilla izquierda.','Botón Atrás en forma de píldora con el nombre de la pantalla a la que regresas.','Barra deslizante en las pestañas internas (Consultas, Estudio, Medicamentos, Mis notas y las demás).','Al eliminar algo aparece «Eliminando…» con su animación antes de que desaparezca.','El módulo Electrocardiograma se quitó: ahora es la app aparte EKG y el botón rojo del inicio la abre o te lleva a instalarla.','Cambio entre modo claro y oscuro sin trabas: todo se pausa mientras cambia y sigue al terminar.']],['1.17.1',['Corrección: la presentación de diabetes tipo 2 ya abre dentro de la app instalada (antes se cargaba la app otra vez en su lugar).']],['1.17.0',['Estudio: diabetes mellitus tipo 2 ahora es una presentación interactiva de 45 diapositivas con ilustraciones animadas, calculadoras, dos casos clínicos de opción múltiple, perlas para el examen y examen de 20 preguntas.','Barra de estudio dentro del tema: resaltador, lápiz para la S Pen con Deshacer y Rehacer (también tocando con dos dedos), notas por diapositiva, favoritas, buscador y tamaño de letra.','Tus subrayados, dibujos, notas y avance se guardan en tu cuenta; las notas también aparecen en Mis notas.','Videoclase: pega el enlace de YouTube de tu video y se reproduce dentro del tema, recordando el minuto donde te quedaste.','Camino al simulacro: cada tema terminado y aprobado cuenta como tema visto.','Mientras estudias una presentación, el fondo animado se apaga para que todo vaya más fluido.']],['1.16.0',['La app ahora se llama GECHIEN, con ícono nuevo, y el saludo sale del perfil de cada persona.','Aviso importante al abrir, con opción de no volver a mostrarlo, y pantalla de novedades después de cada actualización.','Entrada nueva al tocar Comenzar: las letras se contraen, estalla una onda de luz y aparece el inicio.','Inicio rediseñado: módulos con modo Editar para acomodarlos, widget de hora y clima que se despliega, Continuar donde te quedaste y racha de estudio.','Botón Atrás más visible y siempre en el mismo lugar; el gesto de regresar cierra las ventanas flotantes.','Tutorial de cada pantalla con el botón ?, y opción de volver a verlos todos.','Mis notas: todas tus notas por tipo y por fecha.','Consultas reorganizado: buscador arriba, Archivar, Eliminar con Papelera de 30 días y Deshacer, resumen de 10 segundos y franja roja de alergias.','Medicamentos en dos columnas, Mis materias con dos botones y Herramientas más fácil de recorrer.','Búsqueda universal con acciones, temas y notas; indicador de sincronización, aviso sin internet, Modo Enfoque y Reportar un problema.','Más fluida: abre al instante desde la memoria de la tableta y carga cada módulo cuando hace falta; el cambio de modo claro u oscuro ya no parpadea.']],['1.15.0',['Nuevo módulo Electrocardiograma (botón rojo en el inicio): curso completo de 10 unidades y 46 lecciones con explicación, animación, práctica, mini examen y repaso en audio.','Escenario de 12 derivaciones con corazón animado sincronizado, ver caras, bandas de ondas, cámara lenta, calibrador, zoom del papel, tocar un punto del trazo y dibujar con la S Pen.','Atlas con las 50 patologías: fisiopatología, clínica, diferenciales con trazos lado a lado, tratamiento de adulto con enlace a Medicamentos y guías mexicanas oficiales.','Practicar: 20 casos clínicos con monitor de signos vitales, 7 niveles con vidas y estrellas, modo examen, contrarreloj, guardia nocturna, repaso de errores y tarjetas de repaso.','Modo guardia con algoritmos de taquicardia, bradicardia y paro (guías 2025) y dosis verificadas; herramientas: eje, Sokolow-Lyon y Cornell, Sgarbossa, constructor y comparador de trazos, glosario, hoja imprimible y Mi colección.','La interpretación del electrocardiograma se pega en la nota de Consultas; el módulo suma a tu racha y a «Tu semana».']],['1.14.0',['Consultas: «Por terminar» ahora aparece debajo del resumen del consultorio.','Botón «Notas extras» junto a Guardar: apuntes tuyos por paciente que no son nota médica y nunca se imprimen; también se ven en el expediente.','Botón «Atrás» arriba a la izquierda, junto a GCHE2, en todas las pantallas.','Calendario de inicio: al cambiar de mes solo se mueve el calendario.','Estudio: al deslizar dentro de un tema, la barra de arriba muestra el nombre del tema, sus pestañas, las notas y la lupa.','Notas del tema en ventana flotante y movible: pluma para la S Pen con colores y borrador, y página de teclado.','Buscador en internet: artículos de PubMed con su resumen y etiquetas oficiales de medicamentos de la Administración de Alimentos y Medicamentos de Estados Unidos (FDA), dentro de la app; atajo a Google.']],['1.13.0',['Estudio: nuevo tema de insuficiencia cardiaca en Cardiología (crónica, aguda y en niños) con 52 preguntas tipo ENARM, repaso en audio y resumen ilustrado e interactivo.','Fracción de eyección con ventrículo que late, intérprete de péptidos natriuréticos, criterios de Framingham, los cuatro pilares con dosis de inicio y objetivo, y decisor de desfibrilador y resincronización.','Descompensación por perfiles, edema agudo de pulmón paso a paso con la dosis de furosemida, corazón dibujado con cinco cardiopatías congénitas y calculadora del tamiz cardiaco neonatal.']],['1.12.0',['Estudio: siete temas de consulta listos para estudiar, todos con resumen ilustrado e interactivo, preguntas tipo ENARM y repaso en audio.','Nuevos: dislipidemia y obesidad (calculadora de índice de masa corporal, síndrome metabólico, metas de colesterol y triglicéridos), infección de vías urinarias (tira reactiva, urocultivo y qué dar a cada paciente), diarrea aguda (incubación, planes A, B y C con volúmenes por peso, cuándo dar antibiótico) y dispepsia con reflujo (datos de alarma, ruta de consulta, Los Ángeles y Helicobacter pylori).','Diabetes tipo 2 e hipertensión ahora también vienen ilustradas: clasificadores, armado del tratamiento, insulina, crisis hipertensiva y más.','Foto clínica de acantosis nigricans con su crédito.']],['1.11.0',['Tarjeta Hoy en el panel: reloj, clima real con pronóstico por hora y por día, y calendario con tus citas y bloques de estudio','Panel completo: recientes, notas rápidas, temporizador, cuenta regresiva al ENARM, tu semana, perla y pregunta del día','Ajustes: modo discreto, animaciones, fecha del ENARM, logo y firma para la receta, y ayuda de cada módulo','Más fluida: el fondo se pausa al tocar, deslizar, abrir hojas y cambiar de pantalla o de modo, sin perder calidad','Estudio: resumen ilustrado e interactivo de infecciones respiratorias altas']],['1.10.2',['Cambio entre modo claro y oscuro más fluido y más rápido']],['1.10.1',['Deslizar más fluido: el fondo animado se pausa mientras deslizas y sigue al soltar']],['1.10.0',['Estudio: tres temas listos para la consulta, cada uno con resumen, 30 preguntas tipo ENARM con explicación y repaso en audio: diabetes tipo 2, hipertensión arterial e infecciones respiratorias agudas','En Mis materias aparece la lista Listos para estudiar']],['1.9.0',['Calculadora de medicamentos paso a paso, con dibujo de jeringa o tableta y horario de tomas; ya no toma el peso del expediente','Vacunas: esquema 2026 con atrasados para niños, adolescentes, adultos, adultos mayores y embarazadas, y registro de dosis en el expediente','Botón para regresar un paso, abajo a la izquierda','Botón Guardar y lista Por terminar en Consultas','75 de 90 Guías de Práctica Clínica ya abren su sitio oficial']],['1.8.1',['Se quitaron los 32 enlaces de Guías de Práctica Clínica que llevaban a sitios no oficiales; esas guías muestran su clave para buscarlas','La app solo abre guías del Instituto Mexicano del Seguro Social y de gob.mx']],['1.8.0',['Las 118 fichas de medicamentos ya están completas, cada una con su fuente oficial','La calculadora muestra dosis únicas, mililitros y gramos cuando corresponde, y redondea con más precisión las dosis pequeñas']],['1.7.1',['Las ilustraciones de las escalas ya no se enciman sobre las opciones','Las letras GCHE2 de la bienvenida responden al mouse y al dedo: se apartan, brillan y, al tocar, estallan y se vuelven a armar','La versión aparece en la bienvenida con sus novedades']],['1.7.0',['Tarjetas de repaso en Mis cursos y Guías de Práctica Clínica en Estudio']],['1.6.0',['Mis materias con 421 temas y Mis cursos con visor y buscador']],['1.5.0',['Impresión profesional en blanco y negro, con la receta en media carta','Calculadora con ficha breve de cada medicamento verificado','Escala de Glasgow ilustrada y texto editable para la nota en todas las herramientas','Mejorar con ChatGPT por copiar y pegar, sin datos del paciente','Referir paciente desde el botón +','Calendario semanal de Estudio','Reloj y animación de entrada corregidos']]];
+const wcol=()=>{const d=root.classList.contains('dark');wDark=d;WC={a:d?'#dbe8ff':'#0a3d91',b:d?'#8fbaff':'#0071e3',ink:d?'#f5f5f7':'#1d1d1f',hi:d?'rgba(255,255,255,.9)':'rgba(255,255,255,.85)'}};
+const wgeom=()=>{W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  const oh=Math.min(H*.44,W*.62,330),s=oh/160,ow=78*s,fs=Math.min(W*.13,oh*.3,96);
+  WBX={s,ox:W/2-ow/2,oy:Math.max(20,H*.38-oh*.66),oh,ow,fs};WBX.ty=WBX.oy+oh+fs*.95;WBX.owl=new Path2D();WBX.owl.addPath(OWL,new DOMMatrix().translate(WBX.ox,WBX.oy).scale(s))};
+const wsample=(draw,gap)=>{const o=document.createElement('canvas');o.width=W;o.height=H;const c=o.getContext('2d',{willReadFrequently:true});draw(c);const d=c.getImageData(0,0,W,H).data,pts=[];
+  for(let y=0;y<H;y+=gap)for(let x=(y/gap%2)*gap/2;x<W;x+=gap)if(d[((y|0)*W+(x|0))*4+3]>120)pts.push([x,y]);return pts};
+const wtxt=c=>{c.font=`800 ${WBX.fs}px Inter,system-ui,sans-serif`;c.textAlign='center';c.textBaseline='alphabetic';if('letterSpacing' in c)c.letterSpacing=(WBX.fs*.08)+'px';c.fillText('GECHIEN',W/2,WBX.ty);if('letterSpacing' in c)c.letterSpacing='0px'};
+const wbuild=()=>{wgeom();let g=Math.max(2.2,WBX.s*1.2),a,b;const tope=W<700?3200:5200;
+  do{a=wsample(c=>c.fill(WBX.owl,'evenodd'),g);b=wsample(wtxt,g*1.1);g+=.3}while(a.length+b.length>tope);
+  P=[...a.map(p=>[p,0]),...b.map(p=>[p,1])].map(([p,k])=>{const ang=Math.random()*6.283,r=Math.max(W,H)*(.55+Math.random()*.4);
+    return{x:W/2+Math.cos(ang)*r,y:H*.45+Math.sin(ang)*r,vx:0,vy:0,tx:p[0],ty:p[1],k,z:.9+Math.random()*.9,d:Math.random()*520}});
+  stars=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.3,p:Math.random()*6.28}))};
+const wframe=now=>{if(!running)return;wraf=requestAnimationFrame(wframe);if(wPaused)return;
+  if(root.classList.contains('dark')!==wDark)wcol();
+  const el=now-T0;cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
+  if(wDark){cx.fillStyle='#fff';for(const s of stars){cx.globalAlpha=.25+.35*Math.sin(now/900+s.p)**2;cx.fillRect(s.x,s.y,s.r,s.r)}cx.globalAlpha=1}
+  const free=now<burstEnd,formed=el>1500&&!free&&now-burstEnd>500;calm+=((formed?1:0)-calm)*.05;
+  const k=free?0:Math.min(.06,.012+el/1800*.05);
+  for(const p of P){if(el<p.d){p.x+=(W/2-p.x)*.004;p.y+=(H*.45-p.y)*.004;continue}
+    let ax=(p.tx-p.x)*k,ay=(p.ty-p.y)*k;const dx=p.x-WMX,dy=p.y-WMY,d2=dx*dx+dy*dy;
+    if(d2<6400){const d=Math.sqrt(d2)||1,f=(1-d/80)*3.2;ax+=dx/d*f;ay+=dy/d*f;calm*=.985}
+    p.vx=(p.vx+ax)*.84;p.vy=(p.vy+ay)*.84;p.x+=p.vx;p.y+=p.vy}
+  if(calm>.02){const sx=((now/3400)%1.8-.4)*W,gr=cx.createLinearGradient(sx-160,0,sx+160,H*.2);gr.addColorStop(0,WC.a);gr.addColorStop(.5,WC.b);gr.addColorStop(.56,WC.hi);gr.addColorStop(.62,WC.b);gr.addColorStop(1,WC.a);
+    cx.globalAlpha=calm;cx.fillStyle=gr;cx.fill(WBX.owl,'evenodd');cx.fillStyle=WC.ink;wtxt(cx);cx.globalAlpha=1}
+  cx.globalAlpha=1-calm*.85;
+  cx.fillStyle=WC.a;for(const p of P)if(!p.k)cx.fillRect(p.x,p.y,p.z,p.z);
+  cx.fillStyle=WC.ink;for(const p of P)if(p.k)cx.fillRect(p.x,p.y,p.z,p.z);
   cx.globalAlpha=1;
-  requestAnimationFrame(frame);
-};
-/* letras interactivas: se apartan, brillan y estallan al tocar */
-{const wl=$('#welcome');
-  const pos=e=>{MP.x=e.clientX;MP.y=e.clientY};
-  wl.addEventListener('pointermove',e=>{pos(e);MP.on=true},{passive:true});
-  wl.addEventListener('pointerleave',()=>{MP.on=false});
-  wl.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')MP.on=false});
-  wl.addEventListener('pointerdown',e=>{if(e.target.closest('button')||!burst||reduced||IMP)return;pos(e);MP.on=e.pointerType==='mouse';
-    const now=(performance.now()-T0)/1000;if(now<BT+.7)return;
-    for(const p of P){if(p.out||p.a<=0)continue;const dx=p.x-MP.x,dy=p.y-MP.y,d=Math.hypot(dx,dy)||1,v=(900+Math.random()*500)/(d/90+1)+120+Math.random()*160,a=Math.atan2(dy,dx)+(Math.random()-.5)*.6;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v;p.ex=1;p.gl=Math.min(1,1.4-d/600)}
-    vib(8)});
+  if(el>1700&&!wtOn){wtOn=true;$('#wtext').classList.add('on')}};
+let wtOn=false;
+const startIntro=()=>{wcol();wbuild();calm=0;burstEnd=0;wtOn=false;$('#wtext').classList.remove('on');T0=performance.now();
+  if(reduced){P.forEach(p=>{p.x=p.tx;p.y=p.ty;p.d=0});T0-=4000}
+  if(!running){running=true;wraf=requestAnimationFrame(wframe)}};
+{const wl=$('#welcome'),pos=e=>{WMX=e.clientX;WMY=e.clientY};
+  wl.addEventListener('pointermove',e=>{if(!e.target.closest('button'))pos(e)},{passive:true});
+  wl.addEventListener('pointerleave',()=>{WMX=WMY=-1e4});
+  wl.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')WMX=WMY=-1e4});
+  wl.addEventListener('pointerdown',e=>{if(e.target.closest('button')||entrando)return;const x=e.clientX,y=e.clientY;for(const p of P){const dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy)||1,f=(10+Math.random()*16)/(1+d/160);p.vx+=dx/d*f;p.vy+=dy/d*f}burstEnd=performance.now()+420;calm=0;vib(8)});
   $('#wverN').textContent=VER;$('#hver').textContent=`GECHIEN versión ${VER}`;
   $('#wver').onclick=()=>{vib();window.GX?GX.novedades(true):null}}
-const showWelcome=()=>{const w=$('#welcome'),wt=$('#wtext');closeSheet();closeSides();fab(false);w.style.transition=wt.style.transition='none';w.hidden=false;w.classList.remove('out','hole');wt.classList.remove('on','go');IMP=null;entrando=false;WBG.style.setProperty('--hr','0px');cx.clearRect(0,0,W,H);w.offsetHeight;w.style.transition=wt.style.transition='';netOn=false;startIntro()};
+const showWelcome=()=>{const w=$('#welcome');closeSheet();closeSides();fab(false);w.hidden=false;w.classList.remove('leave');entrando=false;netOn=false;startIntro()};
 $('#logo').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();showWelcome()},true);
-/* Comenzar: las letras se contraen hacia el botón, estalla una onda de luz y por el hueco aparece el inicio */
+/* Comenzar: el búho y las letras crecen y se desvanecen mientras aparece el inicio */
 let entrando=false;
 const alInicio=()=>{const h0=location.hash.slice(1);if(!h0||!(resolve(h0)||/^notas(-|$)/.test(h0)))history.replaceState(null,'','#inicio')};
-const terminaEntrada=()=>{running=false;const w=$('#welcome');w.hidden=true;w.classList.remove('hole','out');$('#wtext').classList.remove('go');IMP=null;netOn=true;netLoop();addEventListener('hashchange',()=>root.classList.remove('entrada'),{once:true});window.GX&&GX.arranque()};
+const terminaEntrada=()=>{running=false;cancelAnimationFrame(wraf);const w=$('#welcome');w.hidden=true;w.classList.remove('leave');netOn=true;netLoop();addEventListener('hashchange',()=>root.classList.remove('entrada'),{once:true});window.GX&&GX.arranque()};
 const entrar=()=>{
   if(entrando)return;entrando=true;vib();
   root.style.setProperty('--barh',$('#bar').offsetHeight+'px');syncPv();alInicio();
   if(reduced){route();terminaEntrada();return}
-  const b=$('#start').getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
-  WBG.style.setProperty('--hx',x+'px');WBG.style.setProperty('--hy',y+'px');WBG.style.setProperty('--hr','0px');
-  $('#wtext').classList.add('go');done=true;
-  IMP={x,y,t0:performance.now(),R:Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+80,cb:()=>{$('#welcome').classList.add('hole');root.classList.add('entrada');route()}};
-  setTimeout(terminaEntrada,1150);
+  $('#welcome').classList.add('leave');root.classList.add('entrada');setTimeout(route,140);setTimeout(terminaEntrada,720);
 };
 $('#start').addEventListener('click',entrar);
-let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{root.style.setProperty('--barh',$('#bar').offsetHeight+'px');syncPv();moveInd();moveTab();if(mid())$('#side').classList.remove('open');if(wide())closeSides();if(!$('#welcome').hidden){size();buildEcg();const tg=textPts(P.length);P.forEach((p,i)=>{p.tx=tg[i][0];p.ty=tg[i][1]})}netSize()},150)});
+let rT;addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{root.style.setProperty('--barh',$('#bar').offsetHeight+'px');syncPv();moveInd();moveTab();if(mid())$('#side').classList.remove('open');if(wide())closeSides();if(!$('#welcome').hidden&&running){wbuild();calm=0}netSize()},150)});
 
 /* fondo: red neuronal con impulsos */
 const nc=$('#net'),nx=nc.getContext('2d');let nw=0,nh=0,netOn=false,netRun=false,nodes=[],pulses=[],ptr={x:-999,y:-999},nlast=0,spawn=0;
@@ -1054,7 +1016,7 @@ const netLoop=()=>{if(netRun)return;netRun=true;nlast=performance.now();requestA
 const netFrame=now=>{
   if(!netOn){netRun=false;return}
   const dt=Math.max(0,Math.min(.05,(now-nlast)/1000));nlast=now;
-  if(document.hidden||scl||root.classList.contains('pres-on')){requestAnimationFrame(netFrame);return}
+  if(document.hidden||scl||wPaused||root.classList.contains('pres-on')){requestAnimationFrame(netFrame);return}
   const dark=root.classList.contains('dark'),lc=dark?'255,255,255':'0,113,227',la=dark?.16:.14;
   nx.clearRect(0,0,nw,nh);
   for(const n of nodes){
@@ -1091,7 +1053,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
   }).catch(()=>{});
 }
-window.G={$,$$,icon,toast,openSheet,closeSheet,go,route,vib,store,PEND,hold,release,renderPanel,closeSides,arrow,ILL,isPinned:h=>pins.includes(h),need,LOADED,perfilU,setGreet,renderMods,renderNav,ORDER,ORDER0,MODS,APPI,hm,h12,toggleTheme,esc:escH,VER,NOVEDADES,SHEETS,syncSet,syncSw,setAcc,setFs,showWelcome,entrar,resolve,fab,openSide};
+window.G={$,$$,icon,owlSvg,OWL_D,EKGURL,openPanel,syncBack,toast,openSheet,closeSheet,go,route,vib,store,PEND,hold,release,renderPanel,closeSides,arrow,ILL,isPinned:h=>pins.includes(h),need,LOADED,perfilU,setGreet,renderMods,renderNav,ORDER,ORDER0,MODS,APPI,hm,h12,toggleTheme,esc:escH,VER,NOVEDADES,SHEETS,syncSet,syncSw,setAcc,setFs,showWelcome,entrar,resolve,fab,openSide};
 const fontsReady=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
 /* atajos del ícono (mantener presionado): entran directo a la pantalla, sin la bienvenida */
 if(/[?&]atajo=1/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}$('#welcome').hidden=true;running=false;requestAnimationFrame(()=>{root.style.setProperty('--barh',$('#bar').offsetHeight+'px');syncPv();alInicio();route();netOn=true;netLoop();setTimeout(()=>window.GX&&GX.arranque(),400)})}
@@ -1099,8 +1061,9 @@ else fontsReady.then(startIntro);
 }
 </script>
 <script src="gechien.js"></script>
-<script>{const G=window.G;G.need('base');
-  const resto=()=>G.need('ecg');(window.requestIdleCallback?requestIdleCallback(resto,{timeout:4000}):setTimeout(resto,2500));
+<script src="gechien18.js"></script>
+<script>{const G=window.G;setTimeout(()=>G.need('base'),document.getElementById('welcome').hidden?0:1900);
+  const resto=()=>G.need('est');(window.requestIdleCallback?requestIdleCallback(resto,{timeout:4000}):setTimeout(resto,2500));
   const cargar=()=>{if(window.__nube)return;window.__nube=1;G.need('base').then(()=>{const t=document.createElement('script');t.type='module';t.src='nube.js';document.body.appendChild(t)})};setTimeout(cargar,1800);document.getElementById('start').addEventListener('click',cargar)}</script>
 </body>
 </html>

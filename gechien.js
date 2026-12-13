@@ -82,10 +82,10 @@ const avisoSheet=(conOpcion=true)=>{let no=store.get('gche2-aviso-no',false);
 
 /* ---------- novedades (una vez después de cada actualización) ---------- */
 const NOV=[
-  ['<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>','#0071e3','Diabetes tipo 2 como presentación','Ya abre bien: 45 diapositivas con ilustraciones animadas, casos clínicos de opción múltiple y examen.'],
-  ['<path d="M4 20l1-4L16 5a2.1 2.1 0 0 1 3 3L8 19z"/>','#8668ff','Estudia con la S Pen','Resaltador, lápiz con Deshacer y Rehacer (también con dos dedos) y notas por diapositiva en tu cuenta.'],
-  ['<rect x="3" y="5.5" width="13" height="13" rx="3"/><path d="M16 10l5-3v10l-5-3"/>','#e0352b','Videoclase','Pega el enlace de YouTube de tu video y se reproduce dentro del tema, recordando el minuto.'],
-  ['<path d="M4 18l5-6 4 3 7-9"/>','#03aa49','Camino al simulacro','Cada tema terminado y aprobado cuenta como tema visto.']];
+  ['<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>','#0071e3','Nuevo logo y bienvenida','El búho con el bastón de Asclepio se forma con partículas; tócalo con el dedo o la S Pen y estalla.'],
+  ['<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h5M7 13h3M15 9h2"/>','#8668ff','Inicio nuevo','Hora, clima completo y una frase del día de médicos célebres, estudio y vida. Botones de módulos rediseñados.'],
+  ['<path d="M15 5l-7 7 7 7"/>','#03aa49','Siempre sabes a dónde regresas','El botón Atrás dice el nombre de la pantalla; las pestañas tienen barra deslizante y el panel Hoy se abre desde la orilla izquierda.'],
+  ['<path d="M12 20.5s-8-4.6-8-10.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.9c0 6-8 10.6-8 10.6z"/>','#ff3b30','EKG, app aparte','El electrocardiograma ahora vive en su propia aplicación; el botón rojo del inicio la abre.']];
 const novedades=(manual)=>{store.set('gche2-ver-vista',G.VER);
   const prev=(G.NOVEDADES||[]).filter(([v])=>v!==G.VER);
   openSheet('Novedades',`<div class="gxz gx-nov"><img src="icons/icon-192.png" alt="" class="gx-novi" width="76" height="76"><h2>Novedades de GECHIEN</h2><p class="gx-novv">Versión ${esc(G.VER)}</p>
@@ -99,7 +99,7 @@ const TOUR=[
   ['logo','#0071e3','Te damos la bienvenida a GECHIEN','Tu consultorio, tu estudio y tus herramientas clínicas en un solo lugar, también sin internet.'],
   [null,'consultas','Consultas','Expedientes, notas en formato subjetivo, objetivo, análisis y plan, recetas y agenda. Tus pacientes se guardan en tu cuenta.'],
   [null,'medicamentos','Medicamentos','Fichas con fuente oficial, calculadora de dosis paso a paso, comparador y receta.'],
-  [null,'estudio','Estudio y Electrocardiograma','Temas del ENARM con resumen, preguntas y audio, y un curso completo de electrocardiograma con casos.'],
+  [null,'estudio','Estudio','Temas del ENARM (Examen Nacional de Aspirantes a Residencias Médicas) como presentaciones interactivas, con preguntas, audio y tus notas.'],
   [null,'herramientas','Herramientas','Más de cien escalas y calculadoras con bibliografía y texto listo para tu nota.'],
   ['<path d="M15 5l-7 7 7 7"/>','#8668ff','Nunca te pierdes','Atrás siempre arriba a la izquierda, ? para el tutorial de cada pantalla, el buscador para todo y Mis notas.']];
 const tour=()=>{let i=0;const N=TOUR.length;
@@ -117,7 +117,7 @@ const TUT={
     ['#mEdit','Acomódalos a tu gusto','Con Editar puedes arrastrar los módulos o moverlos con las flechas al orden que prefieras.'],
     ['#hwid','Hora, fecha y clima','Toca el widget para desplegar el calendario del mes, tus citas de hoy y el pronóstico de la semana.'],
     ['#bSearch','Búsqueda universal','Desde cualquier pantalla encuentras pacientes, medicamentos, escalas, temas, notas y acciones como «nueva consulta».'],
-    ['#bNotas','Mis notas','Todas tus notas en un solo lugar: rápidas, de estudio, de pacientes y de electrocardiograma, ordenadas por fecha.'],
+    ['#bNotas','Mis notas','Todas tus notas en un solo lugar: rápidas, de estudio y de pacientes, ordenadas por fecha.'],
     ['#bSync','Sincronización','La nube con palomita indica que todo ya está guardado en tu cuenta. Tócala para ver el detalle.'],
     ['#fabb','Acciones rápidas','Nueva consulta, consulta rápida, nota rápida, referir y Modo Enfoque, a un toque.'],
     ['#bHelp','Tutorial de cada pantalla','Toca ? cuando quieras volver a ver la explicación de la pantalla en la que estás.']],
@@ -138,13 +138,10 @@ const TUT={
     ['[data-tut="es-prox"]','Próximamente','Repaso de hoy, Simulacros, Progreso y Cuaderno llegan en una próxima actualización.']],
   'estudio-1':[['[data-tut="sx-botones"]','Dos vistas','Listos para estudiar muestra los temas completos; Todas las materias, el temario por área.'],
     ['[data-tut="sx-areas"]','Áreas del ENARM','Elige el área y luego la materia. El anillo de cada materia muestra cuántos temas ya están listos.']],
-  electrocardiograma:[[null,'Módulo Electrocardiograma','Aprende a leer el electrocardiograma con el curso de 46 lecciones, el atlas de 50 patologías y los casos clínicos.'],
-    [null,'Practicar y Modo guardia','Niveles con vidas y estrellas, casos con monitor de signos vitales y algoritmos de taquicardia, bradicardia y paro.'],
-    ['#backb','Regresar','Desde cualquier lección, el botón Atrás te devuelve un paso.']],
   herramientas:[['[data-tut="hx-buscar"]','Busca por lo que necesitas','Escribe el nombre o una palabra como «coma», «neumonía», «riñón» o «embarazo».'],
     ['[data-tut="hx-mas"]','Las más usadas','Accesos directos a las escalas más comunes. Dentro de cada una, la estrella la agrega a tus favoritas y aparecerá hasta arriba.'],
     ['[data-tut="hx-cats"]','Por especialidad','Todas las escalas ordenadas por especialidad; abajo está la lista completa de la A a la Z.']],
-  notas:[['[data-tut="nt-tipos"]','Tipos de nota','Rápidas, de estudio, de pacientes y de electrocardiograma.'],
+  notas:[['[data-tut="nt-tipos"]','Tipos de nota','Rápidas, de estudio y de pacientes.'],
     ['[data-tut="nt-nueva"]','Nueva nota rápida','Para apuntes al momento; se guardan en este dispositivo.'],
     ['[data-tut="nt-lista"]','Por fecha','De la más reciente a la más antigua. Toca una para abrirla donde la escribiste.']]
 };
@@ -189,7 +186,7 @@ const arranque=async()=>{if(arrancado)return;arrancado=true;
   else trasRuta(location.hash.slice(1))};
 
 /* ---------- Mis notas ---------- */
-const TIPOSN=[['todas','Todas','#0071e3','<path d="M4 6h16M4 12h16M4 18h10"/>'],['rapidas','Rápidas','#ff9f0a','<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/>'],['estudio','Estudio','#8668ff','<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>'],['pacientes','Pacientes','#0071e3','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'],['ecg','Electrocardiograma','#ff3b30','<path d="M3 12h4l2-5 3 10 3-13 2 8h4"/>']];
+const TIPOSN=[['todas','Todas','#0071e3','<path d="M4 6h16M4 12h16M4 18h10"/>'],['rapidas','Rápidas','#ff9f0a','<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/>'],['estudio','Estudio','#8668ff','<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>'],['pacientes','Pacientes','#0071e3','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']];
 const disc=()=>store.get('gche2-disc',false);
 const inic=n=>String(n||'').trim().split(/\s+/).filter(Boolean).slice(0,3).map(w=>w[0].toUpperCase()+'.').join(' ');
 const todasNotas=()=>{const out=[];
@@ -197,8 +194,6 @@ const todasNotas=()=>{const out=[];
   try{const enC=window.CX&&(CX.modo==='nube'||CX.modo==='local');const L=enC?CX.col('estudio').filter(o=>o&&o.nota):Object.values(store.get('gche2-notas',{}));
     L.forEach(o=>{if(!o.texto||!o.texto.trim())return;out.push({tipo:'estudio',id:o.id,titulo:o.tema||'Nota de estudio',sub:o.materia||'',t:o.texto,ts:o.fecha?Date.parse(o.fecha):null,h:window.SX&&SX.rutaNota?SX.rutaNota(o.id):'estudio-1'})})}catch(e){}
   try{if(window.CX&&CX.vivos)CX.vivos().forEach(P=>{(P.extras||[]).forEach(n=>{const nm=CX.nombreP(P);out.push({tipo:'pacientes',id:n.id,titulo:nm,t:n.t,ts:n.ts,h:'consultas-p-'+P.id})})})}catch(e){}
-  try{const pn=store.get('gche2-ecg-paranota',null);if(pn&&(pn.t||pn.txt)&&Date.now()-pn.ts<864e5)out.push({tipo:'ecg',id:'paranota',titulo:'Interpretación por pegar en una nota',t:pn.t||pn.txt,ts:pn.ts,h:'electrocardiograma'});
-    const D=store.get('gche2-ecg-dibujos',{}),defs=(window.ECGM&&ECGM.DEFS)||[];Object.keys(D).forEach(k=>{const d=D[k];const def=Array.isArray(defs)?defs.find(x=>x&&x.id===d.def):defs[d.def];out.push({tipo:'ecg',id:k,titulo:'Dibujo sobre el trazo'+(def&&(def.name||def.nombre)?' de '+(def.name||def.nombre):''),t:`${(d.tr||[]).length} trazos con la pluma`,ts:null,h:'electrocardiograma'})})}catch(e){}
   return out.sort((a,b)=>(b.ts||0)-(a.ts||0))};
 const grupoFecha=ts=>{if(!ts)return 'Sin fecha';const d=new Date(ts),h=new Date();h.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);const df=Math.round((h-dd)/864e5);
   if(df<=0)return 'Hoy';if(df===1)return 'Ayer';if(df<7)return 'Esta semana';if(d.getMonth()===h.getMonth()&&d.getFullYear()===h.getFullYear())return 'Este mes';return cap(d.toLocaleDateString('es-MX',{month:'long',year:'numeric'}))};
@@ -210,7 +205,7 @@ const vNotas=(el,tipo)=>{if(tipo&&TIPOSN.some(x=>x[0]===tipo))NT=tipo;const all=
    <label class="sinput cx-search glass rise" style="--i:4">${icon('search',18)}<input id="ntQ" type="search" placeholder="Buscar en tus notas" autocomplete="off" value="${esc(NQ)}" aria-label="Buscar en tus notas"></label>
    <div id="ntL" data-tut="nt-lista"></div>${disc()?'<p class="hint">Modo discreto: los nombres de pacientes se muestran solo con iniciales.</p>':''}</div>`;
   const pinta=()=>{const q=norm(NQ.trim());const L=all.filter(n=>(NT==='todas'||n.tipo===NT)&&(!q||norm(n.titulo+' '+n.t+' '+(n.sub||'')).includes(q)));const box=$('#ntL');
-    if(!L.length){box.innerHTML=`<div class="gx-vacio glass">${icon('<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/>',36)}<b>${q?'Sin resultados':'Aún no hay notas aquí'}</b><p>${q?'Prueba con otra palabra.':NT==='estudio'?'Escribe notas dentro de cada tema, en la pestaña Mis notas o con la ventana flotante.':NT==='pacientes'?'En cada expediente, el botón Notas extras guarda apuntes que nunca se imprimen.':NT==='ecg'?'Dibuja con la S Pen sobre los trazos del módulo Electrocardiograma.':'Toca Nota rápida para escribir la primera.'}</p></div>`;return}
+    if(!L.length){box.innerHTML=`<div class="gx-vacio glass">${icon('<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/>',36)}<b>${q?'Sin resultados':'Aún no hay notas aquí'}</b><p>${q?'Prueba con otra palabra.':NT==='estudio'?'Escribe notas dentro de cada tema, en la pestaña Mis notas o con la ventana flotante.':NT==='pacientes'?'En cada expediente, el botón Notas extras guarda apuntes que nunca se imprimen.':'Toca Nota rápida para escribir la primera.'}</p></div>`;return}
     const grupos=[];L.forEach(n=>{const g=grupoFecha(n.ts);let G0=grupos.find(x=>x[0]===g);if(!G0){G0=[g,[]];grupos.push(G0)}G0[1].push(n)});
     box.innerHTML=grupos.map(([g,ns],gi)=>`<p class="gx-ngh rise" style="--i:${Math.min(gi,6)+4}">${esc(g)}</p><div class="gx-nl glass rise" style="--i:${Math.min(gi,6)+5}">${ns.map(n=>{const tp=TIPOSN.find(x=>x[0]===n.tipo);const ti=n.tipo==='pacientes'&&disc()?inic(n.titulo):n.titulo;
       return `<button class="gx-nt" data-ni="${esc(n.tipo)}|${esc(n.id)}" style="--c:${tp[2]}"><span class="gx-ntic">${icon(tp[3],17)}</span><span class="gx-ntx"><b>${esc(ti)}</b>${(n.prev!==undefined?n.prev:n.t)?`<span>${esc(String(n.prev!==undefined?n.prev:n.t).slice(0,220))}</span>`:''}<small>${esc([tp[1],n.sub,n.ts?new Date(n.ts).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:store.get('gche2-h12',false)}):''].filter(Boolean).join(' · '))}</small></span>${icon(CHEV,16)}</button>`}).join('')}</div>`).join('')};
@@ -223,7 +218,7 @@ const vNotas=(el,tipo)=>{if(tipo&&TIPOSN.some(x=>x[0]===tipo))NT=tipo;const all=
 const notaRapida=(n,despues)=>{openSheet(n?'Nota rápida':'Nueva nota rápida',`<div class="gxz"><textarea class="gx-ta" id="nrT" rows="6" placeholder="Escribe tu nota…">${n?esc(n.t):''}</textarea><p class="hint">Se guarda solo en este dispositivo. Para apuntes de un paciente usa Notas extras dentro de su expediente.</p><div class="cx-row"><button class="cxb" id="nrG">Guardar</button>${n?'<button class="cxb red" id="nrB">Borrar</button>':''}</div></div>`);
   const t=$('#nrT');setTimeout(()=>t&&t.focus(),320);
   $('#nrG').onclick=()=>{const v=t.value.trim();if(!v){t.focus();return}let L=store.get('gche2-qnotas',[]);if(n)L=L.map(x=>x.id===n.id?Object.assign({},x,{t:v,ts:Date.now()}):x);else L=[{id:Date.now().toString(36),t:v,ts:Date.now()},...L];store.set('gche2-qnotas',L.slice(0,200));vib('ok');closeSheet();toast('Nota guardada');G.renderPanel&&G.renderPanel();despues&&setTimeout(despues,320)};
-  const bb=$('#nrB');if(bb)bb.onclick=()=>{const L0=store.get('gche2-qnotas',[]);store.set('gche2-qnotas',L0.filter(x=>x.id!==n.id));closeSheet();vib('warn');G.renderPanel&&G.renderPanel();despues&&setTimeout(despues,320);toastAct('Nota borrada','Deshacer',()=>{store.set('gche2-qnotas',L0);G.renderPanel&&G.renderPanel();despues&&despues()})}};
+  const bb=$('#nrB');if(bb)bb.onclick=()=>{const L0=store.get('gche2-qnotas',[]);closeSheet();G.eliminando(document.querySelector(`[data-nid="${n.id}"]`),()=>{store.set('gche2-qnotas',L0.filter(x=>x.id!==n.id));G.renderPanel&&G.renderPanel();despues&&despues();toastAct('Nota borrada','Deshacer',()=>{store.set('gche2-qnotas',L0);G.renderPanel&&G.renderPanel();despues&&despues()})})}};
 
 /* ---------- portada de Estudio y secciones que llegan después ---------- */
 const PROX={3:['Repaso de hoy','Tarjetas del día con repetición espaciada y repaso en audio.','cards'],4:['Simulacros','Banco general cronometrado tipo ENARM con tus resultados.','timer'],6:['Progreso','Avance por materia, aciertos, temas débiles y racha.','chart'],7:['Cuaderno','Todas tus notas de estudio organizadas por materia.','book']};
@@ -231,7 +226,7 @@ const vEstudio=el=>{el.style.cssText='--c:#8668ff';const c=store.get('gche2-cont
   const big=(t,s,ic,h,k,tut)=>`<a class="card kid glass rise gx-big" style="--i:${k+3}" href="#${h}" data-peek="${h}" data-tut="${tut}"><span class="glow"></span><span class="sheen"></span><span class="ic">${icon(ic,24)}</span><div><b>${t}</b><p>${s}</p></div><span class="go">${G.arrow}</span></a>`;
   el.innerHTML=`<div class="cx"><nav class="crumbs rise" aria-label="Ruta"><a href="#inicio">Inicio</a><span>›</span><b>Estudio</b></nav><div class="phead" id="phead"><div><h1 class="rise" style="--i:1">Estudio</h1><p class="lead rise" style="--i:2">Calendario, materias, cursos y guías${listos?` · ${listos} temas listos para estudiar`:''}</p></div><div class="hact">${G.ILL?G.ILL.estudio:''}</div></div>
    ${e?`<a class="gx-cont glass rise" style="--i:3" href="#${esc(e.h)}" data-cont="est" data-tut="es-continuar"><span class="ic">${icon('<path d="M8 5v14l11-7z"/>',22)}</span><span><small>Continuar donde te quedaste</small><b>${esc(e.t||'Tu último tema')}</b><small>${esc(hace(e.ts))}</small></span>${G.arrow}</a>`:''}
-   <div class="gx-bigs">${big('Calendario semanal',sig?`Sigue: ${esc(sig.titulo)} · ${esc(sig.cuando)}`:'Clases, estudio, guardias y consulta','cal','estudio-0',0,'es-cal')}${big('Mis materias','Áreas del ENARM, temas, preguntas y audio','books','estudio-1',1,'es-mat')}${big('Mis cursos','Farmacología y Flashcards Madera','folder','estudio-2',2,'es-cursos')}${big('Guías de Práctica Clínica','Las de tus rotaciones, con su sitio oficial','doc','estudio-5',3,'es-guias')}${big('Electrocardiograma','Curso, atlas y casos clínicos','electrocardiograma','electrocardiograma',4,'es-ecg')}</div>
+   <div class="gx-bigs">${big('Calendario semanal',sig?`Sigue: ${esc(sig.titulo)} · ${esc(sig.cuando)}`:'Clases, estudio, guardias y consulta','cal','estudio-0',0,'es-cal')}${big('Mis materias','Áreas del ENARM, temas, preguntas y audio','books','estudio-1',1,'es-mat')}${big('Mis cursos','Farmacología y Flashcards Madera','folder','estudio-2',2,'es-cursos')}${big('Guías de Práctica Clínica','Las de tus rotaciones, con su sitio oficial','doc','estudio-5',3,'es-guias')}</div>
    <p class="lbl rise" style="--i:9">Próximamente</p><div class="gx-prox" data-tut="es-prox">${[3,4,6,7].map((k,i)=>`<a class="gx-px glass rise" style="--i:${i+10}" href="#estudio-${k}"><span class="ic">${icon(PROX[k][2],20)}</span><b>${PROX[k][0]}</b><small>${PROX[k][1]}</small><em>Próximamente</em></a>`).join('')}</div></div>`};
 const vProx=(el,k)=>{const p=PROX[k];el.style.cssText='--c:#8668ff';el.innerHTML=`<div class="cx"><nav class="crumbs rise" aria-label="Ruta"><a href="#inicio">Inicio</a><span>›</span><a href="#estudio">Estudio</a><span>›</span><b>${p[0]}</b></nav><div class="phead" id="phead"><div><h1 class="rise" style="--i:1">${p[0]}</h1><p class="lead rise" style="--i:2">${p[1]}</p></div></div>
   <div class="gx-vacio glass rise" style="--i:3">${icon(p[2],40)}<b>Llega en una próxima actualización</b><p>Mientras tanto, practica con las preguntas de cada tema en Mis materias y con el módulo Electrocardiograma.</p><div class="cx-row" style="justify-content:center"><a class="cxb" href="#estudio-1">Ir a Mis materias</a></div></div></div>`};
@@ -245,23 +240,26 @@ const hace=ts=>{if(!ts)return'';const m=Math.round((Date.now()-ts)/6e4);return m
 const fechaL=d=>cap(d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}));
 const relojSVG=()=>`<svg class="hw-an" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="var(--solid)" stroke="var(--line)"/>${Array.from({length:12},(_,i)=>{const a=i*30*Math.PI/180,r1=i%3?31:28;return `<line x1="${40+Math.sin(a)*r1}" y1="${40-Math.cos(a)*r1}" x2="${40+Math.sin(a)*34}" y2="${40-Math.cos(a)*34}" stroke="var(--ink2)" stroke-width="${i%3?1.5:2.6}" stroke-linecap="round"/>`}).join('')}<line id="hwH" x1="40" y1="40" x2="40" y2="21" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><line id="hwM" x1="40" y1="40" x2="40" y2="12" stroke="var(--ink)" stroke-width="2.8" stroke-linecap="round"/><line id="hwS" x1="40" y1="46" x2="40" y2="10" stroke="var(--blue)" stroke-width="1.4" stroke-linecap="round"/><circle cx="40" cy="40" r="2.6" fill="var(--blue)"/></svg>`;
 let wxSig='';
-const widget=(forzar)=>{const w=$('#hwid');if(!w)return;const an=store.get('gche2-reloj','digital')==='analogico',x=window.PX&&PX.wxResumen?PX.wxResumen():null,d=new Date();
-  const sig=[an,x&&(x.temp+'|'+x.city+'|'+x.off+'|'+x.carga),d.toDateString(),G.h12()].join('/');if(!forzar&&sig===wxSig&&w.firstChild)return;wxSig=sig;
-  w.innerHTML=`<button class="hw glass" id="hwB" data-tut="widget" aria-label="Hora, fecha y clima. Toca para ver el calendario y el pronóstico">
-   <span class="hw-l">${an?relojSVG():''}<span class="hw-tx"><b class="hw-t" id="hwT">${esc(G.hm(d))}</b><small>${esc(fechaL(d))}</small></span></span>
-   <span class="hw-r">${x?(x.off?`${x.ico}<small>Activar clima</small>`:x.carga?`${x.ico}<small>Clima…</small>`:`${x.ico}<span><b>${x.temp}°</b><small>${esc(x.city||x.txt)}</small></span>`):''}</span></button>`;
-  $('#hwB').onclick=()=>{vib();G.need('base').then(()=>window.PX&&PX.hoySheet())};tick()};
-const tick=()=>{const t=$('#hwT');if(t)t.textContent=G.hm();const hH=$('#hwH');if(hH){const d=new Date(),s=d.getSeconds(),m=d.getMinutes()+s/60,h=(d.getHours()%12)+m/60;hH.setAttribute('transform',`rotate(${h*30} 40 40)`);$('#hwM').setAttribute('transform',`rotate(${m*6} 40 40)`);$('#hwS').setAttribute('transform',`rotate(${s*6} 40 40)`)}
+/* widget grande del inicio: hora (12 o 24 horas), fecha, clima real y frase del día que cambia sola cada día */
+const relojH=d=>{const t=G.hm(d),m=t.match(/^(\d{1,2}):(\d{2})\s*(.*)$/);return m?`${m[1]}<span class="hcol">:</span>${m[2]}${m[3]?`<small>${esc(m[3])}</small>`:''}`:esc(t)};
+const widget=(forzar)=>{const w=$('#hwid');if(!w)return;const an=store.get('gche2-reloj','digital')==='analogico',x=window.PX&&PX.wxResumen?PX.wxResumen():null,d=new Date(),F=window.GX18?GX18.fraseHoy():null;
+  const sig=[an,x&&[x.temp,x.city,x.off,x.carga,x.hum,x.wind,x.max,x.min].join('|'),d.toDateString(),G.h12(),F&&F[1]].join('/');if(!forzar&&sig===wxSig&&w.firstChild)return;wxSig=sig;
+  const wx=!x?'':x.off?`<span class="hwx" data-wxon role="button" tabindex="0">${x.ico}<span><b class="hwx-a">Activar clima</b><small>Usa la ubicación de este dispositivo</small></span></span>`:x.carga?`<span class="hwx">${x.ico}<span><b class="hwx-a">Clima…</b><small>${esc(x.err||'Buscando tu ubicación')}</small></span></span>`:`<span class="hwx" data-wx role="button" tabindex="0">${x.ico}<span><b>${x.temp}°</b><small>${esc(x.txt)} · máxima ${x.max}°, mínima ${x.min}°${x.city?' · '+esc(x.city):''}</small>${x.hum!=null?`<small>Humedad ${x.hum} % · viento ${x.wind} kilómetros por hora</small>`:''}</span></span>`;
+  w.innerHTML=`<div class="hero" data-tut="widget"><div class="hero-l"><button class="hero-t" id="hwB" aria-label="Hora y fecha. Toca para ver el calendario y el pronóstico">${an?relojSVG():''}<span><b class="hclock" id="hwT" data-m="${d.getHours()*60+d.getMinutes()}">${relojH(d)}</b><span class="hdate">${esc(fechaL(d))}</span></span></button>${wx}</div>
+   ${F?`<div class="quote"><span class="qchip">${esc(F[0])}</span><blockquote>«${esc(F[1])}»</blockquote><cite>${esc(F[2])}</cite></div>`:''}</div>`;
+  $('#hwB').onclick=()=>{vib();G.need('base').then(()=>window.PX&&PX.hoySheet())};
+  const wb=w.querySelector('[data-wx]');if(wb)wb.onclick=()=>{vib();window.PX&&PX.wxSheet()};const wo=w.querySelector('[data-wxon]');if(wo)wo.onclick=()=>{vib();G.need('base').then(()=>window.PX&&PX.wxActivar())};tick()};
+const tick=()=>{const d=new Date(),t=$('#hwT');if(t){const m=d.getHours()*60+d.getMinutes();if(+t.dataset.m!==m||t.dataset.f!==String(G.h12())){t.dataset.m=m;t.dataset.f=String(G.h12());t.innerHTML=relojH(d)}}
+  const pm=$('#pmT');if(pm)pm.textContent=G.hm(d);
+  const hH=$('#hwH');if(hH){const s=d.getSeconds(),m=d.getMinutes()+s/60,h=(d.getHours()%12)+m/60;hH.setAttribute('transform',`rotate(${h*30} 40 40)`);$('#hwM').setAttribute('transform',`rotate(${m*6} 40 40)`);$('#hwS').setAttribute('transform',`rotate(${s*6} 40 40)`)}
   const f=$('#gxFoco');if(f)focoTick()};
 const racha=()=>{const A=store.get('gche2-actividad',{});let n=0;const d=new Date();if(!A[iso(d)])d.setDate(d.getDate()-1);for(let k=0;k<400;k++){if(A[iso(d)]){n++;d.setDate(d.getDate()-1)}else break}return n};
 const semana=()=>{const A=store.get('gche2-actividad',{}),out=[];const d=new Date();d.setDate(d.getDate()-6);for(let k=0;k<7;k++){out.push([['D','L','M','M','J','V','S'][d.getDay()],A[iso(d)]||0,k===6]);d.setDate(d.getDate()+1)}return out};
 const extras=()=>{const box=$('#hextra');if(!box)return;const c=store.get('gche2-continuar',{}),cards=[];
-  const conts=[['est','Estudio','#8668ff','<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>'],['ecg','Electrocardiograma','#ff3b30','<path d="M3 12h4l2-5 3 10 3-13 2 8h4"/>']].filter(([k])=>c[k]);
+  const conts=[['est','Estudio','#8668ff','<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>']].filter(([k])=>c[k]);
   if(conts.length)cards.push(`<div class="hx2 glass rise" style="--i:10" data-tut="continuar"><h4>${icon('<path d="M8 5v14l11-7z"/>',16)}Continuar donde te quedaste</h4>${conts.map(([k,t,col,ic])=>`<a class="hx2-r" href="#${esc(c[k].h)}" data-cont="${k}" style="--c:${col}"><span class="gx-ntic">${icon(ic,16)}</span><span><b>${esc(c[k].t||t)}</b><small>${t} · ${esc(hace(c[k].ts))}</small></span>${icon(CHEV,16)}</a>`).join('')}</div>`);
   const n=racha(),S=semana(),mx=Math.max(1,...S.map(x=>x[1]));
   cards.push(`<a class="hx2 glass rise" style="--i:11" href="#estudio-0"><h4>${icon('<path d="M12 3c2 4 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 4 4 0-3 0-5 0-7z"/>',16)}Racha de estudio</h4><div class="hx2-ra"><b>${n}</b><span>${n===1?'día':'días'}${n?' seguidos':''}</span></div><div class="hx2-sem">${S.map(([l,v,hoyD])=>`<span class="${hoyD?'hoy':''}"><i style="height:${Math.round(8+v/mx*36)}px;opacity:${v?1:.25}"></i><small>${l}</small></span>`).join('')}</div></a>`);
-  let tp=0;try{tp=window.KXP&&KXP.pendientes?KXP.pendientes().length:0}catch(e){}
-  if(tp)cards.push(`<a class="hx2 glass rise" style="--i:12" href="#electrocardiograma-practicar-tarjetas"><h4>${icon('<rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v11"/>',16)}Tarjetas por repasar</h4><div class="hx2-ra"><b>${tp}</b><span>de electrocardiograma para hoy</span></div></a>`);
   try{if(window.CX&&CX.vivos&&(CX.modo==='nube'||CX.modo==='local')){const np=CX.vivos().length,u=store.get('gche2-ultresp',0),oc=store.get('gche2-resp-oculto',0);
     if(np&&(!u||Date.now()-u>7*864e5)&&Date.now()-oc>7*864e5)cards.push(`<div class="hx2 glass rise hx2-warn" style="--i:13"><h4>${icon('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',16)}Respalda tus pacientes</h4><p>${u?'Tu último respaldo tiene más de una semana.':'Aún no descargas un respaldo de tus pacientes.'}</p><div class="cx-row"><button class="cxb sm" data-gx="respaldo">Respaldar</button><button class="cxb gris sm" data-gx="respOculta">Recordar en una semana</button></div></div>`)}}catch(e){}
   box.innerHTML=`<div class="hx2g">${cards.join('')}</div>`};
@@ -269,7 +267,6 @@ const infoMods=()=>{const set=(id,t)=>{const e=document.querySelector(`[data-min
   try{if(window.CX){if(CX.modo==='login')set('consultas','Inicia sesión para ver tus pacientes');else if(CX.modo==='nube'||CX.modo==='local'){const hoy=iso(new Date()),n=CX.col('citas').filter(c=>c.fecha===hoy&&c.estado!=='cancelada').length;set('consultas',n?`${n} ${n===1?'cita':'citas'} hoy`:'Sin citas hoy')}}}catch(e){}
   try{if(window.MXD)set('medicamentos',`${Object.keys(MXD.FICHAS||{}).length} fichas verificadas`)}catch(e){}
   try{let s=null;if(window.EX&&EX.siguiente)s=EX.siguiente();const L=Object.keys(window.SXTEMAS||{}).length;set('estudio',s?`Sigue: ${s.titulo}`:L?`${L} temas listos`:'')}catch(e){}
-  try{if(window.KX&&KX.progreso){const p=KX.progreso();set('electrocardiograma',`Avance del curso: ${Math.round(p.pct||0)} %`)}}catch(e){}
   try{if(window.HXD)set('herramientas',`${HXD.T.length} escalas y calculadoras`)}catch(e){}};
 const inicio=()=>{widget(true);extras();infoMods();if(EDIT)editMods(true,true)};
 addEventListener('gx-cargado',e=>{if(e.detail==='base')G.renderPanel();if($('#v-home').classList.contains('on')){infoMods();extras();widget()}});
@@ -299,7 +296,7 @@ addEventListener('pointerup',finDR,true);addEventListener('pointercancel',()=>{i
 addEventListener('hashchange',()=>{if(EDIT)editMods(false,true)});
 
 /* ---------- Continuar donde te quedaste: se guarda el punto exacto ---------- */
-const kindDe=h=>/^estudio-1-\d+-\d+-\d+$/.test(h)?'est':/^electrocardiograma-./.test(h)?'ecg':null;
+const kindDe=h=>/^estudio-1-\d+-\d+-\d+$/.test(h)?'est':null;
 let pend=null,sT=0;
 const guardaPos=()=>{const h=location.hash.slice(1),k=kindDe(h);if(!k)return;const c=store.get('gche2-continuar',{}),t=document.querySelector('#v-page h1');c[k]={h,y:Math.round(scrollY),t:t?t.textContent.trim().slice(0,90):'',ts:Date.now()};store.set('gche2-continuar',c)};
 addEventListener('scroll',()=>{const n=Date.now();if(n-sT>700){sT=n;setTimeout(guardaPos,720)}},{passive:true});

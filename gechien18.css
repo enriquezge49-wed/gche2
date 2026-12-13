@@ -149,3 +149,4 @@
 .chip.on,.chip:hover{box-shadow:0 8px 18px -10px color-mix(in srgb,var(--blue) 80%,transparent)}
 .mhead .ed{background:color-mix(in srgb,var(--blue) 11%,var(--ctrl))}
 @media(prefers-reduced-motion:reduce){.g18-del .g18-lid,.g18-del .g18-hoja,.g18-del i,.hclock .hcol{animation:none}}
+.g18-vista{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99;padding:5px 12px;border-radius:980px;background:#ff9500;color:#fff;font-size:12px;font-weight:700;pointer-events:none;box-shadow:0 6px 16px -8px rgba(0,0,0,.4)}

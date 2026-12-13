@@ -113,5 +113,7 @@ const abreEKG=async()=>{vib();let inst=null;
 document.addEventListener('click',e=>{const a=e.target.closest('[data-ekg]');if(a){e.preventDefault();e.stopPropagation();G.closeSides&&G.closeSides();abreEKG();return}
   if(e.target.closest('[data-g18x]'))setTimeout(closeSheet,60)});
 
+/* vista previa fuera de la app publicada: una etiqueta lo recuerda */
+if(location.hostname!=='enriquezge49-wed.github.io'&&!/^(localhost|127\.)/.test(location.hostname)){const v=document.createElement('div');v.className='g18-vista';v.textContent='Vista previa 1.18.0 · no es tu app; los datos se quedan aquí';document.body.appendChild(v)}
 window.GX18={FRASES,fraseHoy,mini,eliminando,abreEKG,segTodo};
 })();

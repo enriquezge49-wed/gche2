@@ -9,3 +9,5 @@ window.GCHE2_FIREBASE = {
   messagingSenderId: "503974280779",
   appId: "1:503974280779:web:a87fa4466a5c251fd7d7ce"
 };
+/* fuera de la app publicada (por ejemplo, una vista previa) no se conecta a la cuenta: los datos se quedan solo en esa página */
+if (location.hostname !== 'enriquezge49-wed.github.io') window.GCHE2_FIREBASE = null;

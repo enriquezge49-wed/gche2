@@ -57,6 +57,8 @@ const crumbs=a=>`<nav class="crumbs rise" aria-label="Ruta"><a href="#inicio">In
 const head=(t,s)=>`<div class="phead"><div><h1 class="rise" style="--i:1">${esc(t)}</h1><p class="lead rise" style="--i:2">${s}</p></div></div>`;
 const owns=h=>/^estudio-[125](-|$)/.test(h);
 const show=(h,el)=>{EL=el;H=h;if(window.SX)SX.cur=null;el.style.cssText='--c:'+COL;const p=h.split('-').slice(1).map(Number);
+  if(h==='estudio-1-e')return semEditar();
+  if(/^estudio-1-s-/.test(h))return semMateria(h.slice(12));
   if(p[0]===1){if(p.length===1)materias();else if(p.length===3)materia(p[1],p[2]);else tema(p[1],p[2],p[3])}
   else if(p[0]===5)guias();
   else{if(p.length===1)cursos();else curso(p[1])}};
@@ -65,17 +67,75 @@ const show=(h,el)=>{EL=el;H=h;if(window.SX)SX.cur=null;el.style.cssText='--c:'+C
 const listosRows=()=>{const r=[];A.forEach(([a,ms],i)=>ms.forEach((m,j)=>m[2].forEach((t,k)=>{const T=(window.SXTEMAS||{})[`${slug(m[0])}-${k+1}`];if(T)r.push(`<a class="sx-row" href="#estudio-1-${i}-${j}-${k}"><span class="n">${k+1}</span><span class="tx"><b>${esc(T.titulo)}</b><small>${esc(m[0])} · resumen, ${T.preguntas.length} preguntas y audio</small></span></a>`)})));return r};
 /* Mis materias: dos botones grandes arriba (Listos para estudiar y Todas las materias); en Todas, las áreas del ENARM como pestañas */
 let MATV=null,MATA=0;
-const materias=()=>{const L=listosRows();if(!MATV)MATV=store.get('gche2-matv',L.length?'listos':'todas');
+const materias=()=>{const L=listosRows(),SM=sem();if(!MATV)MATV=store.get('gche2-matv',SM.m.length||SM.p.length?'sem':L.length?'listos':'todas');if(MATV==='sem')return semVista(L);
   const listoDe=(m)=>m[2].filter((_,k)=>(window.SXTEMAS||{})[`${slug(m[0])}-${k+1}`]).length;
   const anillo=(n,t)=>{const r=15,c=2*Math.PI*r,pct=t?n/t:0;return `<svg class="sx-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="${r}" fill="none" stroke="var(--ctrl)" stroke-width="4.5"/><circle cx="20" cy="20" r="${r}" fill="none" stroke="var(--c)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}" transform="rotate(-90 20 20)"/></svg>`};
   const [an,ms]=A[MATA]||A[0];
   EL.innerHTML=`<div class="cx">${crumbs([['Mis materias']])}${head('Mis materias',`${nM} materias y ${nT} temas del ${LIB}, por áreas del ENARM (Examen Nacional de Aspirantes a Residencias Médicas).`)}
-  <div class="sx-big rise" style="--i:3" role="tablist" data-tut="sx-botones"><button data-mv="listos" class="${MATV==='listos'?'on':''}"><b>Listos para estudiar</b><small>${L.length} ${L.length===1?'tema':'temas'} con resumen, preguntas y audio</small></button><button data-mv="todas" class="${MATV==='todas'?'on':''}"><b>Todas las materias</b><small>${A.length} áreas · ${nM} materias</small></button></div>
+  ${bigs(L)}
   ${MATV==='listos'?(L.length?`<section class="sx-area glass rise" style="--i:4"><div class="sx-list">${L.join('')}</div></section>`:`<p class="sx-hint">Todavía no hay temas listos. Se van agregando conforme los estudias.</p>`)
    :`<div class="sx-areas rise" style="--i:4" data-tut="sx-areas">${A.map(([a],i)=>`<button data-ma="${i}" class="${i===MATA?'on':''}">${esc(a)}</button>`).join('')}</div>
    <div class="sx-mats">${ms.map((m,j)=>{const n=listoDe(m);return `<a class="sx-mat glass rise" style="--i:${Math.min(j,12)+5}" href="#estudio-1-${MATA}-${j}">${anillo(n,m[2].length)}<span><b>${esc(m[0])}</b><small>${m[2].length} temas${n?` · ${n} ${n===1?'listo':'listos'}`:''}</small></span></a>`}).join('')}</div>`}</div>`;
-  EL.querySelector('.sx-big').onclick=e=>{const b=e.target.closest('[data-mv]');if(!b)return;MATV=b.dataset.mv;store.set('gche2-matv',MATV);G.vib&&G.vib();materias()};
+  bindBigs();
   const ar=EL.querySelector('.sx-areas');if(ar)ar.onclick=e=>{const b=e.target.closest('[data-ma]');if(!b)return;MATA=+b.dataset.ma;G.vib&&G.vib();materias()}};
+/* Mis materias del semestre (1.18.1): materias de la app elegidas y materias de la escuela con otro nombre que agrupan materias o temas de la app */
+const SEMK='mis-materias';
+const sem=()=>{let o=null;if(enCuenta()){const d=CX.col('estudio').find(x=>x.id===SEMK);if(d&&d.d)try{o=JSON.parse(d.d)}catch(e){}}if(!o)o=store.get('gche2-semestre',null);o=o||{};return{m:Array.isArray(o.m)?o.m:[],p:Array.isArray(o.p)?o.p:[]}};
+const semGuarda=o=>{store.set('gche2-semestre',o);if(enCuenta())CX.guarda('estudio',{id:SEMK,d:JSON.stringify(o),act:Date.now()})};
+const matRef=k=>{const [a,j]=k.split('-').map(Number);const m=A[a]&&A[a][1][j];return m?{a,j,m}:null};
+const semTemas=P=>{const out=[],ya=new Set();(P.r||[]).forEach(r=>{const x=r.split('-').map(Number);const m=A[x[0]]&&A[x[0]][1][x[1]];if(!m)return;
+  const ks=x.length===3?[x[2]]:m[2].map((_,k)=>k);ks.forEach(k=>{const id=`${x[0]}-${x[1]}-${k}`;if(m[2][k]&&!ya.has(id)){ya.add(id);out.push({a:x[0],j:x[1],k,m,t:m[2][k]})}})});return out};
+const SCOL=['#8668ff','#0071e3','#03aa49','#ed6300','#ff3b30','#30b0c7','#ff6482','#c27c00'];
+const bigs=L=>{const SM=sem(),n=SM.m.length+SM.p.length;return `<div class="sx-big sx-big3 rise" style="--i:3" role="tablist" data-tut="sx-botones"><button data-mv="sem" class="${MATV==='sem'?'on':''}"><b>Mi semestre</b><small>${n?`${n} ${n===1?'materia':'materias'} elegidas`:'Elige tus materias'}</small></button><button data-mv="listos" class="${MATV==='listos'?'on':''}"><b>Listos para estudiar</b><small>${L.length} ${L.length===1?'tema':'temas'} con resumen, preguntas y audio</small></button><button data-mv="todas" class="${MATV==='todas'?'on':''}"><b>Ver todas</b><small>${A.length} áreas · ${nM} materias</small></button></div>`};
+const bindBigs=()=>{EL.querySelector('.sx-big').onclick=e=>{const b=e.target.closest('[data-mv]');if(!b)return;MATV=b.dataset.mv;store.set('gche2-matv',MATV);G.vib&&G.vib();materias()}};
+const semVista=L=>{const SM=sem();
+  const tarj=(t,sub,href,col,i,n,tot)=>`<a class="sx-mat glass rise" style="--i:${Math.min(i,12)+5};--c:${col}" href="#${href}"><svg class="sx-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="var(--ctrl)" stroke-width="4.5"/><circle cx="20" cy="20" r="15" fill="none" stroke="${col}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="${94.2*(1-(tot?n/tot:0))}" transform="rotate(-90 20 20)"/></svg><span><b>${esc(t)}</b><small>${esc(sub)}</small></span></a>`;
+  const listo=(m,k)=>!!(window.SXTEMAS||{})[`${slug(m[0])}-${k+1}`];
+  const props=SM.p.map((P,i)=>{const ts=semTemas(P),n=ts.filter(x=>listo(x.m,x.k)).length;return tarj(P.n,`${ts.length} temas${n?` · ${n} ${n===1?'listo':'listos'}`:''} · de tu escuela`,'estudio-1-s-'+P.id,P.c||COL,i,n,ts.length)});
+  const apps=SM.m.map(matRef).filter(Boolean).map((r,i)=>{const n=r.m[2].filter((_,k)=>listo(r.m,k)).length;return tarj(r.m[0],`${r.m[2].length} temas${n?` · ${n} ${n===1?'listo':'listos'}`:''}`,`estudio-1-${r.a}-${r.j}`,COL,i+props.length,n,r.m[2].length)});
+  EL.innerHTML=`<div class="cx">${crumbs([['Mis materias']])}${head('Mis materias','Las materias de tu semestre. Las demás están en Ver todas.')}${bigs(L)}
+  ${props.length+apps.length?`<div class="sx-mats">${props.join('')}${apps.join('')}</div>`:`<div class="sx-vacia glass rise" style="--i:4"><b>Todavía no eliges tus materias</b><p>Elige las de la lista de la app y crea las de tu escuela que tengan otro nombre (por ejemplo, «Clínica de Medicina Interna I» con Cardiología y Neumología).</p></div>`}
+  <div class="cx-row" style="margin-top:16px"><a class="cxb" href="#estudio-1-e">${icon('<path d="M4 20h4L19 9l-4-4L4 16z"/>',16)}${props.length+apps.length?'Editar mis materias':'Elegir mis materias'}</a></div></div>`;
+  bindBigs()};
+/* página para elegir y crear */
+const semEditar=()=>{const SM=sem();const on=new Set(SM.m);
+  EL.innerHTML=`<div class="cx">${crumbs([['Mis materias','estudio-1'],['Mi semestre']])}${head('Mi semestre','Toca las materias que llevas este semestre. Si en tu escuela una materia se llama distinto, créala y elige qué materias o temas de la app entran ahí.')}
+  <section class="sx-area glass rise" style="--i:3"><h3>Materias de tu escuela <small>con otro nombre</small></h3>
+   <div class="sx-list sx-props">${SM.p.length?SM.p.map(P=>`<div class="sx-row"><span class="n" style="background:${P.c||COL};color:#fff">${esc((P.n||'?').charAt(0).toUpperCase())}</span><span class="tx"><b>${esc(P.n)}</b><small>${semTemas(P).length} temas</small></span><button class="cxb gris sm" data-pe="${P.id}">Editar</button><button class="cxb gris sm" data-pd="${P.id}">Quitar</button></div>`).join(''):'<p class="sx-hint" style="margin:6px 0">Aún no creas ninguna.</p>'}</div>
+   <div class="cx-row"><button class="cxb" id="semNueva">${icon('<path d="M12 5v14M5 12h14"/>',16)}Crear materia de mi escuela</button></div></section>
+  ${A.map(([an,ms],i)=>`<section class="sx-area glass rise" style="--i:${Math.min(i,8)+4}"><h3>${esc(an)} <small>${ms.filter((_,j)=>on.has(i+'-'+j)).length} de ${ms.length}</small></h3><div class="sx-chips">${ms.map((m,j)=>`<button class="sx-chip sx-pick${on.has(i+'-'+j)?' on':''}" data-mk="${i}-${j}">${on.has(i+'-'+j)?'✓ ':''}${esc(m[0])}</button>`).join('')}</div></section>`).join('')}
+  <div class="cx-row" style="margin-top:6px"><a class="cxb" href="#estudio-1">Listo</a></div></div>`;
+  EL.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{const o=sem(),k=b.dataset.mk;o.m=o.m.includes(k)?o.m.filter(x=>x!==k):[...o.m,k];semGuarda(o);vib();const y=scrollY;MATV='sem';store.set('gche2-matv','sem');semEditar();scrollTo({top:y,behavior:'auto'})});
+  EL.querySelector('#semNueva').onclick=()=>semForm(null);
+  EL.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>semForm(sem().p.find(x=>x.id===b.dataset.pe)));
+  EL.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const o=sem(),P=o.p.find(x=>x.id===b.dataset.pd);if(!P)return;const fn=()=>{const q=sem();q.p=q.p.filter(x=>x.id!==P.id);semGuarda(q);semEditar()};
+    const row=b.closest('.sx-row');if(G.eliminando)G.eliminando(row,fn,'Quitando '+P.n+'…');else fn()})};
+/* hoja para crear o editar una materia de la escuela */
+const semForm=P0=>{const P=P0?JSON.parse(JSON.stringify(P0)):{id:Date.now().toString(36),n:'',c:SCOL[sem().p.length%SCOL.length],r:[]};
+  const nombreR=r=>{const x=r.split('-').map(Number),m=A[x[0]]&&A[x[0]][1][x[1]];if(!m)return'';return x.length===3?`${m[2][x[2]]?m[2][x[2]][0]:''} (${m[0]})`:`${m[0]} completa`};
+  const draw=()=>{document.getElementById('spSel').innerHTML=P.r.length?P.r.map(r=>`<button class="sx-chip on" data-pr="${r}">${esc(nombreR(r))} <i>✕</i></button>`).join(''):'<p class="hint" style="margin:0">Busca abajo y toca para agregar.</p>';
+    document.getElementById('spN').textContent=semTemas(P).length+' temas'};
+  const busca=q=>{q=norm(q.trim());const out=[];if(q.length<2){document.getElementById('spRes').innerHTML='<p class="hint">Escribe al menos 2 letras: el nombre de una materia (Cardiología) o de un tema (asma).</p>';return}
+    A.forEach(([an,ms],i)=>ms.forEach((m,j)=>{if(norm(m[0]).includes(q))out.push([`${i}-${j}`,`${m[0]}`,'Materia completa · '+m[2].length+' temas']);m[2].forEach((t,k)=>{if(norm(t[0]).includes(q))out.push([`${i}-${j}-${k}`,t[0],m[0]])})}));
+    document.getElementById('spRes').innerHTML=out.slice(0,30).map(([r,t,sub])=>`<button class="sx-row" data-pa="${r}"><span class="tx"><b>${esc(t)}</b><small>${esc(sub)}</small></span><span class="sx-add">${P.r.includes(r)?'✓':'+'}</span></button>`).join('')||'<p class="hint">Sin resultados.</p>'};
+  G.openSheet(P0?'Editar materia':'Materia de mi escuela',`<div class="cx"><div class="fx"><div class="fw full"><label for="spNom" class="req">Nombre como aparece en tu escuela</label><input id="spNom" value="${esc(P.n)}" placeholder="Por ejemplo: Clínica de Medicina Interna I" autocomplete="off"></div>
+    <div class="fw full"><span class="lab">Color</span><div class="opts">${SCOL.map(c=>`<button type="button" class="chip sp-col${P.c===c?' on':''}" data-pc="${c}" style="--k:${c}" aria-label="Color"><i style="background:${c}"></i></button>`).join('')}</div></div></div>
+    <p class="lab" style="margin:16px 0 6px">Lo que entra en esta materia <small id="spN"></small></p><div class="sx-chips" id="spSel"></div>
+    <div class="fw full" style="margin-top:14px"><label for="spQ">Buscar materias o temas de la app</label><input id="spQ" type="search" autocomplete="off" placeholder="Cardiología, asma, embarazo…"></div><div class="sx-list sp-res" id="spRes"></div>
+    <div class="cx-row"><button class="cxb" id="spOk">Guardar</button></div></div>`);
+  draw();busca('');const q=document.getElementById('spQ');q.oninput=()=>busca(q.value);
+  document.getElementById('spRes').onclick=e=>{const b=e.target.closest('[data-pa]');if(!b)return;const r=b.dataset.pa;P.r=P.r.includes(r)?P.r.filter(x=>x!==r):[...P.r,r];vib();draw();busca(q.value)};
+  document.getElementById('spSel').onclick=e=>{const b=e.target.closest('[data-pr]');if(!b)return;P.r=P.r.filter(x=>x!==b.dataset.pr);draw();busca(q.value)};
+  document.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{P.c=b.dataset.pc;document.querySelectorAll('[data-pc]').forEach(x=>x.classList.toggle('on',x===b))});
+  document.getElementById('spOk').onclick=()=>{P.n=document.getElementById('spNom').value.trim();if(!P.n){toast('Escribe el nombre de la materia');return}if(!P.r.length){toast('Agrega al menos una materia o un tema');return}
+    const o=sem();o.p=P0?o.p.map(x=>x.id===P.id?P:x):[...o.p,P];semGuarda(o);G.closeSheet();toast(P0?'Materia actualizada':'Materia creada');vib('ok');MATV='sem';store.set('gche2-matv','sem');
+    if(/^estudio-1-s-/.test(location.hash.slice(1)))semMateria(P.id);else semEditar()}};
+/* una materia de la escuela: sus temas, que llevan a los de la app */
+const semMateria=id=>{const P=sem().p.find(x=>x.id===id);if(!P){G.go('estudio-1');return}const ts=semTemas(P);
+  EL.innerHTML=`<div class="cx" style="--c:${P.c||COL}">${crumbs([['Mis materias','estudio-1'],[P.n]])}${head(P.n,`${ts.length} temas de la app agrupados como en tu escuela.`)}
+  <div class="cx-row"><button class="cxb gris sm" id="spEd">Editar materia</button></div>
+  <div class="sx-list glass rise" style="--i:3;margin-top:12px">${ts.map((x,i)=>{const T=TM()[clave(x.m,x.k)];return `<a class="sx-row" href="#estudio-1-${x.a}-${x.j}-${x.k}"><span class="n">${i+1}</span><span class="tx"><b>${esc(T&&T.titulo||x.t[0])}</b><small>${esc(x.m[0])} · ${T?'Listo para estudiar':'Resumen pendiente'}</small></span></a>`}).join('')}</div></div>`;
+  EL.querySelector('#spEd').onclick=()=>semForm(P)};
 const nota=(m,t)=>`nota-${slug(m[0])}-${t+1}`;
 const enCuenta=()=>window.CX&&(CX.modo==='nube'||CX.modo==='local');
 const leeNota=id=>{if(enCuenta()){const o=CX.col('estudio').find(x=>x.id===id);return o?o.texto:''}return (store.get('gche2-notas',{})[id]||{}).texto||''};

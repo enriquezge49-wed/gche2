@@ -1,4 +1,4 @@
-/* GCHE2 · Vacunas: esquema mexicano del Programa de Vacunación Universal, calculadora con esquemas atrasados (Herramientas)
+/* GCHE2 · Vacunas: esquema mexicano del Programa de Vacunación Universal, cartilla por grupo (Herramientas; desde 1.18.1 sin calculadora de atrasados)
    y registro de dosis en el expediente.
    Fuentes: Secretaría de Salud, Centro Nacional para la Salud de la Infancia y la Adolescencia. Programa de Vacunación Universal,
    Lineamientos Generales 2026. Consejo de Salubridad General. Protocolo Nacional de Atención Médica: Vacunación a lo largo de la vida, 2026.
@@ -99,55 +99,45 @@ const itemHTML=x=>{const [l,c]=ESTT[x.est]||ESTT.info;return `<div class="vx-it"
 const grupos=(L)=>{const g=k=>L.filter(x=>x.est===k);const sec=(t,a)=>a.length?`<p class="lbl" style="margin-top:18px">${t}</p><div class="cx-card glass vx-list">${a.map(itemHTML).join('')}</div>`:'';
   return sec('Toca hoy',g('hoy'))+sec('Revisar',g('consulta'))+sec('Próximas',g('prox').sort((a,b)=>(a.f||0)-(b.f||0)))+sec('Completas',g('ok'))+sec('Ya no aplican por edad',g('no'))+sec('Notas',g('info'))};
 const tog=(k,t)=>`<label class="vx-tg"><input type="checkbox" data-o="${k}"${S.o[k]?' checked':''}><span>${t}</span></label>`;
-const calc=(el,p)=>{const g=p[0],paso=p[1];
-  if(!g||!GR.some(x=>x[0]===g)){el.innerHTML=`<div class="cx kz">${head('','Esquema del Programa de Vacunación Universal 2026. Elige para quién es; no usa datos del expediente.')}
-    <p class="kz-q">¿Para quién es?</p><div class="kz-list">${GR.map(([k,t,s,ic])=>`<a class="kz-opt" href="#herramientas-vacunas-${k}"><i class="kz-ico vx-ic">${icon(ic,26)}</i><span><b>${esc(t)}</b><small>${esc(s)}</small></span></a>`).join('')}</div>${fuenteHTML}</div>`;return}
-  if(S.g!==g){S.g=g;S.ap={};S.ck={};S.o={}}
-  const tit=GR.find(x=>x[0]===g)[1],h=hoyD();
-  if(g==='ninos'){const fn=D0(S.fn);
-    if(paso!=='res'||!fn||fn>h){el.innerHTML=`<div class="cx kz">${head(tit,'Escribe la fecha de nacimiento y marca las vacunas que ya tiene, según su cartilla.')}
-      <p class="kz-q">¿Cuándo nació?</p><input type="date" id="vxFn" class="vx-date" value="${esc(S.fn)}" max="${iso(h)}" aria-label="Fecha de nacimiento"><p class="hint" id="vxEd"></p>
-      <p class="kz-q" style="font-size:24px">¿Qué vacunas ya tiene?</p><p class="hint">Marca las dosis de la cartilla. La fecha es opcional; si la escribes, se respetan los intervalos mínimos.</p>
-      <div class="vx-ap">${NINOS.map(v=>`<div class="cx-card glass vx-v"><b>${esc(v.n)}</b><small>${esc(v.prev)}</small>${(v.esp==='flu'?[{t:'Alguna dosis previa'}]:v.dosis).map((d,i)=>`<div class="vx-d"><label class="vx-tg"><input type="checkbox" data-v="${v.id}" data-i="${i}"${(S.ck||{})[v.id+'-'+i]!==undefined?' checked':''}><span>${esc(d.t)}</span></label><input type="date" data-vf="${v.id}" data-i="${i}" value="${esc((S.ck||{})[v.id+'-'+i]||'')}" max="${iso(h)}" aria-label="Fecha de ${esc(v.n)} ${esc(d.t)}"></div>`).join('')}</div>`).join('')}</div>
-      <button class="cxb kz-next" id="vxGo">Ver qué le toca</button></div>`;
-      const ed=()=>{const f=D0($('#vxFn').value);$('#vxEd').textContent=f&&f<=h?'Edad: '+edadTxt(f,h):''};$('#vxFn').oninput=()=>{S.fn=$('#vxFn').value;ed()};ed();
-      const leer=()=>{const ck={},ap={};el.querySelectorAll('[data-v]').forEach(c=>{if(!c.checked)return;const f=el.querySelector(`[data-vf="${c.dataset.v}"][data-i="${c.dataset.i}"]`).value||'';ck[c.dataset.v+'-'+c.dataset.i]=f;(ap[c.dataset.v]=ap[c.dataset.v]||[]).push(f)});S.ck=ck;S.ap=ap};
-      el.querySelectorAll('[data-vf]').forEach(i=>i.oninput=()=>{const c=el.querySelector(`[data-v="${i.dataset.vf}"][data-i="${i.dataset.i}"]`);if(i.value)c.checked=true;leer()});
-      el.querySelectorAll('[data-v]').forEach(c=>c.onchange=leer);
-      $('#vxGo').onclick=()=>{leer();const f=D0(S.fn);if(!f||f>h){toast('Escribe la fecha de nacimiento');$('#vxFn').focus();return}if(meses(f,h)>=120){toast('Tiene 10 años o más: usa Adolescentes');G.go('herramientas-vacunas-adol');return}G.go('herramientas-vacunas-ninos-res')};return}
-    const L=planNinos(fn,h,S.ap);
-    el.innerHTML=`<div class="cx kz">${head(tit,`Nació el ${esc(fL(fn))} · tiene ${esc(edadTxt(fn,h))}.`)}<div class="kz-sum"><a href="#herramientas-vacunas-ninos">Cambiar datos<i>Editar</i></a><a href="#herramientas-vacunas">Otro grupo<i>Cambiar</i></a></div>${grupos(L)}
-      <p class="hint">Varicela: una dosis al año de edad en guarderías o estancias infantiles, según disponibilidad estatal; no es parte del esquema básico.</p>${fuenteHTML}</div>`;return}
-  if(g==='emb'){const sdg=parseFloat(String(S.sdg).replace(',','.'));
-    if(paso!=='res'||!(sdg>=4&&sdg<=42)){el.innerHTML=`<div class="cx kz">${head(tit,'Escribe las semanas de gestación de hoy y lo que ya tiene en este embarazo.')}
-      <p class="kz-q">¿Cuántas semanas tiene?</p><div class="kz-kg"><button id="vxMn" aria-label="Una semana menos">−</button><div><input id="vxSdg" inputmode="decimal" placeholder="0" value="${esc(S.sdg)}" aria-label="Semanas de gestación"><span>semanas</span></div><button id="vxMs" aria-label="Una semana más">+</button></div>
-      <p class="kz-q" style="font-size:24px">¿Qué ya tiene?</p><div class="cx-card glass vx-v">${tog('tdpa','Tdpa en este embarazo')}${tog('flu','Influenza en esta temporada')}${tog('vsr','Virus sincitial respiratorio en este embarazo')}
-      <label class="vx-l">Esquema de Td antes del embarazo<select data-s="td"><option value="">Incompleto o sin comprobante</option><option value="completo"${S.o.td==='completo'?' selected':''}>Completo</option></select></label>
-      <label class="vx-l">Última dosis de COVID-19 (opcional)<input type="date" data-s="covid" value="${esc(S.o.covid||'')}" max="${iso(h)}"></label></div>
-      <button class="cxb kz-next" id="vxGo">Ver qué le toca</button></div>`;
-      const set=v=>{v=Math.max(4,Math.min(42,Math.round(v)));S.sdg=String(v);$('#vxSdg').value=S.sdg};
-      $('#vxMn').onclick=()=>set((parseFloat(S.sdg)||20)-1);$('#vxMs').onclick=()=>set((parseFloat(S.sdg)||19)+1);$('#vxSdg').oninput=e=>S.sdg=e.target.value;
-      bindO(el);$('#vxGo').onclick=()=>{const v=parseFloat(String(S.sdg).replace(',','.'));if(!(v>=4&&v<=42)){toast('Escribe semanas entre 4 y 42');return}G.go('herramientas-vacunas-emb-res')};return}
-    const r=planEmb(sdg,S.o,h);
-    el.innerHTML=`<div class="cx kz">${head(tit,`${esc(String(sdg))} semanas hoy · fecha probable de parto ${esc(fL(r.fpp))}.`)}<div class="kz-sum"><a href="#herramientas-vacunas-emb">Cambiar datos<i>Editar</i></a><a href="#herramientas-vacunas">Otro grupo<i>Cambiar</i></a></div>${grupos(r.L)}<p class="hint">Temporada invernal: de octubre a marzo. La fecha probable de parto se calcula sumando las semanas que faltan para la 40.</p>${fuenteHTML}</div>`;return}
-  /* adolescentes y adultos */
-  const rango={adol:[10,19],adulto:[20,59],mayor:[60,120]}[g];
-  if(paso!=='res'){el.innerHTML=`<div class="cx kz">${head(tit,'Escribe la edad y marca lo que ya tiene según su cartilla.')}
-    <p class="kz-q">¿Qué edad tiene?</p><div class="kz-kg"><button id="vxMn" aria-label="Un año menos">−</button><div><input id="vxEdad" inputmode="numeric" placeholder="0" value="${esc(S.o.edad||'')}" aria-label="Edad en años"><span>años</span></div><button id="vxMs" aria-label="Un año más">+</button></div>
-    <div class="cx-card glass vx-v"><label class="vx-l">Sexo<select data-s="sexo"><option value="">Sin especificar</option><option${S.o.sexo==='Mujer'?' selected':''}>Mujer</option><option${S.o.sexo==='Hombre'?' selected':''}>Hombre</option></select></label>
-    <label class="vx-l">Esquema de Td<select data-s="td"><option value="">Incompleto o sin comprobante</option><option value="completo"${S.o.td==='completo'?' selected':''}>Completo</option></select></label>
-    <label class="vx-l">Última dosis de Td (opcional)<input type="date" data-s="tdF" value="${esc(S.o.tdF||'')}" max="${iso(h)}"></label>
-    ${g!=='mayor'?`<label class="vx-l">Dosis previas de SRP o SR<select data-s="srp"><option value="0">Ninguna o sin comprobante</option><option value="1"${S.o.srp==='1'?' selected':''}>Una</option><option value="2"${S.o.srp==='2'?' selected':''}>Dos</option></select></label>`:''}
-    ${tog('hepb','Ya tiene esquema de hepatitis B')}${g==='adol'?tog('vph','Ya tiene virus del papiloma humano'):''}${tog('comorb','Tiene comorbilidad (diabetes, enfermedad cardiaca, pulmonar o renal crónica, inmunosupresión, obesidad)')}
-    ${g!=='mayor'?tog('vih','Vive con VIH'):''}${g!=='adol'?tog('riesgoHB','Grupo de riesgo para hepatitis B (personal de salud, enfermedad hepática o renal crónica, conductas de riesgo)'):''}${g!=='adol'?tog('dialisis','En diálisis'):''}${g==='mayor'?tog('neumo60','Ya recibió neumocócica a partir de los 60 años'):''}
-    <label class="vx-l">Última dosis de COVID-19 (opcional)<input type="date" data-s="covid" value="${esc(S.o.covid||'')}" max="${iso(h)}"></label></div>
-    <button class="cxb kz-next" id="vxGo">Ver qué le toca</button></div>`;
-    const set=v=>{v=Math.max(rango[0],Math.min(rango[1],Math.round(v)));S.o.edad=String(v);$('#vxEdad').value=S.o.edad};
-    $('#vxMn').onclick=()=>set((+S.o.edad||rango[0]+1)-1);$('#vxMs').onclick=()=>set((+S.o.edad||rango[0]-1)+1);$('#vxEdad').oninput=e=>S.o.edad=e.target.value;
-    bindO(el);$('#vxGo').onclick=()=>{const e=+S.o.edad;if(!(e>=rango[0]&&e<=rango[1])){toast(`Escribe una edad de ${rango[0]} a ${rango[1]===120?'más':rango[1]} años`);return}G.go(`herramientas-vacunas-${g}-res`)};return}
-  const edad=+S.o.edad;if(!(edad>=rango[0]&&edad<=rango[1])){G.go('herramientas-vacunas-'+g);return}
-  const L=planMayores(edad,S.o,h);
-  el.innerHTML=`<div class="cx kz">${head(tit,`${edad} años.`)}<div class="kz-sum"><a href="#herramientas-vacunas-${g}">Cambiar datos<i>Editar</i></a><a href="#herramientas-vacunas">Otro grupo<i>Cambiar</i></a></div>${L.length?grupos(L):'<div class="cx-card glass"><p class="cx-empty">Con los datos marcados no le toca ninguna vacuna del esquema por ahora.</p></div>'}${fuenteHTML}</div>`};
+/* ---------- interfaz: cartilla por grupo (Herramientas › Vacunas), desde 1.18.1; la calculadora de atrasados se quitó ---------- */
+const edadR=r=>{if(!r)return'';if(r.d===0)return'Al nacer';if(r.d)return `${r.d} días`;if(r.w)return `${r.w} semanas`;if(r.m)return r.m===1?'1 mes':`${r.m} meses`;if(r.y)return r.y===1?'1 año':`${r.y} años`;return''};
+/* cada fila: [vacuna, enfermedad que previene, dosis y edad o momento, vía y notas] */
+const CART={
+ ninos:NINOS.map(v=>[v.n,v.prev,v.esp==='flu'?[['De 6 a 59 meses','Temporada invernal (octubre a marzo): sin vacunación previa, 2 dosis con 4 semanas de intervalo; después, una dosis cada año']]:v.dosis.map(d=>[d.t,edadR(d.rec)]),v.via,v.nota]),
+ adol:[['Virus del papiloma humano','Cáncer cervicouterino y otros cánceres por el virus',[['Dosis única','5.º de primaria o a los 11 años si no va a la escuela'],['Rescate','Dosis única en niñas de 12 a 16 años no vacunadas'],['Personas que viven con el virus de la inmunodeficiencia humana','3 dosis (0, 2 y 6 meses), de 11 a 49 años']],'',''],
+  ['Hepatitis B','Hepatitis B',[['Sin vacunación previa','3 dosis de 10 microgramos (0, 1 y 6 meses) o 2 dosis de 20 microgramos (0 y 1 mes)']],'Intramuscular','En diálisis: 40 microgramos a los 0, 1 y 6 meses.'],
+  ['Td (tétanos y difteria)','Tétanos y difteria',[['Desde los 15 años','Esquema incompleto o sin comprobante: 3 dosis (0, 1 y 12 meses)'],['Refuerzo','Cada 10 años']],'',''],
+  ['Doble viral (SR) o triple viral (SRP)','Sarampión y rubéola (y parotiditis con la triple viral)',[['Sin dosis comprobadas','2 dosis con 4 semanas de intervalo'],['Con una dosis previa','Una dosis']],'','De 10 a 49 años.'],
+  ['Influenza estacional','Influenza',[['Con comorbilidad','Una dosis cada año en la temporada invernal (octubre a marzo)']],'Intramuscular',''],
+  ['Neumocócica','Neumonía y enfermedad invasiva por neumococo',[['Con comorbilidad (9 a 59 años)','2 dosis; intervalo según los Lineamientos']],'Intramuscular',''],
+  ['COVID-19','COVID-19',[['Personas con riesgo','Una dosis, 12 meses después de la última']],'','']],
+ adulto:[['Td (tétanos y difteria)','Tétanos y difteria',[['Esquema incompleto o sin comprobante','3 dosis (0, 1 y 12 meses)'],['Refuerzo','Cada 10 años']],'',''],
+  ['Doble viral (SR) o triple viral (SRP)','Sarampión y rubéola',[['Sin dosis comprobadas','2 dosis con 4 semanas de intervalo'],['Con una dosis previa','Una dosis']],'','Hasta los 49 años. No en el embarazo.'],
+  ['Hepatitis B','Hepatitis B',[['Grupos de riesgo sin vacunación previa','3 dosis de 10 microgramos (0, 1 y 6 meses) o 2 dosis de 20 microgramos (0 y 1 mes)']],'Intramuscular','En diálisis: 40 microgramos a los 0, 1 y 6 meses.'],
+  ['Influenza estacional','Influenza',[['Con comorbilidad','Una dosis cada año en la temporada invernal (octubre a marzo)']],'Intramuscular',''],
+  ['Neumocócica','Neumonía y enfermedad invasiva por neumococo',[['Con comorbilidad','Esquema según los Lineamientos']],'Intramuscular',''],
+  ['Virus del papiloma humano','Cáncer cervicouterino y otros cánceres por el virus',[['Personas que viven con el virus de la inmunodeficiencia humana','3 dosis (0, 2 y 6 meses), hasta los 49 años']],'',''],
+  ['COVID-19','COVID-19',[['Personas con riesgo','Una dosis, 12 meses después de la última']],'','']],
+ mayor:[['Neumocócica conjugada 20 valente','Neumonía y enfermedad invasiva por neumococo',[['Dosis única','A partir de los 60 años']],'Intramuscular',''],
+  ['Influenza estacional','Influenza',[['Cada año','Una dosis en la temporada invernal (octubre a marzo)']],'Intramuscular',''],
+  ['COVID-19','COVID-19',[['Cada año','Una dosis a los 12 meses de la última']],'',''],
+  ['Td (tétanos y difteria)','Tétanos y difteria',[['Esquema incompleto o sin comprobante','3 dosis (0, 1 y 12 meses)'],['Refuerzo','Cada 10 años']],'','']],
+ emb:[['Tdpa (tétanos, difteria y tos ferina acelular)','Tos ferina del recién nacido, tétanos y difteria',[['En cada embarazo','Desde la semana 20; de preferencia entre la 27 y la 36']],'','Puede sustituir o acompañar a una dosis de Td desde la semana 20.'],
+  ['Td (tétanos y difteria)','Tétanos materno y neonatal, y difteria',[['Esquema incompleto o sin comprobante','Completar o iniciar 3 dosis (0, 1 y 12 meses)']],'',''],
+  ['Influenza estacional','Influenza',[['Temporada invernal','Una dosis de octubre a marzo, en cualquier trimestre']],'Intramuscular',''],
+  ['Virus sincitial respiratorio','Infección grave por virus sincitial respiratorio en el recién nacido',[['Dosis única','Semanas 32 a 36, solo si la fecha probable de parto cae en la temporada invernal']],'',''],
+  ['COVID-19','COVID-19',[['Una dosis','En cualquier trimestre, de preferencia en el segundo o el tercero, al menos 6 meses después de la última']],'',''],
+  ['No aplicar en el embarazo','',[['Vacunas de virus vivos','Triple viral (SRP), doble viral (SR), BCG y varicela']],'','']]};
+const CARTG=[['ninos','Niñas y niños','0 a 9 años','#30b0c7'],['adol','Adolescentes','10 a 19 años','#8668ff'],['adulto','Adultos','20 a 59 años','#0071e3'],['mayor','Adultos mayores','60 años o más','#ed6300'],['emb','Embarazadas','Cada embarazo','#ff6482']];
+const calc=(el,p)=>{const g=CARTG.find(x=>x[0]===p[0])?p[0]:store.get('gche2-vxg','ninos');
+  const fila=([n,prev,ds,via,nota],i)=>`<div class="vxc-r rise" style="--i:${Math.min(i,10)+4}"><div class="vxc-v"><b>${esc(n)}</b>${prev?`<small>${esc(prev)}</small>`:''}</div><div class="vxc-d">${ds.map(([t,e])=>`<div class="vxc-dd"><span class="vxc-sello">${esc(t)}</span><span>${esc(e)}</span></div>`).join('')}</div><div class="vxc-x">${via?`<small class="vxc-via">${esc(via)}</small>`:''}${nota?`<small>${esc(nota)}</small>`:''}</div></div>`;
+  const G1=CARTG.find(x=>x[0]===g);
+  el.innerHTML=`<div class="cx">${head('',`Cartilla de vacunación por grupo, con el esquema vigente del Programa de Vacunación Universal. Las dosis aplicadas se registran en el expediente de cada paciente.`)}
+  <div class="cxseg vxc-seg rise" style="--i:3" role="tablist">${CARTG.map(([k,t])=>`<button role="tab" data-vg="${k}" class="${k===g?'on':''}" aria-selected="${k===g}">${esc(t)}</button>`).join('')}</div>
+  <div class="vxc glass" style="--vc:${G1[3]}"><div class="vxc-h"><span class="vxc-ic">${icon(g==='emb'?'preg':g==='ninos'?'baby':g==='mayor'?'elder':'person',22)}</span><div><b>${esc(G1[1])}</b><small>${esc(G1[2])}</small></div></div>
+   <div class="vxc-th"><span>Vacuna</span><span>Dosis y edad</span><span>Vía y notas</span></div>${CART[g].map(fila).join('')}</div>
+  <p class="hint" style="margin-top:16px">Fuente: ${FUENTE.map(esc).join(' ')} Para casos especiales (prematuros, inmunocompromiso, esquemas atrasados) consulta los Lineamientos.</p></div>`;
+  el.querySelectorAll('[data-vg]').forEach(b=>b.onclick=()=>{store.set('gche2-vxg',b.dataset.vg);vib();const y=scrollY;history.replaceState(null,'','#herramientas-vacunas-'+b.dataset.vg);calc(el,[b.dataset.vg]);scrollTo({top:y,behavior:'auto'})})};
 const bindO=el=>{el.querySelectorAll('[data-o]').forEach(c=>c.onchange=()=>{S.o[c.dataset.o]=c.checked});el.querySelectorAll('[data-s]').forEach(c=>c.oninput=c.onchange=()=>{S.o[c.dataset.s]=c.value})};
 
 /* ---------- expediente: registro y pendientes ---------- */

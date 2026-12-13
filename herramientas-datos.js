@@ -15,7 +15,7 @@ const sum=(v,f)=>f.reduce((a,x)=>a+(x.t==='s'&&typeof v[x.k]==='number'?v[x.k]:x
 const rng=(x,T)=>{for(const r of T)if(x<=r[0])return r;return T[T.length-1]};
 const pts=x=>x===1?'1 punto':x+' puntos';
 /* herramienta de suma de puntos con tramos [máximo, interpretación, color] */
-const esc=(id,cat,tt,sub,f,tramos,ref,extra={})=>Object.assign({id,c:cat,t:tt,s:sub,f,ref,pts:true,r:v=>{const x=sum(v,f);const q=rng(x,tramos);return{n:x,u:x===1?'punto':'puntos',i:q[1],c:q[2]}}},extra);
+const esc=(id,cat,tt,sub,f,tramos,ref,extra={})=>Object.assign({id,c:cat,t:tt,s:sub,f,ref,pts:true,tr:tramos,r:v=>{const x=sum(v,f);const q=rng(x,tramos);return{n:x,u:x===1?'punto':'puntos',i:q[1],c:q[2]}}},extra);
 const T=[];const add=o=>T.push(o);
 
 /* URGENCIAS */

@@ -43,11 +43,11 @@ const vHome=(el,foco)=>{
   ${favs.length?`<div class="hx-sec rise" style="--i:3" data-tut="hx-favs"><p class="lbl">Favoritas</p><div class="hx-chips">${favs.map(chip).join('')}</div></div>`:''}
   ${recs.length?`<div class="hx-sec rise" style="--i:4"><p class="lbl">Recientes</p><div class="hx-chips">${recs.map(chip).join('')}</div></div>`:''}
   <div class="hx-sec rise" style="--i:5" data-tut="hx-mas"><p class="lbl">Las más usadas</p><div class="hx-chips">${mas.map(chip).join('')}</div></div>
-  <a class="hx-vac glass rise" style="--i:6" href="#herramientas-vacunas"><span class="ic">${icon('<path d="M18 2l4 4M15 5l4 4M10 9l5 5M4 15l5 5M7 12l5 5-3 3-5-5zM14 7l3 3-6 6"/>',22)}</span><span><b>Vacunas</b><small>Esquema 2026, dosis atrasadas y embarazo</small></span>${G.arrow}</a>
+  <a class="hx-vac glass rise" style="--i:6" href="#herramientas-vacunas"><span class="ic">${icon('<path d="M18 2l4 4M15 5l4 4M10 9l5 5M4 15l5 5M7 12l5 5-3 3-5-5zM14 7l3 3-6 6"/>',22)}</span><span><b>Vacunas</b><small>Cartilla 2026 por grupo: niños, adolescentes, adultos, adultos mayores y embarazadas</small></span>${G.arrow}</a>
   <p class="lbl rise" style="--i:7">Por especialidad</p><div class="hx-cats" data-tut="hx-cats">${CATS.map((c,i)=>{const n=deCat(c).length;return `<a class="hx-cat glass rise" style="--i:${Math.min(i,12)+7}" href="#herramientas-${i+1}"><span class="ic">${icon(ICAT[i]||'gauge',20)}</span><b>${esc(c)}</b><small>${n?`${n} ${n===1?'herramienta':'herramientas'}`:'Próximamente'}</small></a>`}).join('')}</div>
   <details class="hx-az glass"><summary>Todas de la A a la Z <small>${T.length}</small></summary><div class="cx-list">${T.slice().sort((a,b)=>a.t.localeCompare(b.t,'es')).map(fila).join('')}</div></details>
   </div></div>`;
-  const q=$('#hq'),res=$('#hres'),home=$('#hxHome');q.addEventListener('input',()=>{const r=buscarT(q.value),v=q.value.trim()&&esVac(q.value)?`<a class="cx-item" href="#herramientas-vacunas"><span class="av" style="background:linear-gradient(135deg,#ed6300,#ffb829)">${icon('gauge',16)}</span><span><b>Vacunas: esquema y atrasados</b><small>Programa de Vacunación Universal 2026</small></span></a>`:'';const on=!!q.value.trim();home.hidden=on;res.innerHTML=on?(v+(r.length?r.slice(0,20).map(fila).join(''):(v?'':'<p class="cx-empty">Sin resultados. Prueba con otra palabra, por ejemplo «riñón» o «embarazo».</p>'))):''});
+  const q=$('#hq'),res=$('#hres'),home=$('#hxHome');q.addEventListener('input',()=>{const r=buscarT(q.value),v=q.value.trim()&&esVac(q.value)?`<a class="cx-item" href="#herramientas-vacunas"><span class="av" style="background:linear-gradient(135deg,#ed6300,#ffb829)">${icon('gauge',16)}</span><span><b>Vacunas: cartilla por grupo</b><small>Programa de Vacunación Universal 2026</small></span></a>`:'';const on=!!q.value.trim();home.hidden=on;res.innerHTML=on?(v+(r.length?r.slice(0,20).map(fila).join(''):(v?'':'<p class="cx-empty">Sin resultados. Prueba con otra palabra, por ejemplo «riñón» o «embarazo».</p>'))):''});
   if(foco||matchMedia('(hover: hover) and (pointer: fine)').matches)setTimeout(()=>q.focus({preventScroll:true}),300)};
 const buscarT=q=>{q=norm(q.trim());if(!q)return[];const w=q.split(/\s+/);
   const base=T.filter(x=>{const s=norm(x.t+' '+x.s+' '+x.c+' '+x.id);return w.every(p=>s.includes(p))});
@@ -61,10 +61,17 @@ let CUR=null;
 const vTool=(el,x)=>{if(!x){el.innerHTML=`<div class="cx">${head([['Herramientas','herramientas']],'Herramienta no encontrada','')}</div>`;return}
   CUR=x;rec=[x.id,...rec.filter(i=>i!==x.id)].slice(0,10);store.set('gche2-hrec',rec);
   const k=CATS.indexOf(x.c)+1,pac=window.CX&&CX.pacienteActual&&CX.pacienteActual();const usaPac=pac&&x.f.some(f=>f.pk&&pac[f.pk]!=null);
+  const I=window.HXINFO,items=x.f.filter(f=>f.t==='s'||f.t==='c'||f.t==='n').map(f=>f.l),para=(I&&I.txt(x.id))||x.s||'';
   el.innerHTML=`<div class="cx">${head([['Herramientas','herramientas'],[x.c,'herramientas-'+k],[x.t]],x.t,esc(x.s||''))}
-  <div class="cx-row">${`<button class="cxb gris sm" id="hFav">${fav.includes(x.id)?'★ En favoritas':'☆ Agregar a favoritas'}</button>`}${usaPac?`<button class="cxb gris sm" id="hPac">${icon('person',16)}Usar datos de ${esc(pac.nombre.split(' ')[0])}</button>`:''}<button class="cxb gris sm" id="hClr">Limpiar</button></div>
-  <div class="hx-lay"><div class="cx-sec glass" id="hForm"></div><div class="hx-res glass" id="hRes"></div></div><button class="hx-mini glass" id="hMini" hidden></button>
-  <div class="cx-card glass" style="margin-top:14px"><h3>Bibliografía</h3><ol class="hx-ref">${x.ref.map(r=>`<li>${esc(r)}</li>`).join('')}</ol></div></div>`;
+  <div class="hxw"><aside class="hx-info glass rise" style="--i:3">
+    ${I?`<div class="hx-art${I.propia(x.id)?' propia':''}">${I.ilus(x.id,x.c)}</div>`:''}<span class="hx-tag">${esc(x.c)}</span>
+    ${para?`<h3>Para qué sirve</h3><p>${esc(para)}</p>`:''}
+    ${items.length?`<h3>Qué evalúa</h3><ul class="hx-items">${items.slice(0,10).map(t=>`<li>${esc(t)}</li>`).join('')}${items.length>10?`<li class="mas">y ${items.length-10} más</li>`:''}</ul>`:''}
+    ${x.tr&&x.tr.length?`<h3>Cómo se interpreta</h3><ul class="hx-tr">${x.tr.map(t=>`<li class="${t[2]||''}"><i></i>${esc(t[1])}</li>`).join('')}</ul>`:''}
+    <details class="hx-bib"><summary>Bibliografía (${x.ref.length})</summary><ol class="hx-ref">${x.ref.map(r=>`<li>${esc(r)}</li>`).join('')}</ol></details></aside>
+   <div class="hx-use"><div class="cx-row hx-acts">${`<button class="cxb gris sm" id="hFav">${fav.includes(x.id)?'★ En favoritas':'☆ Agregar a favoritas'}</button>`}${usaPac?`<button class="cxb gris sm" id="hPac">${icon('person',16)}Usar datos de ${esc(pac.nombre.split(' ')[0])}</button>`:''}<button class="cxb gris sm" id="hClr">Limpiar</button></div>
+    <div class="cx-sec glass" id="hForm"></div><div class="hx-res glass" id="hRes"></div></div></div>
+  <button class="hx-mini glass" id="hMini" hidden></button></div>`;
   VALS[x.id]=VALS[x.id]||{};pintaForm();calc();
   $('#hFav').onclick=()=>{fav=fav.includes(x.id)?fav.filter(i=>i!==x.id):[x.id,...fav];store.set('gche2-hfav',fav);$('#hFav').textContent=fav.includes(x.id)?'★ En favoritas':'☆ Agregar a favoritas';vib();toast(fav.includes(x.id)?'Agregada a favoritas':'Quitada de favoritas')};
   $('#hClr').onclick=()=>{VALS[x.id]={};pintaForm();calc()};
@@ -112,7 +119,7 @@ const textoNota=(x,v,r)=>{if(x.nota)return x.nota(v,r);
 /* búsqueda global */
 const buscarOrig=r=>`<div class="nlist">${r.map(x=>`<button data-cxh="${hTool(x)}" style="--c:${COL}"><i></i><span><b style="font-size:15px">${esc(x.t)}</b><small>${esc(x.c)}</small></span>${icon('gauge',18)}</button>`).join('')}</div>`;
 const esVac=q=>/vacun|esquema|inmuniz|cartilla|tdpa|hexavalente|rotavirus|papiloma/.test(norm(q));
-const buscar=q=>{const r=buscarT(q).slice(0,5);if(esVac(q))return `<p class="slabel" style="margin:14px 0 0">Herramientas</p><div class="nlist"><button data-cxh="herramientas-vacunas" style="--c:${COL}"><i></i><span><b style="font-size:15px">Vacunas: esquema y atrasados</b><small>Programa de Vacunación Universal 2026</small></span>${icon('gauge',18)}</button></div>`+(r.length?buscarOrig(r):'');return r.length?`<p class="slabel" style="margin:14px 0 0">Herramientas</p><div class="nlist">${r.map(x=>`<button data-cxh="${hTool(x)}" style="--c:${COL}"><i></i><span><b style="font-size:15px">${esc(x.t)}</b><small>${esc(x.c)}</small></span>${icon('gauge',18)}</button>`).join('')}</div>`:''};
+const buscar=q=>{const r=buscarT(q).slice(0,5);if(esVac(q))return `<p class="slabel" style="margin:14px 0 0">Herramientas</p><div class="nlist"><button data-cxh="herramientas-vacunas" style="--c:${COL}"><i></i><span><b style="font-size:15px">Vacunas: cartilla por grupo</b><small>Programa de Vacunación Universal 2026</small></span>${icon('gauge',18)}</button></div>`+(r.length?buscarOrig(r):'');return r.length?`<p class="slabel" style="margin:14px 0 0">Herramientas</p><div class="nlist">${r.map(x=>`<button data-cxh="${hTool(x)}" style="--c:${COL}"><i></i><span><b style="font-size:15px">${esc(x.t)}</b><small>${esc(x.c)}</small></span>${icon('gauge',18)}</button>`).join('')}</div>`:''};
 
 /* calculadora de la barra superior */
 let EXP='';

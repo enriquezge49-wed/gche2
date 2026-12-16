@@ -82,10 +82,10 @@ const avisoSheet=(conOpcion=true)=>{let no=store.get('gche2-aviso-no',false);
 
 /* ---------- novedades (una vez después de cada actualización) ---------- */
 const NOV=[
-  ['<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>','#0071e3','Historia clínica como documento','Eliges con o sin historia clínica. El borrador ya viene escrito según la norma: revisas lo amarillo, llenas los huecos y lo editas como en Word.'],
-  ['<rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/>','#ed6300','Herramientas en dos columnas','A la izquierda para qué sirve, la ilustración y cómo se interpreta; a la derecha la escala y el texto para la nota.'],
-  ['<path d="M5 4h14v16H5z"/><path d="M5 9h14M10 4v16"/>','#03aa49','Vacunas tipo cartilla','Tabla por grupo: niños, adolescentes, adultos, adultos mayores y embarazadas.'],
-  ['<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="17" r="3"/>','#8668ff','Mi semestre e instructivo','Elige tus materias y crea las de tu escuela con otro nombre. Nuevo instructivo de toda la app en Ajustes.']];
+  ['<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="m9.2 8.6 6.2 6.8"/>','#03aa49','Fichas de medicamentos nuevas','Analgésicos, antiinflamatorios y antibióticos con dosis por grupo lado a lado: adulto, niño, embarazo, lactancia, adulto mayor, riñón, hígado y diabetes.'],
+  ['<rect x="4" y="6" width="16" height="12" rx="3"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/>','#0071e3','Presentaciones dibujadas','Cada presentación del cuadro básico con su clave, dibujada con su forma real.'],
+  ['<path d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6l-9-4z"/><path d="M9 12h6M12 9v6"/>','#ff3b30','Intoxicación y antídoto','Dosis tóxica, qué se ve, antídoto y manejo, tomados de la etiqueta oficial y del cuadro básico.'],
+  ['<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2"/>','#ed6300','Calculadora en blanco','Dentro de cada ficha: escribes peso, dosis, concentración e intervalo; compara con los topes y se reinicia con un toque.']];
 const novedades=(manual)=>{store.set('gche2-ver-vista',G.VER);
   const prev=(G.NOVEDADES||[]).filter(([v])=>v!==G.VER);
   openSheet('Novedades',`<div class="gxz gx-nov"><img src="icons/icon-192.png" alt="" class="gx-novi" width="76" height="76"><h2>Novedades de GECHIEN</h2><p class="gx-novv">Versión ${esc(G.VER)}</p>

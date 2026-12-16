@@ -80,9 +80,11 @@ const fichaHTML=(m,f,compacta)=>!f?`<div class="cx-card glass" style="margin-top
 const vFicha=(el,m)=>{if(!m){el.innerHTML=`<div class="cx">${head([['Medicamentos','medicamentos']],'Medicamento no encontrado','')}</div>`;return}
   rec=[m.id,...rec.filter(i=>i!==m.id)].slice(0,12);store.set('gche2-mrec',rec);const f=fichaDe(m.id),sim=similares(m);
   el.innerHTML=`<div class="cx">${head([['Medicamentos','medicamentos'],[m.g,'medicamentos-g-'+GRUPOS.indexOf(m.g)],[m.n]],m.n,esc(m.g))}
-  <div class="cx-row"><button class="cxb gris sm" id="mFav">${fav.includes(m.id)?'★ En favoritos':'☆ Agregar a favoritos'}</button><a class="cxb gris sm" href="#medicamentos-cmp-${m.id}">${icon('swap',16)}Comparar</a>${f&&f.calc?`<a class="cxb gris sm" href="#medicamentos-calc-${m.id}">${icon('calc',16)}Calcular dosis</a>`:''}<button class="cxb gris sm" id="mRx">${icon('doc',16)}Agregar a receta</button></div>
-  ${fichaHTML(m,f)}
+  <div class="cx-row"><button class="cxb gris sm" id="mFav">${fav.includes(m.id)?'★ En favoritos':'☆ Agregar a favoritos'}</button><a class="cxb gris sm" href="#medicamentos-cmp-${m.id}">${icon('swap',16)}Comparar</a>${f?`<button class="cxb gris sm" id="mCalc">${icon('calc',16)}Calculadora</button>`:''}<button class="cxb gris sm" id="mRx">${icon('doc',16)}Agregar a receta</button></div>
+  ${f&&window.MX19?MX19.html(m,f):fichaHTML(m,f)}
   ${sim.length?`<div class="cx-card glass" style="margin-top:12px"><h3>Similares del mismo grupo</h3><div class="cx-list">${sim.map(x=>fila(x)).join('')}</div></div>`:''}</div>`;
+  if(f&&window.MX19)MX19.bind(el,m,f);
+  const mc=$('#mCalc');if(mc)mc.onclick=()=>{vib();window.MX19?MX19.irCalc():G.go('medicamentos-calc-'+m.id)};
   $('#mFav').onclick=()=>{fav=fav.includes(m.id)?fav.filter(i=>i!==m.id):[m.id,...fav];store.set('gche2-mfav',fav);$('#mFav').textContent=fav.includes(m.id)?'★ En favoritos':'☆ Agregar a favoritos';vib()};
   $('#mRx').onclick=()=>{RX.items.push({n:m.n,id:m.id,d:'',v:(f&&f.via)||'',f:'',t:''});saveRx();toast(m.n+' agregado a la receta');G.go('medicamentos-rx')}};
 

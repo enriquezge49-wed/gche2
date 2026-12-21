@@ -574,7 +574,7 @@ const ILL={
 /* inicio, menú y barra de pestañas */
 const APPI={consultas:['#2a8cff','#0060df'],medicamentos:['#30d158','#03aa49'],estudio:['#a48bff','#6e4cf0'],electrocardiograma:['#ff6b5e','#e0241b'],herramientas:['#ffa53a','#ed6300']};
 const modCard=(id,k)=>{const m=MODS[id],[c1,c2]=APPI[id];return `<a class="card mod glass rise" style="--c:${m.c};--i:${k+4};--g1:${c1};--g2:${c2}" href="#${id}" data-peek="${id}" data-mod="${id}" data-tut="mod-${id}"><span class="sheen"></span><span class="appic">${icon(id,30)}</span><span class="mtx"><h2>${m.t}</h2><p>${m.s}</p><small class="minfo" data-minfo="${id}"></small></span><span class="go">${arrow}</span><span class="mgrip" aria-hidden="true">${icon('<path d="M8 6h.01M8 12h.01M8 18h.01M16 6h.01M16 12h.01M16 18h.01"/>',18)}</span></a>`};
-const EKGURL='https://enriquezge49-wed.github.io/Ekg/';
+const EKGURL=/\.workers\.dev$/.test(location.hostname)?'https://ekg.'+location.hostname.split('.').slice(1).join('.')+'/':'https://enriquezge49-wed.github.io/Ekg/';
 const ekgCard=()=>`<a class="card mod glass rise ekg" style="--c:#ff3b30;--i:9;--g1:#ff6b5e;--g2:#e0241b" href="${EKGURL}" data-ekg data-tut="mod-ekg"><span class="sheen"></span><span class="appic">${icon('electrocardiograma',30)}</span><span class="mtx"><h2>EKG <span class="ext">${icon('<path d="M7 17 17 7M9 7h8v8"/>',12)}App aparte</span></h2><p>Abre tu aplicación de electrocardiograma</p></span><span class="go">${arrow}</span></a>`;
 const renderMods=()=>{$('#mods').innerHTML=ORDER.map(modCard).join('');$('#ekgb').innerHTML=ekgCard();window.GX&&GX.infoMods&&GX.infoMods()};
 renderMods();

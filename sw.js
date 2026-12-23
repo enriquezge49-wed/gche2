@@ -1,12 +1,29 @@
 /* GECHIEN: funcionamiento sin internet y actualizaciones */
-const VERSION = 'gche2-1.19.0';
+const VERSION = 'gche2-1.19.1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './gechien.css', './gechien.js', './gechien18.css', './gechien18.js', './gechien-instructivo.js', './consultas.css', './consultas.js', './consultas-esquema.js', './consultas-hcdoc.js', './nube.js', './firebase-config.js', './herramientas-datos.js', './herramientas-ilus.js', './herramientas-info.js', './vacunas.js', './panel.js', './herramientas.js', './medicamentos-datos.js', './medicamentos-fichas.js', './medicamentos-fichas2.js', './medicamentos-fichas19.js', './medicamentos-fichas19b.js', './medicamentos-ficha19.js', './medicamentos.js', './estudio.js', './estudio-materias.js', './estudio-guias.js', './estudio-temas.js', './estudio-pres.js', './estudio-libros.js', './pres/diabetes-tipo-2.html', './estudio-ilustrado.js', './estudio-lectura.js', './buscador.js', './img/estudio/absceso-periamigdalino.jpg', './img/estudio/acantosis-nigricans.jpg', './img/estudio/faringitis-estreptococica.jpg', './img/estudio/otitis-media-abombada.jpg', './lib/pdf.min.js', './lib/pdf.worker.min.js', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-48.png'];
 const FONTS = 'gche2-fuentes';
 const LIBS = 'gche2-librerias';
 
+/* Cloudflare redirige index.html a / y las páginas .html a su dirección sin extensión; Chrome no acepta
+   una respuesta redirigida al abrir una página desde la copia guardada, así que se guarda limpia */
+const limpia = async r => r.redirected ? new Response(await r.blob(), { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
+/* si la copia anterior quedó con ese problema, la versión nueva entra sin esperar */
+const copiaRota = async () => {
+  for (const k of await caches.keys()) {
+    if (k === VERSION || !k.startsWith('gche2-')) continue;
+    const h = await (await caches.open(k)).match('./index.html');
+    if (h && h.redirected) return true;
+  }
+  return false;
+};
+
 self.addEventListener('install', e => {
   /* cache: 'reload' evita que se guarde una copia vieja del navegador junto con archivos nuevos */
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))));
+  e.waitUntil(caches.open(VERSION).then(c => Promise.all(SHELL.map(async u => {
+    const r = await fetch(new Request(u, { cache: 'reload' }));
+    if (!r.ok) throw new Error(u);
+    await c.put(u, await limpia(r));
+  }))).then(async () => { if (await copiaRota()) self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', e => {
@@ -62,8 +79,8 @@ self.addEventListener('fetch', e => {
     const hit = await c.match(key, { ignoreSearch: true });
     if (hit) return hit;
     try {
-      const r = await fetch(req);
-      if (r.ok) c.put(key, r.clone());
+      const r = req.mode === 'navigate' ? await fetch(req) : await limpia(await fetch(req));
+      if (r.ok && r.type === 'basic') c.put(key, r.clone());
       return r;
     } catch (err) {
       return (await caches.match(key, { ignoreSearch: true })) || caches.match('./index.html');

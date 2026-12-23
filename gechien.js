@@ -82,10 +82,10 @@ const avisoSheet=(conOpcion=true)=>{let no=store.get('gche2-aviso-no',false);
 
 /* ---------- novedades (una vez después de cada actualización) ---------- */
 const NOV=[
-  ['<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="m9.2 8.6 6.2 6.8"/>','#03aa49','Fichas de medicamentos nuevas','Analgésicos, antiinflamatorios y antibióticos con dosis por grupo lado a lado: adulto, niño, embarazo, lactancia, adulto mayor, riñón, hígado y diabetes.'],
-  ['<rect x="4" y="6" width="16" height="12" rx="3"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/>','#0071e3','Presentaciones dibujadas','Cada presentación del cuadro básico con su clave, dibujada con su forma real.'],
-  ['<path d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6l-9-4z"/><path d="M9 12h6M12 9v6"/>','#ff3b30','Intoxicación y antídoto','Dosis tóxica, qué se ve, antídoto y manejo, tomados de la etiqueta oficial y del cuadro básico.'],
-  ['<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2"/>','#ed6300','Calculadora en blanco','Dentro de cada ficha: escribes peso, dosis, concentración e intervalo; compara con los topes y se reinicia con un toque.']];
+  ['<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="m9.2 8.6 6.2 6.8"/>','#03aa49','Fichas de medicamentos nuevas','Los 118 medicamentos en orden de consulta. Primero la dosis por grupo; después, cada tema en su renglón: tócalo para desplegarlo.'],
+  ['<rect x="4" y="6" width="16" height="12" rx="3"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/>','#0071e3','Ilustraciones interactivas','Recorrido del medicamento por el cuerpo y órganos que puede afectar: toca un órgano para ver el detalle.'],
+  ['<path d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6l-9-4z"/><path d="M9 12h6M12 9v6"/>','#ff3b30','Intoxicación y antídoto','Dosis tóxica y antídoto siempre a la vista, tomados de etiquetas y fichas técnicas oficiales.'],
+  ['<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2"/>','#ed6300','Calculadora con gotas','Escribes los datos y tocas Calcular. Muestra los pasos y, si es en gotas, cuántas son.']];
 const novedades=(manual)=>{store.set('gche2-ver-vista',G.VER);
   const prev=(G.NOVEDADES||[]).filter(([v])=>v!==G.VER);
   openSheet('Novedades',`<div class="gxz gx-nov"><img src="icons/icon-192.png" alt="" class="gx-novi" width="76" height="76"><h2>Novedades de GECHIEN</h2><p class="gx-novv">Versión ${esc(G.VER)}</p>

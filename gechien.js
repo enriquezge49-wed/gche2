@@ -82,10 +82,10 @@ const avisoSheet=(conOpcion=true)=>{let no=store.get('gche2-aviso-no',false);
 
 /* ---------- novedades (una vez después de cada actualización) ---------- */
 const NOV=[
-  ['<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="m9.2 8.6 6.2 6.8"/>','#03aa49','Fichas de medicamentos nuevas','Los 118 medicamentos en orden de consulta. Primero la dosis por grupo; después, cada tema en su renglón: tócalo para desplegarlo.'],
-  ['<rect x="4" y="6" width="16" height="12" rx="3"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/>','#0071e3','Ilustraciones interactivas','Recorrido del medicamento por el cuerpo y órganos que puede afectar: toca un órgano para ver el detalle.'],
-  ['<path d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6l-9-4z"/><path d="M9 12h6M12 9v6"/>','#ff3b30','Intoxicación y antídoto','Dosis tóxica y antídoto siempre a la vista, tomados de etiquetas y fichas técnicas oficiales.'],
-  ['<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2"/>','#ed6300','Calculadora con gotas','Escribes los datos y tocas Calcular. Muestra los pasos y, si es en gotas, cuántas son.']];
+  ['<path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.5 4.5 0 0 0 7 18z"/><path d="M12 16v-5M9.8 13l2.2-2.2 2.2 2.2"/>','#0071e3','Copia de seguridad en Google Drive','Pacientes, notas, subrayados, dibujos y avance en la carpeta «GECHIEN» de tu Drive. Está en Ajustes.'],
+  ['<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>','#ed6300','Tú eliges cada cuánto','Diaria, semanal, mensual o desactivada. El día que toca, la app te avisa y la haces con un toque.'],
+  ['<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/>','#03aa49','Restaurar sin perder nada','Agrega lo que falte y, si algo está repetido, conserva lo más reciente.'],
+  ['<path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>','#ff3b30','EKG con un toque','El botón rojo abre la app de electrocardiograma directo.']];
 const novedades=(manual)=>{store.set('gche2-ver-vista',G.VER);
   const prev=(G.NOVEDADES||[]).filter(([v])=>v!==G.VER);
   openSheet('Novedades',`<div class="gxz gx-nov"><img src="icons/icon-192.png" alt="" class="gx-novi" width="76" height="76"><h2>Novedades de GECHIEN</h2><p class="gx-novv">Versión ${esc(G.VER)}</p>
@@ -261,7 +261,7 @@ const extras=()=>{const box=$('#hextra');if(!box)return;const c=store.get('gche2
   const n=racha(),S=semana(),mx=Math.max(1,...S.map(x=>x[1]));
   cards.push(`<a class="hx2 glass rise" style="--i:11" href="#estudio-0"><h4>${icon('<path d="M12 3c2 4 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 4 4 0-3 0-5 0-7z"/>',16)}Racha de estudio</h4><div class="hx2-ra"><b>${n}</b><span>${n===1?'día':'días'}${n?' seguidos':''}</span></div><div class="hx2-sem">${S.map(([l,v,hoyD])=>`<span class="${hoyD?'hoy':''}"><i style="height:${Math.round(8+v/mx*36)}px;opacity:${v?1:.25}"></i><small>${l}</small></span>`).join('')}</div></a>`);
   try{if(window.CX&&CX.vivos&&(CX.modo==='nube'||CX.modo==='local')){const np=CX.vivos().length,u=store.get('gche2-ultresp',0),oc=store.get('gche2-resp-oculto',0);
-    if(np&&(!u||Date.now()-u>7*864e5)&&Date.now()-oc>7*864e5)cards.push(`<div class="hx2 glass rise hx2-warn" style="--i:13"><h4>${icon('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',16)}Respalda tus pacientes</h4><p>${u?'Tu último respaldo tiene más de una semana.':'Aún no descargas un respaldo de tus pacientes.'}</p><div class="cx-row"><button class="cxb sm" data-gx="respaldo">Respaldar</button><button class="cxb gris sm" data-gx="respOculta">Recordar en una semana</button></div></div>`)}}catch(e){}
+    if(np&&(window.RD?RD.toca():!u||Date.now()-u>7*864e5)&&new Date(oc).toDateString()!==new Date().toDateString())cards.unshift(`<div class="hx2 glass rise hx2-warn" style="--i:10"><h4>${icon('<path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.5 4.5 0 0 0 7 18z"/><path d="M12 16v-5M9.8 13l2.2-2.2 2.2 2.2"/>',16)}Copia de seguridad</h4><p>${u||(window.RD&&RD.ultimo())?'Hoy toca tu copia. Se hace con un toque.':'Aún no tienes copia de seguridad de tus pacientes y notas.'}</p><div class="cx-row"><button class="cxb sm" data-gx="${window.RD&&RD.ultimo()?'respaldaYa':'respaldo'}">Respaldar ahora</button><button class="cxb gris sm" data-gx="respOculta">Recordarme mañana</button></div></div>`)}}catch(e){}
   box.innerHTML=`<div class="hx2g">${cards.join('')}</div>`};
 const infoMods=()=>{const set=(id,t)=>{const e=document.querySelector(`[data-minfo="${id}"]`);if(e)e.textContent=t||''};
   try{if(window.CX){if(CX.modo==='login')set('consultas','Inicia sesión para ver tus pacientes');else if(CX.modo==='nube'||CX.modo==='local'){const hoy=iso(new Date()),n=CX.col('citas').filter(c=>c.fecha===hoy&&c.estado!=='cancelada').length;set('consultas',n?`${n} ${n===1?'cita':'citas'} hoy`:'Sin citas hoy')}}}catch(e){}
@@ -269,6 +269,7 @@ const infoMods=()=>{const set=(id,t)=>{const e=document.querySelector(`[data-min
   try{let s=null;if(window.EX&&EX.siguiente)s=EX.siguiente();const L=Object.keys(window.SXTEMAS||{}).length;set('estudio',s?`Sigue: ${s.titulo}`:L?`${L} temas listos`:'')}catch(e){}
   try{if(window.HXD)set('herramientas',`${HXD.T.length} escalas y calculadoras`)}catch(e){}};
 const inicio=()=>{widget(true);extras();infoMods();if(EDIT)editMods(true,true)};
+addEventListener('cx-completo',()=>{if($('#v-home').classList.contains('on'))extras()});
 addEventListener('gx-cargado',e=>{if(e.detail==='base')G.renderPanel();if($('#v-home').classList.contains('on')){infoMods();extras();widget()}});
 setInterval(()=>{if($('#v-home').classList.contains('on')&&!document.hidden){infoMods();widget()}},30000);
 
@@ -321,7 +322,7 @@ const syncPinta=()=>{const b=$('#bSync');if(!b)return;const [k,t]=estado();if(k!
 setInterval(syncPinta,2000);addEventListener('gx-cargado',syncPinta);
 const syncSheet=()=>{const [k,t,d]=estado();const cls={ok:'#03aa49',up:'#0071e3',off:'#ff9f0a',local:'#8e8e93',login:'#8e8e93'}[k];
   openSheet('Sincronización',`<div class="gxz gx-sync"><span class="gx-syi" style="--c:${cls}">${icon('<path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.5 4.5 0 0 0 7 18z"/>',34)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p>${window.CX&&CX.modo==='nube'&&window.NUBE&&NUBE.user?`<p class="hint">Cuenta: ${esc(NUBE.user.correo||'')}</p>`:''}
-   <div class="cx-row" style="justify-content:center">${k==='login'?'<button class="cxb" data-gx="irConsultas">Iniciar sesión</button>':''}<button class="cxb gris" data-gx="respaldo">Respaldo de pacientes</button></div></div>`)};
+   <div class="cx-row" style="justify-content:center">${k==='login'?'<button class="cxb" data-gx="irConsultas">Iniciar sesión</button>':''}<button class="cxb gris" data-gx="respaldo">Copia de seguridad</button></div></div>`)};
 let offB=null;
 const red=()=>{const on=navigator.onLine;if(!offB){offB=document.createElement('div');offB.className='gx-off';offB.setAttribute('role','status');offB.innerHTML=`${icon('<path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M3 3l18 18"/>',16)}<span>Sin internet. Todo se guarda y se sube después.</span>`;document.body.appendChild(offB)}
   offB.classList.toggle('on',!on);syncPinta()};
@@ -369,7 +370,8 @@ const accion=a=>{const S=G.SHEETS;switch(a){
   case 'notas':return go('notas');
   case 'enfoque':return enfoque();
   case 'tema':return G.toggleTheme();
-  case 'respaldo':return G.need('base').then(()=>window.CX&&CX.respaldo());
+  case 'respaldo':return G.need('base').then(()=>window.RD?RD.hoja():window.CX&&CX.respaldo());
+  case 'respaldaYa':return window.RD&&RD.hoja(true);
   case 'respOculta':store.set('gche2-resp-oculto',Date.now());closeSheet();return extras();
   case 'ajustes':return S.me();
   case 'reporte':return reporte();

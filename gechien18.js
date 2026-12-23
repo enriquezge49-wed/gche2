@@ -103,15 +103,9 @@ const eliminando=(el,fn,txt)=>{vib('warn');let t=$('#g18Del');if(!t){t=document.
   clearTimeout(delT);setTimeout(()=>{try{fn&&fn()}catch(e){console.error(e)}},ms);delT=setTimeout(()=>t.classList.remove('on'),ms+260)};
 G.eliminando=eliminando;
 
-/* ---------- EKG, app aparte: abre la instalada; si no está, ofrece instalarla ---------- */
-const abreEKG=async()=>{vib();let inst=null;
-  try{if(navigator.getInstalledRelatedApps){const L=await navigator.getInstalledRelatedApps();inst=L.some(a=>a.platform==='webapp'&&/\/ekg\//i.test(a.url||a.id||''))||null}}catch(e){}
-  if(inst){window.open(G.EKGURL,'_blank','noopener');return}
-  openSheet('EKG, app aparte',`<div class="cx g18-ekg"><div class="g18-ekgh"><span class="appic" style="--g1:#ff6b5e;--g2:#e0241b">${icon('electrocardiograma',30)}</span><p>Tu aplicación de electrocardiograma: curso, atlas, casos clínicos y monitor. Funciona aparte de GECHIEN.</p></div>
-   <p class="hint">Si ya la tienes instalada, «Abrir EKG» la abre en su propia ventana. Para instalarla, ábrela y toca «Instalar» o, en el menú del navegador, «Instalar aplicación».</p>
-   <div class="cx-row"><a class="cxb red" href="${G.EKGURL}" target="_blank" rel="noopener" data-g18x>Abrir EKG</a><a class="cxb gris" href="${G.EKGURL}" target="_blank" rel="noopener" data-g18x>Instalar EKG</a><button class="cxb gris" data-g18x>Ahora no</button></div></div>`)};
-document.addEventListener('click',e=>{const a=e.target.closest('[data-ekg]');if(a){e.preventDefault();e.stopPropagation();G.closeSides&&G.closeSides();abreEKG();return}
-  if(e.target.closest('[data-g18x]'))setTimeout(closeSheet,60)});
+/* ---------- EKG, app aparte: un toque la abre (en Android, la instalada si el sistema la reconoce) ---------- */
+const abreEKG=()=>{vib();window.open(G.EKGURL,'_blank','noopener')};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ekg]');if(a){e.preventDefault();e.stopPropagation();G.closeSides&&G.closeSides();abreEKG()}});
 
 /* vista previa fuera de la app publicada: una etiqueta lo recuerda */
 if(location.hostname!=='enriquezge49-wed.github.io'&&!/^gechien\.[a-z0-9-]+\.workers\.dev$/.test(location.hostname)&&!/^(localhost|127\.)/.test(location.hostname)){const v=document.createElement('div');v.className='g18-vista';v.textContent='Vista previa '+(G.VER||'')+' · no es tu app; los datos se quedan aquí';document.body.appendChild(v)}

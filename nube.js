@@ -36,6 +36,20 @@ if (!cfg) {
         else throw e;
       }
     };
+    /* permiso para la copia de seguridad: solo los archivos que crea la app (drive.file). Confirma la misma cuenta
+       de la sesión, así los datos nunca van al Drive de otra persona. El permiso dura una hora y no se guarda. */
+    N.drive = async () => {
+      if (N._dr && N._dr.uid === N.user.uid && N._dr.hasta > Date.now()) return N._dr.t;
+      const p = new U.GoogleAuthProvider();
+      p.addScope('https://www.googleapis.com/auth/drive.file');
+      p.setCustomParameters({ login_hint: N.user.correo });
+      const r = await U.reauthenticateWithPopup(auth.currentUser, p);
+      const c = U.GoogleAuthProvider.credentialFromResult(r);
+      if (!c || !c.accessToken) throw { code: 'drive/sin-permiso' };
+      N._dr = { uid: N.user.uid, t: c.accessToken, hasta: Date.now() + 50 * 60000 };
+      return c.accessToken;
+    };
+    N.driveOlvida = () => { N._dr = null; };
     N.signOut = () => U.signOut(auth);
     N.put = (col, o) => D.setDoc(D.doc(db, 'usuarios', N.user.uid, col, o.id), limpio(o));
     N.del = (col, id) => D.deleteDoc(D.doc(db, 'usuarios', N.user.uid, col, id));

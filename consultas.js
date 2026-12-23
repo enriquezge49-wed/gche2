@@ -25,7 +25,7 @@ document.getElementById('sBody').addEventListener('click',e=>{
 const COLS=['pacientes','consultas','citas','referencias','perfil','estudio'];
 const S={};COLS.forEach(c=>S[c]={});
 let MODO=window.GCHE2_FIREBASE?'cargando':'local',PEND=false,NERR='';
-const cargados=new Set();
+const cargados=new Set(),servidor=new Set(); /* servidor: colecciones ya confirmadas por la nube, no solo por la copia del dispositivo */
 if(MODO==='local'){const d=store.get('gche2-db',null);if(d)COLS.forEach(c=>S[c]=d[c]||{})}
 const persist=()=>store.set('gche2-db',S);
 const put=(col,o)=>{
@@ -56,13 +56,13 @@ addEventListener('nube',()=>{
   const N=window.NUBE;if(!N||!N.on)return;
   const antes=MODO;
   if(N.user){
-    MODO='nube';cargados.clear();
+    MODO='nube';cargados.clear();servidor.clear();
     N.watch(COLS,(col,m,p,cache,err)=>{
       if(err){NERR=errTxt(err);toast(NERR);return}
-      S[col]=m;cargados.add(col);PEND=p;saveInd();if(col==='estudio')dispatchEvent(new Event('cx-estudio'));else suave(false);
+      S[col]=m;cargados.add(col);if(!cache&&!servidor.has(col)){servidor.add(col);if(servidor.size===COLS.length)setTimeout(()=>dispatchEvent(new Event('cx-completo')),0)}PEND=p;saveInd();if(col==='estudio')dispatchEvent(new Event('cx-estudio'));else suave(false);
     });
   }else if(N.error==='sin-conexion'){MODO='error';NERR='Sin conexión. Abre la app con internet una vez para conectar con tu cuenta.'}
-  else if(N.ready){MODO='login';COLS.forEach(c=>S[c]={});if(N.error){toast(errTxt({code:N.error}));N.error=null}}
+  else if(N.ready){MODO='login';servidor.clear();COLS.forEach(c=>S[c]={});if(N.error){toast(errTxt({code:N.error}));N.error=null}}
   if(antes!==MODO){suave(true);G.renderPanel&&G.renderPanel()}
 });
 const listo=()=>MODO==='local'||(MODO==='nube'&&cargados.has('pacientes'));
@@ -822,12 +822,15 @@ const bajar=(nombre,txt,tipo)=>{const u=URL.createObjectURL(new Blob([txt],{type
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
 const conteo=d=>`${pl(L2(d,'pacientes'),'paciente','pacientes')}, ${pl(L2(d,'consultas'),'nota','notas')}, ${pl(L2(d,'citas'),'cita','citas')}, ${pl(L2(d,'referencias'),'referencia','referencias')} y ${pl(L2(d,'estudio'),'bloque de estudio','bloques de estudio')}`;
 const L2=(d,c)=>Object.keys((d&&d[c])||{}).length;
+/* todo lo que lleva una copia: la usan el archivo y la de Google Drive (respaldo-drive.js) */
+const paquete=()=>({app:'GCHE2',tipo:'respaldo',v:1,fecha:new Date().toISOString(),medico:medTxt(),datos:S,extras:{esquemas:store.get('gche2-esq',null),favoritos:store.get('gche2-hfav',null),dispositivo:window.RD?RD.local():null}});
+const completo=()=>MODO==='nube'&&servidor.size===COLS.length;
 const respaldo=()=>{
   if(MODO==='login'){toast('Inicia sesión para respaldar tus pacientes');return}
   if(MODO==='cargando'){toast('Espera a que terminen de cargar tus pacientes');return}
   const u=store.get('gche2-ultresp',0),dias=u?Math.floor((Date.now()-u)/864e5):null;
   SX.rpBaj=async b=>{const pw=$('#rpPw').value,pw2=$('#rpPw2').value;if(pw&&pw!==pw2){toast('Las contraseñas no coinciden');return}
-    b.disabled=true;try{const o={app:'GCHE2',tipo:'respaldo',v:1,fecha:new Date().toISOString(),medico:medTxt(),datos:S,extras:{esquemas:store.get('gche2-esq',null),favoritos:store.get('gche2-hfav',null)}};
+    b.disabled=true;try{const o=paquete();
       const txt=JSON.stringify(pw?await cifrar(JSON.stringify(o),pw):o);
       bajar(`gche2-respaldo-${hoy()}${pw?'-protegido':''}.json`,txt,'application/json');store.set('gche2-ultresp',Date.now());toast('Respaldo descargado');closeSheet()}
     catch(e){toast('No se pudo crear el respaldo')}finally{b.disabled=false}};
@@ -847,12 +850,14 @@ const respaldo=()=>{
 const previa=o=>{if(!o||!o.datos){toast('El respaldo está vacío');return}
   $('#rpRes').innerHTML=`<div class="cx-card" style="margin-top:12px;padding:14px"><p style="margin:0"><b>Respaldo del ${esc(fCorta(Date.parse(o.fecha)))}</b></p><p class="hint">${conteo(o.datos)}${o.medico?' · '+esc(o.medico):''}</p><div class="cx-row"><button class="cxb" data-x="rpOk">Restaurar</button></div></div>`;
   SX.rpOk=()=>{const r=restaurar(o);closeSheet();toast(`Listo: ${r.n} registros nuevos y ${r.a} actualizados`);suave(true);G.renderPanel&&G.renderPanel()}};
-const restaurar=o=>{let n=0,a=0;
+/* combina: agrega lo que falta y, si está repetido, conserva lo más reciente. Con ver=true solo cuenta, sin cambiar nada */
+const restaurar=(o,ver)=>{let n=0,a=0;
   COLS.forEach(col=>Object.values(o.datos[col]||{}).forEach(r=>{if(!r||!r.id)return;const ex=S[col][r.id];
-    if(ex&&(r.act||0)<=(ex.act||0))return;ex?a++:n++;S[col][r.id]=r;
+    if(ex&&(r.act||0)<=(ex.act||0))return;ex?a++:n++;if(ver)return;S[col][r.id]=r;
     if(MODO==='nube')window.NUBE.put(col,r).catch(e=>toast(errTxt(e)))}));
+  if(ver)return{n,a};
   if(MODO==='local')persist();
-  const x=o.extras||{};if(x.esquemas&&!store.get('gche2-esq',null))store.set('gche2-esq',x.esquemas);if(x.favoritos&&!store.get('gche2-hfav',null))store.set('gche2-hfav',x.favoritos);
+  const x=o.extras||{};if(x.dispositivo&&window.RD)RD.mezcla(x.dispositivo);if(x.esquemas&&!store.get('gche2-esq',null))store.set('gche2-esq',x.esquemas);if(x.favoritos&&!store.get('gche2-hfav',null))store.set('gche2-hfav',x.favoritos);
   return{n,a}};
 
 /* alarmas de citas: calendario del celular y avisos dentro de la app */
@@ -912,11 +917,11 @@ const revisarCitas=()=>{const a=ALM();if(!a.avisar||MODO==='login'||!('Notificat
 setInterval(revisarCitas,30000);setTimeout(revisarCitas,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)revisarCitas()});
 const avisos=()=>{if(MODO==='login')return '<p>Inicia sesión para ver los avisos de tus citas.</p>';
   const now=Date.now(),cs=L('citas').filter(c=>c.estado==='pendiente'&&citaTs(c)>=now-36e5&&citaTs(c)<=now+48*36e5).sort((x,y)=>citaTs(x)-citaTs(y));
-  const u=store.get('gche2-ultresp',0),np=vivos().length,viejo=np&&(!u||now-u>7*864e5);
+  const u=store.get('gche2-ultresp',0),np=vivos().length,viejo=np&&(window.RD?RD.toca():!u||now-u>7*864e5);
   return `<p class="slabel" style="margin:4px 0 0">Citas de las próximas 48 horas</p>${cs.length?`<div class="nlist">${cs.map(c=>`<button data-cxh="consultas-0"><i></i><span><b style="font-size:15px">${esc(c.fecha===hoy()?'Hoy':fLarga(c.fecha))}${c.hora?' · '+esc(c.hora):''}</b><small>${esc(dn(c.nombre))}${c.motivo?' · '+esc(c.motivo):''}</small></span></button>`).join('')}</div>`:'<p class="hint">Sin citas pendientes.</p>'}
   ${(()=>{const P=S.pacientes[store.get('gche2-ultp','')];if(!P||!window.VX)return'';const pe=VX.pendP(P).filter(x=>x.est==='hoy');return pe.length?`<p class="slabel" style="margin:16px 0 0">Vacunas pendientes de ${esc(nombreP(P))}</p><div class="nlist">${pe.slice(0,5).map(x=>`<button data-cxh="consultas-p-${P.id}"><i style="background:#03aa49"></i><span><b style="font-size:15px">${esc(x.v?x.v.n:x.n)}${x.t?' · '+esc(x.t):''}</b><small>${esc(x.txt||'Toca hoy')}</small></span></button>`).join('')}</div>`:''})()}
-  ${viejo?`<p class="slabel" style="margin:16px 0 0">Respaldo</p><div class="nlist"><button data-cxr="1"><i style="background:#ff9f0a"></i><span><b style="font-size:15px">${u?'Tu último respaldo tiene más de una semana':'Aún no respaldas tus pacientes'}</b><small>Toca para descargar el archivo</small></span></button></div>`:''}`};
-document.getElementById('sBody').addEventListener('click',e=>{if(e.target.closest('[data-cxr]')){e.stopPropagation();respaldo()}});
+  ${viejo?`<p class="slabel" style="margin:16px 0 0">Respaldo</p><div class="nlist"><button data-cxr="1"><i style="background:#ff9f0a"></i><span><b style="font-size:15px">${u?'Ya toca tu copia de seguridad':'Aún no tienes copia de seguridad'}</b><small>Toca para hacerla</small></span></button></div>`:''}`};
+document.getElementById('sBody').addEventListener('click',e=>{if(e.target.closest('[data-cxr]')){e.stopPropagation();window.RD?RD.hoja():respaldo()}});
 
 /* panel derecho */
 const panel=id=>{
@@ -936,7 +941,7 @@ const pacPorNombre=n=>{n=norm(n).trim();return n?vivos().find(p=>norm(nombreP(p)
 const alergiaDe=n=>{const P=pacPorNombre(n);return P?alergias(P):null};
 const choque=(n,med)=>{const P=pacPorNombre(n);return P?choqueAlergia(P,med):''};
 const nombres=()=>vivos().map(nombreP);
-window.CX={owns,show,flush,perfil,respaldo,logoFirma,referir,col:L,guarda:put,borra:del,alarmasConfig,avisos,cuentaRow,cuenta,panel,panelAct,buscar,pacienteActual,alergiaDe,choque,nombres,medicoDatos:med,vivos,activos,alergias,nombreP,get modo(){return MODO},get pendiente(){return PEND},_rest:id=>{const P=S.pacientes[id];if(P){delete P.borrado;put('pacientes',P);toast('Paciente restaurado');refrescaVista()}}};
+window.CX={owns,show,flush,perfil,respaldo,paquete,completo,restaurar,conteo,errTxt,logoFirma,referir,col:L,guarda:put,borra:del,alarmasConfig,avisos,cuentaRow,cuenta,panel,panelAct,buscar,pacienteActual,alergiaDe,choque,nombres,medicoDatos:med,vivos,activos,alergias,nombreP,get modo(){return MODO},get pendiente(){return PEND},_rest:id=>{const P=S.pacientes[id];if(P){delete P.borrado;put('pacientes',P);toast('Paciente restaurado');refrescaVista()}}};
 const h0=location.hash.slice(1);if(owns(h0))G.route();
 if(MODO==='local')G.renderPanel&&G.renderPanel();
 })();

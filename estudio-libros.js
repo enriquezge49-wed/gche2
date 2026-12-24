@@ -1,5 +1,5 @@
 /* GCHE2 · Estudio: Temas del ENARM (áreas, materias y temas), Guías de Práctica Clínica y visor de PDF.
-   Hashes: estudio-1-l áreas · estudio-1-a-m materia · estudio-1-a-m-t tema · estudio-5 guías. Lo del semestre (estudio-1) está en estudio-semestre.js.
+   Hashes: estudio-1-l áreas · estudio-1-a-m materia · estudio-1-a-m-t tema · estudio-5 guías (ver abajo). Lo del semestre (estudio-1) está en estudio-semestre.js.
    El material de los cursos nunca va al código público: los documentos y su índice se guardan en IndexedDB del dispositivo. */
 (()=>{
 'use strict';
@@ -48,6 +48,13 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .sx-vf input{flex:1;accent-color:var(--c);height:44px}.sx-pg{flex:none;font-size:14px;color:var(--ink2);min-width:92px;text-align:center}
 .sx-secs{position:absolute;right:10px;top:calc(62px + env(safe-area-inset-top));width:min(320px,calc(100vw - 20px));max-height:65vh;overflow:auto;padding:6px 0;border-radius:18px;display:none;z-index:2}.sx-secs.on{display:block}
 .sx-secs button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:12px 16px;min-height:44px;text-align:left;font-size:15px}.sx-secs button:hover{background:var(--ctrl)}.sx-secs small{color:var(--ink2)}
+.cx .sx-search input{background:none;border:0;box-shadow:none;padding-left:0}.gp-r{padding:16px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}.sx-area h3+.gp-r,.gp-r:first-child{border-top:0}.gp-r h4{font-weight:600;font-size:16px;line-height:1.35;margin:0;overflow-wrap:anywhere}
+.gp-m{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:7px 0 10px;font-size:13px;color:var(--ink2)}.gp-y{font-weight:600;padding:3px 9px;border-radius:99px;background:var(--ctrl)}.gp-y.ok{background:color-mix(in srgb,var(--blue) 13%,transparent);color:var(--blue)}
+.gp-as{display:flex;flex-wrap:wrap;gap:8px}.gp-a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:13px;background:var(--ctrl);color:var(--blue);font-size:15px;font-weight:500}.gp-a small{display:block;font-size:12px;font-weight:400;color:var(--ink2)}
+.gp-r details{margin-top:10px;padding-left:14px;border-left:2px solid var(--line)}.gp-r summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink2);font-size:14px;list-style:none}.gp-r summary::-webkit-details-marker{display:none}.gp-r summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s}.gp-r details[open] summary::after{transform:rotate(225deg)}.gp-r details h4{font-size:15px}
+.gp-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}.gp-e{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:16px;border-radius:18px;min-height:88px;color:var(--ink)}.gp-e b{font-weight:600;font-size:16px;line-height:1.25}.gp-e small{color:var(--ink2);font-size:14px}
+.gp-n.on{background:var(--blue);color:#fff}.gp-c{font-size:14px;color:var(--ink2);margin:0 0 10px}.gp-ir{display:block;margin:12px auto}.gp-nv{display:inline-flex;align-items:center;min-height:44px;margin-left:26px;font-size:14px;font-weight:600;color:var(--blue)}
+@media(max-width:600px){.gp-gr{grid-template-columns:1fr 1fr;gap:10px}.gp-e{padding:14px}}
 @media(max-width:600px){.sx-row{padding:13px 14px}.sx-vs{padding:6px}}
 </style>`);
 
@@ -217,17 +224,46 @@ const cursoLista=async()=>{const k=await keys('docs');return CURSOS.flatMap(c=>c
 const cursoDoc=id=>get('docs',id);
 let ult=store.get('gche2-curso-ult',{});
 
-/* Guías de Práctica Clínica de las rotaciones del internado (documentos públicos) */
-let QG='';
-const guias=()=>{const R=window.SXGPC||[],nG=new Set(R.flatMap(r=>r[1].flatMap(t=>t[1].map(g=>g[2]||g[0])))).size,nTm=R.reduce((s,r)=>s+r[1].length,0);
-  EL.innerHTML=`<div class="cx">${crumbs([['Guías de Práctica Clínica']])}${head('Guías de Práctica Clínica',`${nG} guías de ${nTm} temas, por rotación, del Programa de Internado Rotatorio de Pregrado del IESIT (diciembre de 2023).`)}
-  <div class="sx-bar rise" style="--i:3"><label class="sx-search">${icon('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',20)}<input id="sxQG" type="search" placeholder="Buscar, por ejemplo apendicitis" value="${esc(QG)}" autocomplete="off" aria-label="Buscar guía"></label></div>
-  <div id="sxG"></div><p class="sx-hint">Algunas guías son de 2008 a 2017; antes de usar una en el consultorio, confirma que siga vigente. Las guías sin enlace estaban en el catálogo del Centro Nacional de Excelencia Tecnológica en Salud, que se retiró de internet; su dirección antigua ya no es del gobierno, así que no la abras. Las guías nuevas (2020 en adelante) están en el sitio oficial gpc.salud.gob.mx; las demás puedes buscarlas por su clave en el portal del Instituto Mexicano del Seguro Social.</p></div>`;
-  const pinta=()=>{const ws=norm(QG).split(/\s+/).filter(Boolean);
-    const html=R.map(([rot,ts],i)=>{const f=ts.filter(([t,gs])=>!ws.length||ws.every(w=>norm(t+' '+gs.map(g=>g[0]).join(' ')).includes(w)));if(!f.length)return '';
-      return `<section class="sx-area glass"><h3>${esc(rot)}<small>${f.length} tema${f.length>1?'s':''}</small></h3><div class="sx-list">${f.map(([t,gs])=>`<div class="sx-row" style="align-items:flex-start;flex-direction:column;gap:6px"><b style="font-weight:600">${esc(t)}</b>${gs.map(([g,a,u,k,nt])=>/^https:\/\/([a-z0-9-]+\.)*gob\.mx\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="display:flex;gap:10px;align-items:center;color:var(--blue);font-size:15px;min-height:40px">${icon('<path d="M14 3h7v7M10 14L21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',16)}<span>${esc(g)}${a?` · actualización ${a}`:''}</span></a>`:`<div style="display:flex;gap:10px;align-items:flex-start;font-size:15px;min-height:40px;color:var(--ink2)">${icon('<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/>',16)}<span>${esc(g)}${a?` · actualización ${a}`:''}<br><small>${k?`Clave ${esc(k)} · `:''}${nt?esc(nt):'sin enlace oficial por ahora'}</small></span></div>`).join('')}</div>`).join('')}</div></section>`}).join('');
-    $('#sxG').innerHTML=html||`<div class="sx-empty glass">No encontré "${esc(QG)}".</div>`};
-  pinta();const qi=$('#sxQG');qi.oninput=()=>{QG=qi.value;pinta()}};
+/* Guías de Práctica Clínica (1.26.0): estudio-5 las de las rotaciones · estudio-5-c catálogo por especialidad · estudio-5-c-N especialidad N · estudio-5-g-N una sola guía (desde la búsqueda universal).
+   Los datos del catálogo están en estudio-catalogo.js */
+let QG='',GR=false,GN=60;
+const I_EXT='<path d="M14 3h7v7M10 14L21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',I_DOC='<path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/>';
+const gobmx=u=>/^https:\/\/([a-z0-9-]+\.)*gob\.mx\//.test(u||'');
+/* de la dirección de un documento a su guía del catálogo, para dar el año y avisar si hay una más nueva */
+let IXG=null;const ixg=()=>{if(IXG)return IXG;IXG=new Map();const C=window.SXGPCC;if(C)C.g.forEach((g,n)=>{g[4].forEach(a=>IXG.set(gURL(a),[g,n,0]));(g[5]||[]).forEach(v=>v[4].forEach(a=>IXG.set(gURL(a),[v,n,1])))});return IXG};
+const gURL=a=>(a[0]==='n'?window.SXGPCC.n:window.SXGPCC.i)+a[1];
+const GT={n:'Abrir guía',c:'Guía completa',r:'Guía rápida',d:'Dieta'};
+const gDocs=g=>g[4].map(a=>`<a class="gp-a${a[2]?'':' no'}" href="${esc(gURL(a))}" target="_blank" rel="noopener noreferrer" aria-label="${GT[a[0]]}: ${esc(g[0])}${a[2]?'':', enlace sin comprobar'}">${icon(I_EXT,15)}<span>${GT[a[0]]}${a[2]?'':'<small>enlace sin comprobar</small>'}</span></a>`).join('');
+const gMeta=g=>`<div class="gp-m"><span class="gp-y${g[2]>=2020?' ok':''}">${g[2]||'Año no indicado'}</span>${g[1]?`<span>${esc(g[1])}</span>`:''}</div>`;
+const gFila=g=>`<article class="gp-r"><h4>${esc(g[0])}</h4>${gMeta(g)}<div class="gp-as">${gDocs(g)}</div>${(g[5]||[]).map(v=>`<details><summary>Versión anterior${v[2]?` (${v[2]})`:''}</summary><h4>${esc(v[0])}</h4>${gMeta(v)}<div class="gp-as">${gDocs(v)}</div></details>`).join('')}</article>`;
+const gBusca=(g,ws)=>{if(!ws.length)return true;if(!g.q)g.q=norm([g[0],g[1],...g[3].map(x=>window.SXGPCC.s[x]),...(g[5]||[]).map(v=>v[0]+' '+v[1])].join(' '));return ws.every(w=>g.q.includes(w))};
+const guias=()=>{const R=window.SXGPC||[],C=window.SXGPCC||{s:[],g:[]},p=H.split('-'),una=p[2]==='g'?C.g[+p[3]]:null,cat=p[2]==='c'||!!una,esp=p[2]==='c'&&p[3]!=null&&C.s[+p[3]]?+p[3]:null;
+  const nG=new Set(R.flatMap(r=>r[1].flatMap(t=>t[1].map(g=>g[2]||g[0])))).size,nTm=R.reduce((s,r)=>s+r[1].length,0),nC=C.g.reduce((s,g)=>s+1+(g[5]||[]).length,0);GN=60;
+  const tit=una?'Guía de Práctica Clínica':esp!=null?C.s[esp]:cat?'Catálogo de guías':'Guías de Práctica Clínica';
+  EL.innerHTML=`<div class="cx">${crumbs(cat?[['Guías de Práctica Clínica','estudio-5'],...(esp!=null||una?[['Catálogo de guías','estudio-5-c']]:[]),[tit]]:[[tit]])}${head(tit,una?'Del catálogo oficial.':esp!=null?'Primero las de 2020 en adelante.':cat?`${nC} guías de los listados oficiales de la Secretaría de Salud y del Instituto Mexicano del Seguro Social, por especialidad.`:`${nG} guías de ${nTm} temas, por rotación, del Programa de Internado Rotatorio de Pregrado del IESIT (diciembre de 2023).`)}
+  ${una?'':`<div class="sx-tabs rise" style="--i:3" role="tablist" id="gpT" aria-label="Qué guías ver"><button role="tab" data-gp="estudio-5" class="${cat?'':'on'}" aria-selected="${!cat}">Mis rotaciones</button><button role="tab" data-gp="estudio-5-c" class="${cat?'on':''}" aria-selected="${cat}">Catálogo completo</button></div>
+  <div class="sx-bar rise" style="--i:3;margin-top:0"><label class="sx-search">${icon('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',20)}<input id="sxQG" type="search" placeholder="${esp!=null?`Buscar en ${esc(C.s[esp])}`:'Buscar, por ejemplo apendicitis'}" value="${esc(QG)}" autocomplete="off" aria-label="Buscar guía"></label>${cat?`<button class="sx-chip gp-n${GR?' on':''}" id="gpN" aria-pressed="${GR}">Solo de 2020 en adelante</button>`:''}</div>`}
+  <div id="sxG"></div><p class="sx-hint">${cat?'Necesitas internet para abrir los documentos. «Enlace sin comprobar» quiere decir que viene del listado oficial, pero no se pudo revisar que abra. El año es el de la clave de la guía. Muchas tienen más de diez años: antes de usar una en el consultorio, confirma que siga vigente.':'Revisa el año de cada guía y, antes de usar una en el consultorio, confirma que siga vigente. Las que no tienen enlace no aparecieron en ningún sitio oficial. La dirección antigua del catálogo (cenetec-difusion.com) ya no es del gobierno, así que no la abras.'}</p></div>`;
+  const ws=()=>norm(QG).split(/\s+/).filter(Boolean),caja=$('#sxG');
+  const pintaR=()=>{const w=ws(),M=ixg();
+    const html=R.map(([rot,ts])=>{const f=ts.filter(([t,gs])=>w.every(x=>norm(t+' '+gs.map(g=>g[0]).join(' ')).includes(x)));if(!f.length)return '';
+      return `<section class="sx-area glass"><h3>${esc(rot)}<small>${f.length} tema${f.length>1?'s':''}</small></h3><div class="sx-list">${f.map(([t,gs])=>`<div class="sx-row" style="align-items:flex-start;flex-direction:column;gap:6px"><b style="font-weight:600">${esc(t)}</b>${gs.map(([g,a,u,k,nt])=>{const m=M.get(u),y=a?'actualización '+a:(m&&m[0][2])||(/-(\d\d)$/.test(k||'')?2000+ +k.slice(-2):''),nv=m&&m[2]?C.g[m[1]]:null;
+        const otra=nv&&!gs.some(x=>x[2]===gURL(nv[4][0]))?`<a class="gp-nv" href="#estudio-5-g-${m[1]}">Hay una versión de ${nv[2]}</a>`:'';
+        return (gobmx(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="display:flex;gap:10px;align-items:center;color:var(--blue);font-size:15px;min-height:44px">${icon(I_EXT,16)}<span>${esc(g)}${y?` · ${y}`:''}</span></a>`:`<div style="display:flex;gap:10px;align-items:flex-start;font-size:15px;min-height:40px;color:var(--ink2)">${icon(I_DOC,16)}<span>${esc(g)}${y?` · ${y}`:''}<br><small>${k?`Clave ${esc(k)} · `:''}${nt?esc(nt):'sin enlace oficial por ahora'}</small></span></div>`)+otra}).join('')}</div>`).join('')}</div></section>`}).join('');
+    const n=w.length?C.g.filter(g=>gBusca(g,w)).length:0;
+    caja.innerHTML=(html||`<div class="sx-empty glass">No encontré «${esc(QG)}» en tus rotaciones.</div>`)+(n?`<button class="cxb gp-ir" data-gp="estudio-5-c">Ver ${n} resultado${n>1?'s':''} en el catálogo completo</button>`:'')};
+  const pintaC=()=>{if(una){caja.innerHTML=`<section class="sx-area glass">${gFila(una)}</section>`;return}
+    const w=ws();
+    if(esp==null&&!w.length){const n=C.s.map(()=>0);C.g.forEach(g=>{if(!GR||g[2]>=2020)g[3].forEach(x=>n[x]++)});
+      caja.innerHTML=`<div class="gp-gr">${C.s.map((s,i)=>n[i]?`<a class="gp-e glass" href="#estudio-5-c-${i}"><b>${esc(s)}</b><small>${n[i]} guía${n[i]>1?'s':''}</small></a>`:'').join('')}</div>`;return}
+    const f=C.g.filter(g=>(esp==null||g[3].includes(esp))&&(!GR||g[2]>=2020)&&gBusca(g,w)),a=f.slice(0,GN),bl=(t,x)=>x.length?`<section class="sx-area glass"><h3>${t}</h3>${x.map(gFila).join('')}</section>`:'';
+    caja.innerHTML=f.length?`<p class="gp-c" role="status">${f.length} guía${f.length>1?'s':''}</p>${bl('De 2020 en adelante',a.filter(g=>g[2]>=2020))}${bl('Anteriores a 2020',a.filter(g=>g[2]<2020))}${f.length>GN?`<button class="cxb gp-ir" id="gpM">Ver ${Math.min(60,f.length-GN)} más</button>`:''}`
+      :`<div class="sx-empty glass">No encontré ${QG?`«${esc(QG)}»`:'guías'}${esp!=null?` en ${esc(C.s[esp])}`:''}${GR?' de 2020 en adelante':''}.${esp!=null&&QG?'<br><button class="cxb gp-ir" data-gp="estudio-5-c">Buscar en todas las especialidades</button>':''}</div>`};
+  const pinta=cat?pintaC:pintaR;pinta();
+  caja.onclick=e=>{const b=e.target.closest('[data-gp]');if(b)return G.go(b.dataset.gp);if(e.target.closest('#gpM')){GN+=60;pinta()}};
+  if(una)return;let tq;const qi=$('#sxQG');qi.oninput=()=>{QG=qi.value.trim();GN=60;clearTimeout(tq);tq=setTimeout(pinta,120)};
+  $('#gpT').onclick=e=>{const b=e.target.closest('[data-gp]');if(b)G.go(b.dataset.gp)};
+  const bn=$('#gpN');if(bn)bn.onclick=()=>{GR=!GR;GN=60;bn.classList.toggle('on',GR);bn.setAttribute('aria-pressed',GR);vib();pinta()}};
 
 /* visor con pdf.js (librería guardada en la propia app) */
 document.body.insertAdjacentHTML('beforeend',`<section class="sx-vw" id="sxVw" aria-label="Visor de documentos" style="--c:${COL}"><div class="sx-vh"><button class="sx-ib" id="sxB" aria-label="Cerrar visor">${icon('<path d="M6 6l12 12M18 6 6 18"/>',22)}</button><div class="t" id="sxT"></div><button class="sx-ib" id="sxZo" aria-label="Alejar">${icon('<path d="M5 12h14"/>',20)}</button><button class="sx-ib" id="sxZi" aria-label="Acercar">${icon('<path d="M12 5v14M5 12h14"/>',20)}</button><button class="sx-ib" id="sxS" aria-label="Secciones">${icon('<path d="M4 6h16M4 12h16M4 18h10"/>',20)}</button></div><div class="sx-secs glass" id="sxSecs"></div><div class="sx-vs" id="sxVs"><canvas id="sxCv"></canvas></div><div class="sx-vf"><button class="sx-ib" id="sxP" aria-label="Página anterior">${icon('<path d="M15 6l-6 6 6 6"/>',20)}</button><input type="range" id="sxR" min="1" value="1" aria-label="Ir a página"><div class="sx-pg" id="sxPg"></div><button class="sx-ib" id="sxN" aria-label="Página siguiente">${icon('<path d="M9 6l6 6-6 6"/>',20)}</button></div></section>`);

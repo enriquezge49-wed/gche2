@@ -677,6 +677,26 @@ html:has(.ed-b){scroll-padding-top:calc(var(--barh,64px) + 74px)}
 .un hr.salto{height:0;margin:0;background:none;break-after:page}
 :is(.ed-h,.un) blockquote.cd-i{background:color-mix(in srgb,#ff9f0a 17%,transparent)}:is(.ed-h,.un) blockquote.cd-a{background:color-mix(in srgb,#ff3b30 14%,transparent)}:is(.ed-h,.un) blockquote.cd-p{background:color-mix(in srgb,#03aa49 14%,transparent)}
 html:has(.ed-b){scroll-padding-top:calc(var(--barh,64px) + 124px)}
-.ed-foc #pL,.ed-foc #pR,.ed-foc .ed .crumbs,.ed-foc .ed #edA,.ed-foc #fab{display:none!important}
+.ed-foc #pL,.ed-foc #pR,.ed-foc .ed .crumbs,.ed-foc .ed #edA{display:none!important}
 .ed-foc.nlf main,.ed-foc.nrf main,.ed-foc main{padding-left:20px!important;padding-right:20px!important}
 .ed-h hr.salto{overflow:visible}
+
+/* 1.25.0: historia clínica impresa con el título arriba y los datos en cuatro columnas */
+.doc .hcn .ps{padding-left:0;margin:0 0 18px;min-height:0}.doc .hcn .ps h3{position:static;width:auto;margin:0 0 7px;font-size:13px;color:#12498c}
+.doc .hcn .pg{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 18px}.doc .hcn .pg .c3{grid-column:span 3}.doc .hcn .pg .c1{grid-column:auto}
+@media screen and (max-width:640px){.doc .hcn .pg{grid-template-columns:repeat(2,minmax(0,1fr))}.doc .hcn .pg .c3{grid-column:1/-1}}
+@media print{.doc .hcn .ps{padding-left:0!important}.doc .hcn .ps h3{position:static!important;width:auto!important;margin:0 0 7px!important}}
+/* 1.25.0: Temas del ENARM por servicio, Por estudiar y notas del tema */
+.sv-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;margin-top:20px}
+.sv-g>a{display:block;padding:18px;border-radius:22px;min-height:136px}.sv-g svg{color:var(--blue);margin-bottom:14px}.sv-g b{display:block;font-weight:600;font-size:17px;line-height:1.25}.sv-g small{display:block;color:var(--ink2);font-size:14px;margin-top:2px}
+.sv-r{padding:0 14px 0 0;gap:10px}.sv-r>a{flex:1;padding:13px 0 13px 18px;min-height:56px;display:block}.sv-r>a b{font-weight:600;display:block}.sv-r>a small{display:block;color:var(--ink2);font-size:13.5px}
+.sv-d{border-radius:22px;overflow:hidden;margin-bottom:10px}.sv-d>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;padding:12px 18px;cursor:pointer;font-weight:600;list-style:none}.sv-d>summary::-webkit-details-marker{display:none}.sv-d>summary small{color:var(--ink2);font-weight:400;font-size:14px}
+.sv-h{font-size:20px;font-weight:600;letter-spacing:-.015em;margin:26px 0 10px}
+.sv-p{flex:none;min-height:44px;padding:0 15px;border-radius:980px;background:var(--ctrl);font-size:14.5px;font-weight:600;white-space:nowrap}
+.sv-p.a{background:#d8f2e1;color:#0a6b31}.sv-p.v{background:#e9e0fb;color:#5b32b4}.dark .sv-p.a{background:#0f3a20;color:#6fe39a}.dark .sv-p.v{background:#33235a;color:#cbb2ff}
+@media(max-width:600px){.sv-r{flex-wrap:wrap;padding:0 14px 12px}.sv-r>a{flex:1 0 100%;padding:13px 4px 2px}}
+.nt-ed .ed-h{max-width:none;min-height:46vh;padding:clamp(20px,4vw,40px)}
+.nt-l{border-radius:22px;overflow:hidden}.nt-i{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;padding:16px 18px}.nt-i+.nt-i{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.nt-i time{text-align:right;color:var(--ink2);font-size:13.5px;line-height:1.35}.nt-i time b{display:block;font-size:18px;font-weight:600;color:var(--ink)}.nt-i .dn{color:var(--ink2);font-size:14px}.nt-i .tx :is(p,div){margin:0 0 .3em}.nt-i .tx :is(ul,ol){margin:.2em 0;padding-left:1.4em;list-style:revert}.nt-i mark{background:#fff1a8;color:#1d1d1f;border-radius:3px}
+.nt-i .bt{display:flex;flex-wrap:wrap;margin:2px 0 -10px -10px}.nt-i .bt button{min-height:44px;padding:0 10px;color:var(--blue);font-size:15px}
+@media(max-width:600px){.nt-i{grid-template-columns:74px minmax(0,1fr);gap:12px;padding:14px}}

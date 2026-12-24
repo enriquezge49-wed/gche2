@@ -56,37 +56,75 @@ let EL=null,H='';
 const crumbs=a=>`<nav class="crumbs rise" aria-label="Ruta"><a href="#inicio">Inicio</a><span>›</span><a href="#estudio">Estudio</a>${a.map(([t,h],i)=>`<span>›</span>${i===a.length-1?`<b>${esc(t)}</b>`:`<a href="#${h}">${esc(t)}</a>`}`).join('')}</nav>`;
 const head=(t,s)=>`<div class="phead"><div><h1 class="rise" style="--i:1">${esc(t)}</h1><p class="lead rise" style="--i:2">${s}</p></div></div>`;
 const owns=h=>/^estudio-[125](-|$)/.test(h);
-const show=(h,el)=>{EL=el;H=h;if(window.SX)SX.cur=null;el.style.cssText='--c:'+COL;const p=h.split('-').slice(1).map(Number);
-  if(window.SM&&SM.owns(h))return SM.show(h,el);if(h==='estudio-1-l')return materias();
-  if(p[0]===1){if(p.length<3)materias();else if(p.length===3)materia(p[1],p[2]);else tema(p[1],p[2],p[3])}
+const show=(h,el)=>{window.SM&&SM.guarda&&SM.guarda();EL=el;H=h;if(window.SX)SX.cur=null;el.style.cssText='--c:'+COL;const p=h.split('-').slice(1).map(Number);
+  if(window.SM&&SM.owns(h))return SM.show(h,el);if(/^estudio-1-l(-|$)/.test(h))return temario();
+  if(p[0]===1){if(p.length<3)temario();else if(p.length===3)materia(p[1],p[2]);else tema(p[1],p[2],p[3])}
   else guias()};
 
-/* Mis materias */
-const listosRows=()=>{const r=[];A.forEach(([a,ms],i)=>ms.forEach((m,j)=>m[2].forEach((t,k)=>{const T=(window.SXTEMAS||{})[`${slug(m[0])}-${k+1}`];if(T)r.push(`<a class="sx-row" href="#estudio-1-${i}-${j}-${k}"><span class="n">${k+1}</span><span class="tx"><b>${esc(T.titulo)}</b><small>${esc(m[0])} · resumen, ${T.preguntas.length} preguntas y audio</small></span></a>`)})));return r};
-/* Mis materias: dos botones grandes arriba (Listos para estudiar y Todas las materias); en Todas, las áreas del ENARM como pestañas */
-let MATV=null,MATA=0;
-const materias=()=>{const L=listosRows();if(!MATV)MATV=store.get('gche2-matv','');if(MATV!=='listos'&&MATV!=='todas')MATV=L.length?'listos':'todas';
-  const listoDe=(m)=>m[2].filter((_,k)=>(window.SXTEMAS||{})[`${slug(m[0])}-${k+1}`]).length;
-  const anillo=(n,t)=>{const r=15,c=2*Math.PI*r,pct=t?n/t:0;return `<svg class="sx-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="${r}" fill="none" stroke="var(--ctrl)" stroke-width="4.5"/><circle cx="20" cy="20" r="${r}" fill="none" stroke="var(--c)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}" transform="rotate(-90 20 20)"/></svg>`};
-  const [an,ms]=A[MATA]||A[0];
-  EL.innerHTML=`<div class="cx">${crumbs([['Mis materias','estudio-1'],['Temas del ENARM']])}${head('Temas del ENARM',`${nM} materias y ${nT} temas del ${LIB}, por áreas del ENARM (Examen Nacional de Aspirantes a Residencias Médicas).`)}
-  ${bigs(L)}
-  ${MATV==='listos'?(L.length?`<section class="sx-area glass rise" style="--i:4"><div class="sx-list">${L.join('')}</div></section>`:`<p class="sx-hint">Todavía no hay temas listos. Se van agregando conforme los estudias.</p>`)
-   :`<div class="sx-areas rise" style="--i:4" data-tut="sx-areas">${A.map(([a],i)=>`<button data-ma="${i}" class="${i===MATA?'on':''}">${esc(a)}</button>`).join('')}</div>
-   <div class="sx-mats">${ms.map((m,j)=>{const n=listoDe(m);return `<a class="sx-mat glass rise" style="--i:${Math.min(j,12)+5}" href="#estudio-1-${MATA}-${j}">${anillo(n,m[2].length)}<span><b>${esc(m[0])}</b><small>${m[2].length} temas${n?` · ${n} ${n===1?'listo':'listos'}`:''}</small></span></a>`}).join('')}</div>`}</div>`;
-  bindBigs();
-  const ar=EL.querySelector('.sx-areas');if(ar)ar.onclick=e=>{const b=e.target.closest('[data-ma]');if(!b)return;MATA=+b.dataset.ma;G.vib&&G.vib();materias()}};
-/* dos vistas: Listos para estudiar y Ver todas. Las materias del semestre viven en estudio-semestre.js desde la 1.22.0 */
-const bigs=L=>`<div class="sx-big rise" style="--i:3" role="tablist" data-tut="sx-botones"><button data-mv="listos" class="${MATV==='listos'?'on':''}"><b>Listos para estudiar</b><small>${L.length} ${L.length===1?'tema':'temas'} con resumen, preguntas y audio</small></button><button data-mv="todas" class="${MATV==='todas'?'on':''}"><b>Ver todas</b><small>${A.length} áreas · ${nM} materias</small></button></div>`;
-const bindBigs=()=>{EL.querySelector('.sx-big').onclick=e=>{const b=e.target.closest('[data-mv]');if(!b)return;MATV=b.dataset.mv;store.set('gche2-matv',MATV);G.vib&&G.vib();materias()}};
+/* ---------- Temas del ENARM por servicio (1.25.0) ----------
+   Solo agrupa al mostrar: las rutas y lo guardado dependen de la posición en SXDATA, que no se reordena. */
+const iA=n=>A.findIndex(a=>a[0].startsWith(n)),todasDe=(i,f=()=>true)=>i<0?[]:A[i][1].map((m,j)=>[i,j,m]).filter(x=>f(x[2][0])),iC=iA('Cirugía');
+const IS={mi:'<path d="M6 4v5a4 4 0 0 0 8 0V4M10 13v2a5 5 0 0 0 10 0v-1"/><circle cx="20" cy="12" r="2"/>',ci:'<path d="M4 20 14 10M14 10l5-5c1.500 2 1 5-1 7l-3 1z"/>',ur:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',pe:'<circle cx="12" cy="7" r="3.500"/><path d="M6 20c0-4 2.500-6.500 6-6.500s6 2.500 6 6.500"/>',go:'<circle cx="12" cy="8.500" r="5"/><path d="M12 13.500V21M9 18h6"/>',ps:'<path d="M9 21v-4H6v-4l-2-1 2-3a6.500 6.500 0 1 1 11 5v7"/>',sp:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',cb:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/>'};
+const SERV=[['Medicina Interna','mi',todasDe(iA('Medicina'))],['Cirugía','ci',todasDe(iC,n=>n!=='Urgencias')],['Urgencias','ur',todasDe(iC,n=>n==='Urgencias')],['Pediatría','pe',todasDe(iA('Pediatría'))],['Ginecología y Obstetricia','go',todasDe(iA('Ginecología'))],['Psiquiatría','ps',todasDe(iA('Psiquiatría'))],['Salud Pública','sp',todasDe(iA('Salud'))],['Ciencias básicas y apoyo diagnóstico','cb',todasDe(iA('Ciencias'))]];
+const servDe=(a,j)=>SERV.findIndex(s=>s[2].some(x=>x[0]===a&&x[1]===j));
+const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
+/* Por estudiar: un documento por tema, por-{clave} {k:'por', e:'a' agregado | 'v' visto | 'n' quitado}; sin sesión, gche2-porest */
+const porDoc=k=>enCuenta()?CX.col('estudio').find(x=>x&&x.id==='por-'+k):store.get('gche2-porest',{})[k];
+const autoVisto=k=>{if(!(window.SXPRES&&SXPRES[k]&&window.PRES))return false;const m=PRES.meta(k);return !!(m.seenEnd&&m.passed)};
+const porEst=k=>{const o=porDoc(k);return o&&o.e?(o.e==='n'?'':o.e):autoVisto(k)?'v':''};
+const porPon=(k,e)=>{if(!e&&!autoVisto(k)){if(enCuenta())CX.borra('estudio','por-'+k);else{const s=store.get('gche2-porest',{});delete s[k];store.set('gche2-porest',s)}return}
+  const o={id:'por-'+k,k:'por',e:e||'n',fecha:new Date().toISOString()};if(enCuenta())CX.guarda('estudio',o);else{const s=store.get('gche2-porest',{});s[k]=o;store.set('gche2-porest',s)}};
+const botPor=k=>{const e=porEst(k);return `<button class="sv-p ${e}" data-por="${k}">${e==='v'?'Tema visto':e==='a'?'Agregado a estudiar':'Agregar'}</button>`};
+const filaT=(a,j,i,x)=>{const m=A[a][1][j],k=clave(m,i),T=TM()[k];return `<div class="sx-row sv-r"><a href="#estudio-1-${a}-${j}-${i}"><b>${esc(T?T.titulo:m[2][i][0])}</b><small>${esc(m[0])} · ${T?`Listo para estudiar, ${T.preguntas.length} preguntas`:'Resumen pendiente'}</small></a>${x||botPor(k)}</div>`};
+const listosDe=S=>S.flatMap(([a,j,m])=>m[2].map((_,i)=>i).filter(i=>TM()[clave(m,i)]).map(i=>[a,j,i]));
+const todosT=()=>SERV.flatMap(s=>s[2].flatMap(([a,j,m])=>m[2].map((_,i)=>[a,j,i,clave(m,i)])));
+const temario=()=>{const q=H.split('-')[3];if(q==='por')return vPor();const s=SERV[+q];if(q!==undefined&&s)return vServ(+q);
+  const n=todosT().filter(t=>porEst(t[3])==='a').length;
+  EL.innerHTML=`<div class="cx">${crumbs([['Temas del ENARM']])}<div class="phead"><div><h1 class="rise" style="--i:1">Temas del ENARM</h1><p class="lead rise" style="--i:2">Elige un servicio para ver sus materias y temas. ENARM es el Examen Nacional de Aspirantes a Residencias Médicas.</p></div><div class="hact"><a class="cxb" href="#estudio-1-l-por" data-tut="sx-por">Por estudiar${n?' · '+n:''}</a></div></div>
+  <div class="sv-g" data-tut="sx-serv">${SERV.map(([t,ic,S],i)=>{const c=S.reduce((x,y)=>x+y[2][2].length,0),r=listosDe(S).length;return `<a class="glass rise" style="--i:${i+3}" href="#estudio-1-l-${i}">${icon(IS[ic],26)}<b>${esc(t)}</b><small>${pl(S.length,'materia','materias')} · ${pl(c,'tema','temas')}</small><small>${r?pl(r,'listo','listos'):'Aún sin temas listos'}</small></a>`}).join('')}</div><p class="sx-src">${nM} materias y ${nT} temas del ${LIB}.</p></div>`};
+const abiertas=new Set();
+const vServ=n=>{const [t,,S]=SERV[n],L=listosDe(S);
+  EL.innerHTML=`<div class="cx">${crumbs([['Temas del ENARM','estudio-1-l'],[t]])}${head(t,'Toca «Agregar» para mandar un tema a Por estudiar.')}
+  ${L.length?`<h2 class="sv-h">Listos para estudiar</h2><div class="sx-list glass">${L.map(x=>filaT(...x)).join('')}</div>`:''}<h2 class="sv-h">Materias</h2>
+  ${S.map(([a,j,m])=>{const k=a+'-'+j,ab=S.length===1||abiertas.has(k);return `<details class="sv-d glass" data-mt="${k}"${ab?' open':''}><summary>${esc(m[0])}<small>${pl(m[2].length,'tema','temas')}</small></summary><div>${ab?filasM(a,j):''}</div></details>`}).join('')}</div>`;
+  /* los temas de cada materia se dibujan al abrirla */
+  EL.querySelectorAll('[data-mt]').forEach(d=>d.ontoggle=()=>{const k=d.dataset.mt;d.open?abiertas.add(k):abiertas.delete(k);const c=d.lastElementChild;if(d.open&&!c.firstChild)c.innerHTML=filasM(...k.split('-').map(Number))})};
+const filasM=(a,j)=>{const m=A[a][1][j],l=i=>TM()[clave(m,i)]?0:1;return m[2].map((_,i)=>i).sort((x,y)=>l(x)-l(y)||x-y).map(i=>filaT(a,j,i)).join('')};
+const vPor=()=>{const T=todosT(),a=T.filter(t=>porEst(t[3])==='a'),v=T.filter(t=>porEst(t[3])==='v'),caja=(L,x,n)=>L.length?`<div class="sx-list glass">${L.map(t=>filaT(t[0],t[1],t[2],x(t[3]))).join('')}</div>`:`<p class="sx-hint">${n}</p>`;
+  EL.innerHTML=`<div class="cx">${crumbs([['Temas del ENARM','estudio-1-l'],['Por estudiar']])}${head('Por estudiar','Un tema pasa a «Tema visto» al terminar sus diapositivas con 70 o más en el examen, o cuando tú lo marques.')}
+  <h2 class="sv-h">Agregados · ${a.length}</h2>${caja(a,k=>`<button class="sv-p a" data-porv="${k}">Marcar como visto</button><button class="sv-p" data-por="${k}">Quitar</button>`,'Agrega temas desde cualquier servicio.')}
+  <h2 class="sv-h">Vistos · ${v.length}</h2>${caja(v,k=>`<button class="sv-p v" data-por="${k}">Tema visto</button><button class="sv-p" data-pora="${k}">Volver a estudiar</button>`,'Aquí quedan los temas que termines.')}</div>`};
+const rePor=k=>{if(/^estudio-1-l-por/.test(H)&&activo()){const y=scrollY;vPor();scrollTo({top:y,behavior:'auto'})}else document.querySelectorAll('#v-page [data-por]').forEach(b=>{if(!k||b.dataset.por===k){const t=document.createElement('div');t.innerHTML=botPor(b.dataset.por);if(t.innerHTML!==b.outerHTML)b.replaceWith(t.firstChild)}})};
+const activo=()=>EL&&EL.isConnected&&location.hash.slice(1)===H;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-por],[data-porv],[data-pora]');if(!b)return;e.preventDefault();const d=b.dataset,k=d.por||d.porv||d.pora,an=porEst(k),nv=d.porv?'v':d.pora?'a':an?'':'a';porPon(k,nv);vib(nv==='v'?'ok':undefined);rePor(k);
+  if(nv)toast(nv==='v'?'Tema visto':'Agregado a Por estudiar');else G.toastAct(an==='v'?'Se quitó de tus temas vistos':'Se quitó de Por estudiar','Deshacer',()=>{porPon(k,an);rePor(k)})});
+/* la presentación avisa al terminar sus diapositivas con el examen aprobado */
+const terminado=k=>{if(porEst(k)!=='v'||(porDoc(k)||{}).e!=='v')porPon(k,'v')};
 const nota=(m,t)=>`nota-${slug(m[0])}-${t+1}`;
 const enCuenta=()=>window.CX&&(CX.modo==='nube'||CX.modo==='local');
 const leeNota=id=>{if(enCuenta()){const o=CX.col('estudio').find(x=>x.id===id);return o?o.texto:''}return (store.get('gche2-notas',{})[id]||{}).texto||''};
-const guardaNota=(id,meta,texto)=>{const o={id,nota:1,...meta,texto,fecha:new Date().toISOString()};if(enCuenta())CX.guarda('estudio',o);else{const n=store.get('gche2-notas',{});n[id]=o;store.set('gche2-notas',n)}};
+const guardaNota=(id,meta,texto,html)=>{const o={id,nota:1,...meta,texto,...(html?{html}:{}),fecha:new Date().toISOString()};if(enCuenta())CX.guarda('estudio',o);else{const n=store.get('gche2-notas',{});n[id]=o;store.set('gche2-notas',n)}};
 const conNota=m=>{const ids=m[2].map((_,t)=>nota(m,t));return new Set(ids.filter(id=>leeNota(id).trim()))};
 const materia=(a,j)=>{const m=A[a]&&A[a][1][j];if(!m){G.go('estudio-1-l');return}const cn=conNota(m);
-  EL.innerHTML=`<div class="cx">${crumbs([['Temas del ENARM','estudio-1-l'],[m[0]]])}${head(m[0],`${m[2].length} temas. Cada uno se va armando conforme lo estudias.`)}
+  EL.innerHTML=`<div class="cx">${crumbs([['Temas del ENARM','estudio-1-l'],[SERV[servDe(a,j)][0],'estudio-1-l-'+servDe(a,j)],[m[0]]])}${head(m[0],`${m[2].length} temas. Cada uno se va armando conforme lo estudias.`)}
   <div class="sx-list glass rise" style="--i:3">${m[2].map((t,i)=>`<a class="sx-row" href="#estudio-1-${a}-${j}-${i}"><span class="n">${i+1}</span><span class="tx"><b>${esc(t[0])}</b><small>Páginas ${t[1]} a ${t[2]} del archivo · ${TM()[clave(m,i)]?(ESTADO(clave(m,i))?`Listo · último resultado ${ESTADO(clave(m,i)).ok} de ${ESTADO(clave(m,i)).tot}`:'Listo para estudiar'):'Resumen pendiente'}${cn.has(nota(m,i))?' · con notas':''}</small></span>${t[3]?'<span class="mx">Adaptar a México</span>':''}</a>`).join('')}</div></div>`};
+/* notas de la presentación de un tema: varias por diapositiva, cada una con su fecha y hora */
+const aHTML=t=>String(t||'').split('\n').map(x=>`<p>${esc(x)||'<br>'}</p>`).join('');
+const notaHTML=id=>{const o=enCuenta()?CX.col('estudio').find(x=>x.id===id):store.get('gche2-notas',{})[id];return o?(o.html||(o.texto?aHTML(o.texto):'')):''};
+const notasPres=ck=>{const P=(window.SXPRES||{})[ck],pre='nota-pres-'+ck+'-',D=P&&P.dias||[];let L=[];
+  if(enCuenta())L=CX.col('estudio').filter(o=>o&&String(o.id).startsWith(pre)&&String(o.texto||'').trim()).map(o=>({id:o.id,s:o.dia||o.id.slice(pre.length),h:o.html||aHTML(o.texto),f:o.fecha}));
+  else try{L=(JSON.parse(localStorage.getItem('gechien:'+ck+':notes')||'[]')).map(o=>({id:o.id,s:o.dia,h:o.html,f:o.fecha}));D.forEach(([s])=>{const v=JSON.parse(localStorage.getItem('gechien:'+ck+':note:'+s)||'""');if(v)L.push({id:'l:'+s,s,h:aHTML(v),f:''})})}catch(e){}
+  return L.map(o=>{const i=D.findIndex(d=>d[0]===o.s);return{...o,n:i+1,t:i<0?'':D[i][1]}}).sort((a,b)=>String(b.f||'').localeCompare(String(a.f||'')))};
+const notaFila=(o,ck)=>{const d=o.f?new Date(o.f):null;return `<article class="nt-i"><time>${d?`<b>${G.hm(d)}</b>${d.toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})}`:'Sin fecha'}</time><div><span class="dn">${o.n?`Diapositiva ${o.n} · ${esc(o.t)}`:'Presentación'}</span><div class="tx">${window.SM?SM._limpia(o.h):''}</div><div class="bt"><button data-pres="${ck}" data-dia="${esc(o.s)}">Ir a la diapositiva</button><button data-npx="${esc(o.id)}">Eliminar</button></div></div></article>`};
+const listaNP=ck=>{const L=notasPres(ck);return `<h2 class="sv-h">Notas de la presentación${L.length?' · '+L.length:''}</h2>${L.length?`<div class="nt-l glass">${L.map(o=>notaFila(o,ck)).join('')}</div>`:'<p class="sx-hint">Las notas que hagas en las diapositivas salen aquí, con su fecha y hora.</p>'}`};
+const pintaNP=()=>{const b=document.getElementById('sxNP');if(b)b.innerHTML=listaNP(b.dataset.ck)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-npx]');if(!b)return;const id=b.dataset.npx,ck=b.closest('#sxNP').dataset.ck,K='gechien:'+ck+':';vib();let vuelve;
+  if(enCuenta()){const o=CX.col('estudio').find(x=>x.id===id);if(!o)return;const c={...o};CX.borra('estudio',id);vuelve=()=>CX.guarda('estudio',c)}
+  else{const q=id.startsWith('l:')?K+'note:'+id.slice(2):K+'notes',v=localStorage.getItem(q);if(id.startsWith('l:'))localStorage.removeItem(q);else localStorage.setItem(q,JSON.stringify(JSON.parse(v||'[]').filter(x=>x.id!==id)));vuelve=()=>localStorage.setItem(q,v)}
+  pintaNP();G.toastAct('Nota eliminada','Deshacer',()=>{vuelve();pintaNP()})});
+const alDia=()=>{if(!activo())return;if(/^estudio-1-l/.test(H)){if(/-por$/.test(H))rePor();else if(H==='estudio-1-l')temario();else rePor();return}pintaNP();const ne=document.getElementById('sxNE');if(ne&&!ne.querySelector('#edH')&&!(window.CX&&CX.modo==='cargando')){G.route();return}const c=window.SX&&SX.cur;if(c&&window.SM&&SM.alDiaNota)SM.alDiaNota(c.id,notaHTML(c.id))};
+let aT;['cx-estudio','cx-completo','nube'].forEach(v=>addEventListener(v,()=>{clearTimeout(aT);aT=setTimeout(alDia,350)}));
+addEventListener('sx-nota',e=>{if(e.detail.de==='fl'&&window.SM&&SM.alDiaNota)SM.alDiaNota(e.detail.id,notaHTML(e.detail.id))});
 let tab={};
 const TABS=['Resumen','Preguntas','Mis notas','Audio','Profundizar'];
 const TM=()=>window.SXTEMAS||{};
@@ -137,7 +175,7 @@ const tema=(a,j,i)=>{const m=A[a]&&A[a][1][j],t=m&&m[2][i];if(!t){G.go('estudio-
   if(AU.k!==ck){speechSynthesis&&speechSynthesis.cancel&&speechSynthesis.cancel();AU={k:ck,i:0,on:false}}
   const PH=[['El resumen con lo más preguntado se arma cuando estudies este tema: definición, epidemiología, fisiopatología, cuadro clínico, diagnóstico, tratamiento y perlas para el examen.','Aquí irá la diferencia con la Guía de Práctica Clínica mexicana vigente, si la hay.'+(t[3]?' Este tema está hecho para España: se rehace con la normativa mexicana.':'')],['Aquí irán las 30 preguntas tipo ENARM del tema, con caso clínico, explicación de cada opción y su fuente.'],null,['Aquí irá el repaso en audio, en bloques cortos de pregunta y respuesta.'],['Aquí irán los capítulos del Harrison, Principios de Medicina Interna, 21.ª edición, que corresponden a este tema.','Aquí irá el enlace a la Guía de Práctica Clínica vigente.']];
   let body='';
-  if(tb===2)body=`<textarea class="sx-note" id="sxNota" placeholder="Escribe aquí tus notas de este tema. Se guardan solas.">${esc(leeNota(id))}</textarea><p class="sx-hint">${enCuenta()?'Se guardan en tu cuenta.':'Se guardan en este dispositivo. Al iniciar sesión se pasan a tu cuenta.'}</p>`;
+  if(tb===2)body=`<div id="sxNE"></div>${window.SXPRES&&SXPRES[ck]?`<section id="sxNP" data-ck="${ck}">${listaNP(ck)}</section>`:''}`;
   else if(tb===0&&window.SXPRES&&SXPRES[ck]&&window.PRES)body=PRES.card(ck);
   else if(T&&tb===0)body=ILU(ck)?`${ILU(ck).html()}<details class="sx-sec glass sx-txt"><summary>Resumen en texto completo</summary>${resumenHTML(T)}</details>`:resumenHTML(T);
   else if(T&&tb===1)body=`<div id="sxQz">${quizHTML(ck,T)}</div>`;
@@ -146,13 +184,13 @@ const tema=(a,j,i)=>{const m=A[a]&&A[a][1][j],t=m&&m[2][i];if(!t){G.go('estudio-
     <section class="sx-sec glass sx-ref"><h3>Guías de Práctica Clínica y protocolos mexicanos</h3>${T.profundizar.guias.map(([x,u])=>/^https:\/\/([a-z0-9-]+\.)*gob\.mx\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${icon('<path d="M14 3h7v7M10 14L21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',16)}<span>${esc(x)}</span></a>`:`<p style="margin:8px 0;color:var(--ink2);font-size:15px">${esc(x)}</p>`).join('')}</section>
     <section class="sx-sec glass"><h3>Fuentes de este tema</h3><ul>${T.fuentes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`;
   else body=PH[tb].map(x=>`<div class="sx-ph">${x}</div>`).join('');
-  EL.innerHTML=`<div class="cx">${crumbs([['Temas del ENARM','estudio-1-l'],[m[0],`estudio-1-${a}-${j}`],['Tema '+(i+1)]])}<div class="phead"><div><h1 class="rise" style="--i:1">${esc(T&&T.titulo||t[0])}</h1><p class="sx-src rise" style="--i:2">${T?`Capítulo ${i+1} de ${esc(m[0])}: ${esc(t[0])}. `:''}Fuente base: ${LIB}, ${esc(m[0])}, capítulo ${i+1}, páginas ${t[1]} a ${t[2]} del archivo.</p></div></div>
+  EL.innerHTML=`<div class="cx">${crumbs([['Temas del ENARM','estudio-1-l'],[SERV[servDe(a,j)][0],'estudio-1-l-'+servDe(a,j)],[m[0],`estudio-1-${a}-${j}`],['Tema '+(i+1)]])}<div class="phead"><div><h1 class="rise" style="--i:1">${esc(T&&T.titulo||t[0])}</h1><p class="sx-src rise" style="--i:2">${T?`Capítulo ${i+1} de ${esc(m[0])}: ${esc(t[0])}. `:''}Fuente base: ${LIB}, ${esc(m[0])}, capítulo ${i+1}, páginas ${t[1]} a ${t[2]} del archivo.</p></div><div class="hact">${botPor(ck)}</div></div>
   <div class="sx-tabs rise" style="--i:3" role="tablist">${TABS.map((x,n)=>`<button role="tab" aria-selected="${n===tb}" class="${n===tb?'on':''}" data-tb="${n}">${n===0&&window.SXPRES&&SXPRES[ck]?'Presentación':x}${T&&n===1?` · ${T.preguntas.length}`:''}</button>`).join('')}</div>
   <div class="rise" style="--i:4">${body}</div></div>`;
   window.SX&&(SX.cur={id,meta:{materia:m[0],tema:t[0]},titulo:T&&T.titulo||t[0]});/* para la barra de lectura y las notas flotantes (estudio-lectura.js) */
   if(T&&tb===0&&ILU(ck)&&!(window.SXPRES&&SXPRES[ck]))try{ILU(ck).init(EL.querySelector('.sxi'))}catch(e){console.error(e)}
-  EL.querySelector('.sx-tabs').onclick=e=>{const b=e.target.closest('[data-tb]');if(!b)return;tab[k]=+b.dataset.tb;vib();tema(a,j,i)};
-  const ta=$('#sxNota');if(ta){let tt;ta.oninput=()=>{clearTimeout(tt);tt=setTimeout(()=>guardaNota(id,{materia:m[0],tema:t[0]},ta.value),600)};ta.onblur=()=>{clearTimeout(tt);guardaNota(id,{materia:m[0],tema:t[0]},ta.value)}}
+  EL.querySelector('.sx-tabs').onclick=e=>{const b=e.target.closest('[data-tb]');if(!b)return;window.SM&&SM.guarda();tab[k]=+b.dataset.tb;vib();tema(a,j,i)};
+  const ne=$('#sxNE');if(ne){if(window.CX&&CX.modo==='cargando')ne.innerHTML='<p class="sx-hint">Conectando con tu cuenta…</p>';else SM.montaNota(ne,{id,titulo:T&&T.titulo||t[0],html:notaHTML(id),guarda:(html,txt)=>{guardaNota(id,{materia:m[0],tema:t[0]},txt,html);dispatchEvent(new CustomEvent('sx-nota',{detail:{id,de:'ed'}}))}})}
   const qz=$('#sxQz');if(qz)qz.onclick=e=>{const o=e.target.closest('[data-op]'),b=e.target.closest('[data-qz]');const Z=QZ;
     if(o&&!o.disabled){const it=Z.ord[Z.i],q=T.preguntas[it.n],j2=+o.dataset.op;Z.sel=j2;Z.res[it.n]=j2===q.r;window.PRA&&PRA.anota(ck,it.n,j2===q.r);vib();qz.innerHTML=quizHTML(ck,T);return}
     if(!b)return;const v=b.dataset.qz;
@@ -215,5 +253,5 @@ addEventListener('hashchange',()=>{if(vw.classList.contains('on'))cierra();try{A
 addEventListener('nube',()=>setTimeout(migra,900));
 /* para Mis notas: de la clave de una nota a la pantalla del tema */
 const rutaNota=id=>{if(/^apu-/.test(id||''))return window.SM?SM.rutaNota(id):null;const pm=/^nota-pres-(.+?-\d+)-s-/.exec(id||'');if(pm){for(let i=0;i<A.length;i++)for(let j=0;j<A[i][1].length;j++)for(let k=0;k<A[i][1][j][2].length;k++)if(`${slug(A[i][1][j][0])}-${k+1}`===pm[1])return `estudio-1-${i}-${j}-${k}`;return null}const m=/^nota-(.+)-(\d+)$/.exec(id||'');if(!m)return null;for(let i=0;i<A.length;i++)for(let j=0;j<A[i][1].length;j++)if(slug(A[i][1][j][0])===m[1])return `estudio-1-${i}-${j}-${(+m[2])-1}`;return null};
-window.SX={pdfjs,verPDF,cursoLista,cursoDoc,owns,show,leeNota,guardaNota,rutaNota};
+window.SX={pdfjs,verPDF,cursoLista,cursoDoc,owns,show,leeNota,notaHTML,guardaNota,rutaNota,terminado,porEst};
 })();

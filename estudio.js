@@ -44,7 +44,7 @@ const pinta=()=>{if(!EL)return;const ancho=(EL.clientWidth||innerWidth)<660,H=an
     const prev=V.filter(b=>b.nx&&b.d+1===i).map(b=>`<button class="ec-b tail" style="--k:${color(b)};top:0;height:${Math.max(26,(b.nx-H0)*H-3)}px" data-id="${b.id}"><b>Sale de guardia · ${fh(b.nx)}</b></button>`).join('');
     let now='';if(esHoy(i)){const d=new Date(),h=d.getHours()+d.getMinutes()/60;if(h>=H0&&h<=H1)now=`<div class="ec-now" style="top:${(h-H0)*H}px"></div>`}
     return `<div class="ec-col${esHoy(i)?' hoy':''}${i===dSel?' sel':''}" data-d="${i}" style="grid-column:${i+2};height:${(H1-H0)*H}px">${prev}${bl}${now}</div>`}).join('');
-  EL.innerHTML=`<div class="cx">${EMB?'':head()+(window.SM?SM.hero():'')}<div class="ec glass${ancho?' uno':''}">
+  EL.innerHTML=`<div class="cx">${EMB?'':head()}<div class="ec glass${ancho?' uno':''}">
   <div class="ec-h"><div><h2>Semana del ${rango}</h2><span>${wk===0?'Esta semana':wk>0?`Dentro de ${wk} semana${wk>1?'s':''}`:`Hace ${-wk} semana${wk<-1?'s':''}`}</span></div>
    <div class="ec-nav"><button class="ec-ib" data-w="-1" aria-label="Semana anterior">${icon('<path d="M15 6l-6 6 6 6"/>',18)}</button><button class="cxb gris sm" data-w="0">Hoy</button><button class="ec-ib" data-w="1" aria-label="Semana siguiente">${icon('<path d="M9 6l6 6-6 6"/>',18)}</button><button class="cxb sm" id="ecAdd">${icon('<path d="M12 5v14M5 12h14"/>',16)}Agregar</button></div></div>
   ${window.HOR?`<button class="ec-pdf" id="ecPdf">${icon('<path d="M6 3h8l4 4v14H6z"/><path d="M12 17v-6M9 13.5l3-3 3 3"/>',18)}<span>Subir el PDF de mi horario<small>Reconoce tus materias, días y horas</small></span></button>`:''}

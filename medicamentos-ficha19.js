@@ -282,7 +282,7 @@ let mo=null;
 const monta=(host,m,f)=>{
 const root=host.attachShadow({mode:'open'}),x=f.x||{},tx=x.tox||{},para=m.id==='paracetamol';
 const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
-const oscuro=()=>host.classList.toggle('dark',document.documentElement.classList.contains('dark'));oscuro();mo&&mo.disconnect();mo=new MutationObserver(oscuro);mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+const oscuro=()=>{const R=document.documentElement,v=R.dataset.niv?getComputedStyle(R):null;host.classList.toggle('dark',R.classList.contains('dark'));[['bg','bg'],['card','solid'],['ink','ink'],['ink2','ink2'],['line','line'],['ctrl','ctrl']].forEach(([a,b])=>v?host.style.setProperty('--'+a,v.getPropertyValue('--'+b)):host.style.removeProperty('--'+a))};oscuro();mo&&mo.disconnect();mo=new MutationObserver(oscuro);mo.observe(document.documentElement,{attributes:true,attributeFilter:['class','style']});
 const alto=()=>{const e=document.elementFromPoint(innerWidth/2,4);let b=0;for(let q=e;q;q=q.parentElement){const p=getComputedStyle(q).position;if(p==='fixed'||p==='sticky')b=Math.max(b,q.getBoundingClientRect().bottom)}return (b<innerHeight/3?b:0)+64};
 
 const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;

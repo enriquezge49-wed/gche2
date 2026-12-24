@@ -55,7 +55,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .fl-tb{height:30px;padding:0 8px;border-radius:8px;display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--ink2)}
 .fl-body{flex:1;min-height:0;position:relative}
 .fl-body canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;background:var(--solid);cursor:crosshair}
-.fl-body textarea{position:absolute;inset:0;width:100%;height:100%;border:0;resize:none;padding:14px;font:inherit;font-size:16px;line-height:1.5;background:transparent;color:var(--ink);outline:none}
+.fl-ed[hidden]{display:none}.fl-ed{overflow:auto;position:absolute;inset:0;width:100%;height:100%;border:0;resize:none;padding:14px;font:inherit;font-size:16px;line-height:1.5;background:transparent;color:var(--ink);outline:none}
 .fl-pie{font-size:12px;color:var(--ink2);padding:4px 12px 8px}
 @media print{.fln{display:none!important}}
 </style>`);
@@ -98,14 +98,17 @@ const abre=()=>{if(!window.SX||!SX.cur)return;const cur=SX.cur;
   const pos=st.get('gche2-flpos',null);
   el.innerHTML=`<div class="fl-h"><b>${esc(cur.titulo)}</b><span class="fl-pg"><button data-pg="pluma">Pluma</button><button data-pg="texto">Teclado</button></span><button class="fl-hb" data-fh="min" aria-label="Minimizar">${I.min}</button><button class="fl-hb" data-fh="x" aria-label="Cerrar">${I.x}</button></div>
   <div class="fl-tools">${COLS.map((c,i)=>`<button class="fl-c" data-co="${i}" style="background:${c==='ink'?'var(--ink)':c}" aria-label="Color ${i+1}"></button>`).join('')}<span class="fl-g"></span>${ANCH.map((w,i)=>`<button class="fl-w" data-an="${i}" aria-label="Grosor ${i+1}"><i style="width:${w+3}px;height:${w+3}px"></i></button>`).join('')}<span class="fl-g"></span><button class="fl-tb" data-tl="goma">${I.goma}Borrador</button><button class="fl-tb" data-tl="undo" aria-label="Deshacer">${I.undo}</button><button class="fl-tb" data-tl="limpia">Borrar todo</button></div>
-  <div class="fl-body"><canvas></canvas><textarea placeholder="Escribe aquí tus notas de este tema. Es el mismo texto de la pestaña Mis notas y se guarda solo." hidden></textarea></div><div class="fl-pie"></div>`;
+  <div class="fl-body"><canvas></canvas><div class="fl-ed ed-h2" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Notas del tema, el mismo texto de la pestaña Mis notas" hidden></div></div><div class="fl-pie"></div>`;
   document.body.appendChild(el);
   const W=el.offsetWidth,H=el.offsetHeight;
   const x=pos?Math.min(Math.max(8,pos.x),innerWidth-W-8):innerWidth-W-16,y=pos?Math.min(Math.max(8,pos.y),innerHeight-60):Math.max(70,innerHeight-H-90);
   el.style.left=x+'px';el.style.top=y+'px';
-  const cv=el.querySelector('canvas'),ta=el.querySelector('textarea'),pie=el.querySelector('.fl-pie'),ctx=cv.getContext('2d');
+  const cv=el.querySelector('canvas'),ta=el.querySelector('.fl-ed'),pie=el.querySelector('.fl-pie'),ctx=cv.getContext('2d');
   let tr=leeTr(cur.id).slice(),act=null,pen=false,tt;
-  ta.value=window.SX.leeNota?SX.leeNota(cur.id):'';
+  let suc=false;const carga=()=>{const v=SX.notaHTML(cur.id);ta.innerHTML=window.SM?SM._limpia(v):'';if(!ta.innerHTML)ta.innerHTML='<p><br></p>';window.SM&&SM.hidrata(ta)};carga();
+  const guardaTx=()=>{if(!suc)return;suc=false;const c=ta.cloneNode(true);c.querySelectorAll('img').forEach(i=>i.removeAttribute('src'));const txt=(ta.isConnected&&!ta.hidden?ta.innerText:[...ta.children].map(x=>x.textContent).join('\n')).replace(/\n{3,}/g,'\n\n').trim();SX.guardaNota(cur.id,cur.meta,txt,SM._limpia(c.innerHTML));dispatchEvent(new CustomEvent('sx-nota',{detail:{id:cur.id,de:'fl'}}))};
+  const ajena=e=>{if(e.detail.id===cur.id&&e.detail.de==='ed'&&!suc)carga()};addEventListener('sx-nota',ajena);
+  ta.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||{getData:()=>''}).getData('text/plain'))});
   FL={id:cur.id,el};
   const tam=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);dib()};
   const linea=s=>{const p=s.p;if(!p.length)return;const c=s.c==='ink'?(getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#1d1d1f'):s.c;ctx.globalCompositeOperation='source-over';ctx.strokeStyle=c;ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=s.c==='#f5c400'?.45:1;
@@ -122,7 +125,7 @@ const abre=()=>{if(!window.SX||!SX.cur)return;const cur=SX.cur;
     if(act.goma){ev.forEach(k=>{const [x,y]=xy(k);toca(x,y)});return}ev.forEach(k=>act.p.push(...xy(k)));dib()});
   const fin=()=>{if(!act)return;if(!act.goma){tr.push(act);guarda()}act=null;dib()};
   cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
-  ta.addEventListener('input',()=>{clearTimeout(tt);tt=setTimeout(()=>{SX.guardaNota&&SX.guardaNota(cur.id,cur.meta,ta.value);const o=document.getElementById('sxNota');if(o&&o!==ta)o.value=ta.value;pie.textContent=enCuenta()?'Texto guardado en tu cuenta.':'Texto guardado en este dispositivo.'},600)});
+  let t2;ta.addEventListener('input',()=>{suc=true;clearTimeout(t2);t2=setTimeout(()=>{guardaTx();pie.textContent=enCuenta()?'Texto guardado en tu cuenta.':'Texto guardado en este dispositivo.'},600)});
   const pinta=()=>{el.querySelectorAll('[data-pg]').forEach(b=>b.classList.toggle('on',b.dataset.pg===T.pg));const pl=T.pg==='pluma';cv.hidden=!pl;ta.hidden=pl;el.querySelector('.fl-tools').style.display=pl?'':'none';
     el.querySelectorAll('[data-co]').forEach(b=>b.classList.toggle('on',!T.goma&&+b.dataset.co===T.col));el.querySelectorAll('[data-an]').forEach(b=>b.classList.toggle('on',+b.dataset.an===T.an));el.querySelector('[data-tl=goma]').classList.toggle('on',T.goma);
     pie.textContent=pl?(pen?'Pluma detectada: la palma de la mano no dibuja.':'Escribe con la S Pen o con el dedo. El botón lateral de la pluma borra.'):'';if(pl)requestAnimationFrame(tam);else ta.focus()};
@@ -142,9 +145,9 @@ const abre=()=>{if(!window.SX||!SX.cur)return;const cur=SX.cur;
   h.addEventListener('pointermove',e=>{if(!dr)return;const nx=Math.min(Math.max(0,e.clientX-dr.dx),innerWidth-80),ny=Math.min(Math.max(0,e.clientY-dr.dy),innerHeight-50);el.style.left=nx+'px';el.style.top=ny+'px'});
   const suelta=()=>{if(!dr)return;dr=null;st.set('gche2-flpos',{x:el.offsetLeft,y:el.offsetTop})};h.addEventListener('pointerup',suelta);h.addEventListener('pointercancel',suelta);
   FL.ro=new ResizeObserver(()=>{if(!cv.hidden)tam()});FL.ro.observe(el.querySelector('.fl-body'));
-  FL.save=()=>{clearTimeout(tt);guardaTr(cur.id,cur.meta,tr);if(SX.guardaNota&&ta.value!==(SX.leeNota?SX.leeNota(cur.id):''))SX.guardaNota(cur.id,cur.meta,ta.value)};
+  FL.save=()=>{clearTimeout(tt);guardaTr(cur.id,cur.meta,tr);clearTimeout(t2);guardaTx()};FL.fin=()=>removeEventListener('sx-nota',ajena);
   pinta();armaBoxSiLee()};
-const cierra=()=>{if(!FL)return;try{FL.save()}catch(e){}FL.ro&&FL.ro.disconnect();FL.el.remove();FL=null;armaBoxSiLee()};
+const cierra=()=>{if(!FL)return;try{FL.save()}catch(e){}FL.fin&&FL.fin();FL.ro&&FL.ro.disconnect();FL.el.remove();FL=null;armaBoxSiLee()};
 const armaBoxSiLee=()=>{if(box&&$('#bar')&&$('#bar').classList.contains('lee')&&enTema())armaBox()};
 /* si sales del tema, la ventana se guarda y se cierra */
 const mismo=()=>FL&&enTema()&&SX.cur.id===FL.id;

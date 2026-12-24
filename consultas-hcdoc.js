@@ -366,13 +366,16 @@ const campos=(p,ac)=>{if([...p.querySelectorAll('*')].some(n=>!/^(B|STRONG)$/.te
   const L=q.textContent.replace(/\s+/g,' ').trim().split(CORTE).map(x=>x.match(/^([^.:;]{2,110}): ?(.*)$/));if(!L.length||L.some(x=>!x||!par(x[1])||!par(x[2])||/^(Inicia|Refiere|Presenta)\b/.test(x[1])))return;
   const prev=p.previousElementSibling,d=prev&&prev.classList.contains('pg')?prev:document.createElement('div'),lim=x=>x.replace(/[\u0001\u0002]/g,'');d.className='pg';
   L.forEach(([,k0,v0])=>{const k=lim(k0).trim(),b=/\u0001/.test(v0),v1=lim(v0).replace(/\s*\.$/,'').trim(),v=/^\S*\d\S*$/.test(v1)?v1:ac(v1,NOMP.test(k)),c=document.createElement('div'),e=document.createElement('span'),t=document.createElement(b?'b':'span');
-    e.className='k';e.textContent=k;t.textContent=v?v.charAt(0).toLocaleUpperCase('es-MX')+v.slice(1):'Sin dato';c.append(e,t);if(k.length>62||v.length>44)c.className='an';if(/^(sin dato|no aplica|no se registró|)$/i.test(v))c.classList.add('sd');d.append(c)});if(d===prev)p.remove();else p.replaceWith(d)};
+    e.className='k';e.textContent=k;t.textContent=v?v.charAt(0).toLocaleUpperCase('es-MX')+v.slice(1):'Sin dato';c.append(e,t);if(k.length>62||v.length>44||/^(grupo étnico|domicilio|dispositivos? de apoyo)/i.test(k))c.className='an';if(/^(sin dato|no aplica|no se registró|)$/i.test(v))c.classList.add('sd');d.append(c)});if(d===prev)p.remove();else p.replaceWith(d)};
+/* datos de la consulta: interrogatorio, informante, confiabilidad y referido por; después tipo de atención y, a su lado, el motivo */
+const consulta=s=>{const G0=s.querySelector('.pg');if(!G0)return;const C=[...s.querySelectorAll('.pg>div')],f=q=>C.find(c=>q.test(c.firstChild.textContent)),O=[/^tipo de interrogatorio/i,/^informante/i,/^confiabilidad/i,/^referido/i].map(f),t=f(/^tipo de atención/i),m=f(/^motivo de consulta/i);if(O.some(x=>!x)||!t||!m)return;
+  const L=[...O,t,m];[...O,t].forEach(c=>{c.classList.remove('an');c.classList.add('c1')});m.classList.remove('an');m.classList.add('c3');G0.prepend(...L);s.querySelectorAll('.pg').forEach(p=>{if(!p.children.length)p.remove()})};
 const impresion=(html,svHTML,ac=x=>x)=>{const t=document.createElement('template');t.innerHTML=limpia(html);
   t.content.querySelectorAll('mark.hc-r').forEach(m=>m.replaceWith(...m.childNodes));
   t.content.querySelectorAll('span.hc-g').forEach(m=>m.remove());
   t.content.querySelectorAll('span.hc-h').forEach(m=>m.replaceWith(document.createTextNode('________')));
   t.content.querySelectorAll('[data-auto="sv"]').forEach(d=>{const x=document.createElement('div');x.innerHTML=svHTML||'';d.replaceWith(...x.childNodes)});
-  t.content.querySelectorAll('section').forEach(s=>{s.className='ps';s.removeAttribute('data-s');s.querySelectorAll('p').forEach(p=>{p.className='pl';if(!p.textContent.trim())p.remove();else campos(p,ac)})});
+  t.content.querySelectorAll('section').forEach(s=>{s.className='ps';s.removeAttribute('data-s');s.querySelectorAll('p').forEach(p=>{p.className='pl';if(!p.textContent.trim())p.remove();else campos(p,ac)});if(/^datos de la consulta/i.test((s.querySelector('h3')||{}).textContent||''))consulta(s)});
   t.content.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
   return t.innerHTML};
 const texto=html=>{const t=document.createElement('template');t.innerHTML=html||'';t.content.querySelectorAll('h3').forEach(h=>h.textContent='\n'+h.textContent.toUpperCase()+'\n');t.content.querySelectorAll('p,li').forEach(p=>p.append('\n'));return t.content.textContent.replace(/\n{3,}/g,'\n\n').trim()};

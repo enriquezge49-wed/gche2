@@ -1,11 +1,13 @@
 /* GECHIEN · Estudio: temas en formato de presentación interactiva (diapositivas con ilustraciones, herramientas de estudio,
    casos clínicos, examen y videoclase). Cada presentación es una página propia en pres/ que se abre a pantalla completa.
    Sus subrayados, dibujos, notas y progreso se guardan en la colección estudio de la cuenta:
-   pres-{clave} (progreso), pres-{clave}-ink-{diapositiva} (dibujos) y nota-pres-{clave}-{diapositiva} (notas, que también salen en Mis notas). */
+   pres-{clave} (progreso), pres-{clave}-ink-{diapositiva} (dibujos) y nota-pres-{clave}-{diapositiva}-n{código} (notas, varias por diapositiva, con dia, html, texto y fecha; las de antes de la 1.25.0 no llevan -n).
+   dias: [id, título] de cada diapositiva, para decir en Mis notas de cuál es cada nota. */
 (()=>{
 'use strict';
 const REG=window.SXPRES={
- 'endocrinologia-5':{url:'pres/diabetes-tipo-2.html',titulo:'Diabetes mellitus tipo 2',n:45,casos:2,preguntas:20,area:'Medicina Interna'}
+ 'endocrinologia-5':{url:'pres/diabetes-tipo-2.html',titulo:'Diabetes mellitus tipo 2',n:45,casos:2,preguntas:20,area:'Medicina Interna',
+  dias:[["s-portada","Portada"],["s-p1","Parte 1 · Bases"],["s-def","Definición"],["s-epi","Epidemiología"],["s-rf","Etiología y factores de riesgo"],["s-fnorm","Cómo funciona la insulina"],["s-resist","Resistencia a la insulina"],["s-beta","Falla de la célula beta"],["s-fisio","El octeto"],["s-hn","Historia natural"],["s-clas","Clasificación"],["s-perlas1","Perlas ENARM · Parte 1"],["s-p2","Parte 2 · Clínica y diagnóstico"],["s-clin","Manifestaciones clínicas"],["s-expl","Exploración física dirigida"],["s-tam","Tamizaje"],["s-dx","Criterios diagnósticos"],["s-a1c","Hemoglobina glucosilada"],["s-sm","Síndrome metabólico"],["s-ddx","Diagnósticos diferenciales"],["s-caso1","Caso clínico 1"],["s-perlas2","Perlas ENARM · Parte 2"],["s-p3","Parte 3 · Manejo"],["s-metas","Metas de control"],["s-nofarm","Tratamiento no farmacológico"],["s-mec","Cómo actúa cada fármaco"],["s-alg","Algoritmo de tratamiento"],["s-farm","Fármacos: dosis y precauciones"],["s-tins","Tipos de insulina"],["s-ins","Insulina basal: inicio y ajuste"],["s-seg","Seguimiento"],["s-retino","Retinopatía diabética"],["s-nefro","Enfermedad renal diabética"],["s-pie","Neuropatía y pie diabético"],["s-cv","Riesgo cardiovascular"],["s-pobl","Poblaciones especiales"],["s-ref","Criterios de referencia"],["s-pron","Pronóstico y prevención"],["s-caso2","Caso clínico 2"],["s-perlas3","Perlas ENARM · Parte 3"],["s-fuentes","Qué dice cada fuente"],["s-clave","Puntos clave"],["s-exam","Examen del tema"],["s-road","Camino al simulacro"],["s-bib","Referencias"]]}
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const enC=()=>window.CX&&(CX.modo==='nube'||CX.modo==='local');
@@ -38,20 +40,20 @@ const card=k=>{const P=REG[k],m=meta(k),pct=Math.round(100*Math.min(P.n,(m.last|
  ${visto?'<p style="margin-top:12px"><span class="px-ok">Tema visto</span></p>':''}
  <p style="margin-top:12px;font-size:14px">Temas vistos en total: <b>${vistos()}</b> de 40 para tu simulacro tipo ENARM.</p></div>`};
 
-let ov=null,pushed=false;
-const abre=k=>{const P=REG[k];if(!P||ov)return;
+let ov=null,pushed=false,destino='';
+const abre=(k,dia)=>{const P=REG[k];if(!P||ov)return;destino=dia||'';window.SM&&SM.guarda&&SM.guarda();
  document.documentElement.classList.add('pres-on');
  ov=document.createElement('div');ov.className='pres-ov';
  ov.innerHTML=`<iframe src="${esc(P.url)}" title="${esc(P.titulo)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
  document.body.appendChild(ov);
  try{history.pushState({pres:k},'');pushed=true}catch(e){pushed=false}
  try{window.G&&G.vib&&G.vib()}catch(e){}};
-const cierra=desdeHist=>{if(!ov)return;ov.remove();ov=null;document.documentElement.classList.remove('pres-on');
+const cierra=desdeHist=>{if(!ov)return;try{const w=ov.querySelector('iframe').contentWindow;w.GPRES&&w.GPRES.guarda()}catch(e){}ov.remove();ov=null;document.documentElement.classList.remove('pres-on');
  if(!desdeHist&&pushed){pushed=false;try{history.back()}catch(e){}}pushed=false;
  setTimeout(()=>{try{window.G&&G.route&&G.route()}catch(e){}},60)};
 addEventListener('popstate',()=>{if(ov)cierra(true)});
 addEventListener('hashchange',()=>{if(ov)cierra(true)});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pres]');if(b){e.preventDefault();abre(b.dataset.pres)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pres]');if(b){e.preventDefault();abre(b.dataset.pres,b.dataset.dia)}});
 
-window.PRES={abre,cierra,card,meta,abierto:()=>!!ov};
+window.PRES={get destino(){return destino},terminado:k=>{window.SX&&SX.terminado&&SX.terminado(k)},abre,cierra,card,meta,abierto:()=>!!ov};
 })();

@@ -8,7 +8,7 @@ let C=store.get(K,{})||{};
 const GR=[
   ['.cxn-lk','Accesos'],['.cx-acts','Botones del paciente'],['.kids','Apartados'],
   ['.mx-tools','Herramientas'],['.mx-gl','Grupos terapéuticos'],
-  ['.gx-bigs','Botones principales'],['.gx-prox','Practicar'],['.sx-big','Botones de temas'],
+  ['.gx-bigs','Botones principales'],['.gx-prox','Practicar'],['.sv-g','Servicios'],
   ['.sm-ms','Materias'],['.hx-chips','Accesos rápidos'],['.hx-cats','Categorías'],
   ['#v-page .hc-docw .hc-bb','Barra de la historia clínica','hc-barra']
 ];

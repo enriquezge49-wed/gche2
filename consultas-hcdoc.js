@@ -359,12 +359,20 @@ const pendientes=root=>{const out=[];root.querySelectorAll('section').forEach(s=
   const r=s.querySelectorAll('mark.hc-r').length,h=s.querySelectorAll('span.hc-h:not(.hc-g .hc-h)').length;if(r||h)out.push({t,r,h,s})});return out};
 const cuenta=html=>{const t=document.createElement('template');t.innerHTML=html||'';return t.content.querySelectorAll('mark.hc-r,span.hc-h:not(.hc-g .hc-h)').length};
 /* versión para imprimir: sin marcas; los huecos que quedaron se ven como línea */
-const impresion=(html,svHTML)=>{const t=document.createElement('template');t.innerHTML=limpia(html);
+/* «Etiqueta: valor. Etiqueta: valor.» se acomoda en columnas; el texto es el mismo. Los párrafos con negritas o sin ese patrón se dejan como están */
+const NOMP=/lugar|domicilio|residencia|contacto|nombre|cuidador|informante/i,CORTE=/(?<=\.\u0002?)\s+(?=\u0001?[A-ZÁÉÍÓÚÑ][^.:;]{1,80}: ?)/;
+const par=x=>(x.match(/[(\u0001]/g)||[]).length===(x.match(/[)\u0002]/g)||[]).length;
+const campos=(p,ac)=>{if([...p.querySelectorAll('*')].some(n=>!/^(B|STRONG)$/.test(n.tagName)))return;const q=p.cloneNode(true);q.querySelectorAll('b,strong').forEach(b=>b.replaceWith('\u0001'+b.textContent+'\u0002'));
+  const L=q.textContent.replace(/\s+/g,' ').trim().split(CORTE).map(x=>x.match(/^([^.:;]{2,110}): ?(.*)$/));if(!L.length||L.some(x=>!x||!par(x[1])||!par(x[2])||/^(Inicia|Refiere|Presenta)\b/.test(x[1])))return;
+  const prev=p.previousElementSibling,d=prev&&prev.classList.contains('pg')?prev:document.createElement('div'),lim=x=>x.replace(/[\u0001\u0002]/g,'');d.className='pg';
+  L.forEach(([,k0,v0])=>{const k=lim(k0).trim(),b=/\u0001/.test(v0),v1=lim(v0).replace(/\s*\.$/,'').trim(),v=/^\S*\d\S*$/.test(v1)?v1:ac(v1,NOMP.test(k)),c=document.createElement('div'),e=document.createElement('span'),t=document.createElement(b?'b':'span');
+    e.className='k';e.textContent=k;t.textContent=v?v.charAt(0).toLocaleUpperCase('es-MX')+v.slice(1):'Sin dato';c.append(e,t);if(k.length>62||v.length>44)c.className='an';if(/^(sin dato|no aplica|no se registró|)$/i.test(v))c.classList.add('sd');d.append(c)});if(d===prev)p.remove();else p.replaceWith(d)};
+const impresion=(html,svHTML,ac=x=>x)=>{const t=document.createElement('template');t.innerHTML=limpia(html);
   t.content.querySelectorAll('mark.hc-r').forEach(m=>m.replaceWith(...m.childNodes));
   t.content.querySelectorAll('span.hc-g').forEach(m=>m.remove());
   t.content.querySelectorAll('span.hc-h').forEach(m=>m.replaceWith(document.createTextNode('________')));
   t.content.querySelectorAll('[data-auto="sv"]').forEach(d=>{const x=document.createElement('div');x.innerHTML=svHTML||'';d.replaceWith(...x.childNodes)});
-  t.content.querySelectorAll('section').forEach(s=>{s.className='ps';s.removeAttribute('data-s');s.querySelectorAll('p').forEach(p=>{p.className='pl';if(!p.textContent.trim())p.remove()})});
+  t.content.querySelectorAll('section').forEach(s=>{s.className='ps';s.removeAttribute('data-s');s.querySelectorAll('p').forEach(p=>{p.className='pl';if(!p.textContent.trim())p.remove();else campos(p,ac)})});
   t.content.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
   return t.innerHTML};
 const texto=html=>{const t=document.createElement('template');t.innerHTML=html||'';t.content.querySelectorAll('h3').forEach(h=>h.textContent='\n'+h.textContent.toUpperCase()+'\n');t.content.querySelectorAll('p,li').forEach(p=>p.append('\n'));return t.content.textContent.replace(/\n{3,}/g,'\n\n').trim()};

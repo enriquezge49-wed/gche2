@@ -82,10 +82,10 @@ const avisoSheet=(conOpcion=true)=>{let no=store.get('gche2-aviso-no',false);
 
 /* ---------- novedades (una vez después de cada actualización) ---------- */
 const NOV=[
-  ['cards','#8668ff','Repaso, simulacros y progreso','Tarjetas que vuelven justo a tiempo, exámenes con reloj, tus temas débiles y un cuaderno con tus errores.'],
-  ['medicamentos','#03aa49','Practica farmacología y dosis','Clase, mecanismo, antídoto y cálculo de dosis en niños, con la cuenta paso a paso.'],
-  ['target','#ed6300','Practica escalas','La app te da los datos; tú sumas e interpretas.'],
-  ['consultas','#0071e3','Practica tu nota y presenta casos','Escribe la nota de un caso inventado y arma la presentación de tu paciente para el pase de visita.']];
+  ['consultas','#0071e3','Historia clínica más rápida','Tab pasa al siguiente apartado, N/A (no aplica) a la mano, Negrita que se queda activada y «Guardar y terminar después».'],
+  ['doc','#0b4a94','Documentos con tu logo','Historia clínica y receta con diseño nuevo, limpio y profesional.'],
+  ['grid','#8668ff','Tus botones, a tu manera','Toca Personalizar en cada apartado para cambiarlos de lugar u ocultar los que no uses.'],
+  ['note','#ed6300','Apuntes más completos','Recuadros que se palomean y barra con Inicio, Insertar, Tabla y Revisar.']];
 const novedades=(manual)=>{store.set('gche2-ver-vista',G.VER);
   const prev=(G.NOVEDADES||[]).filter(([v])=>v!==G.VER);
   openSheet('Novedades',`<div class="gxz gx-nov"><img src="icons/icon-192.png" alt="" class="gx-novi" width="76" height="76"><h2>Novedades de GECHIEN</h2><p class="gx-novv">Versión ${esc(G.VER)}</p>

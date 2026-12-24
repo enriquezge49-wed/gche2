@@ -84,3 +84,18 @@
 @keyframes rdg{to{transform:rotate(1turn)}}
 .rd-msg p{margin:6px 0 0;font-size:15px}
 .rd-msg.ok{background:color-mix(in srgb,#03aa49 14%,var(--ctrl))}.rd-msg.mal{background:color-mix(in srgb,#ff3b30 12%,var(--ctrl))}
+
+/* 1.24.0: dentro de los módulos el vidrio ya no desenfoca lo de atrás (era lo que más pesaba al deslizar); se ve casi igual */
+#v-page .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--solid) 90%,transparent)}
+/* Personalizar botones */
+.pz-no{display:none!important}
+.pz-b{display:inline-flex;align-items:center;gap:7px;margin-left:auto;min-height:44px;padding:0 14px;border-radius:980px;font-size:14px;font-weight:600;color:var(--blue)}
+.pz-b:active{background:var(--ctrl)}
+.crumbs:has(.pz-b){align-items:center;display:flex;flex-wrap:wrap}
+.pz-g{font-size:14px;font-weight:600;color:var(--ink2);margin:20px 0 8px}
+.pz-l{display:grid;gap:6px;position:relative}
+.pz-i{display:flex;align-items:center;gap:4px;min-height:54px;padding:0 6px 0 2px;border-radius:15px;background:var(--ctrl);color:var(--ink)}
+.pz-i>b{flex:1;min-width:0;font-size:15.5px;font-weight:500;line-height:1.3;padding:6px 0;overflow-wrap:anywhere}.pz-i.no>b{opacity:.45}
+.pz-i button{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--ink2)}.pz-i button:disabled{opacity:.25}
+.pz-i .pz-h{touch-action:none;cursor:grab}.pz-i .pz-o{color:var(--blue)}.pz-i.no .pz-o{color:var(--ink2)}
+.pz-i.mv{position:relative;z-index:2;box-shadow:0 12px 30px rgba(0,0,0,.24)}

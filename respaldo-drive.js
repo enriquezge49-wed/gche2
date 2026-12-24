@@ -25,7 +25,7 @@ const toca=()=>{const c=cfg(),d=(FREC.find(f=>f[0]===c.frec)||FREC[1])[2];if(d==
   const a=new Date(u),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((b-a)/864e5)>=d};
 
 /* ---------- lo que vive solo en el dispositivo ---------- */
-const CLAVES=['gche2-qnotas','gche2-notas','gche2-trazos','gche2-estcal','gche2-semestre','gche2-sem','gche2-actividad','gche2-quiz','gche2-practica','gche2-enarm','gche2-hfav','gche2-mfav','gche2-esq','gche2-pins','gche2-orden'];
+const CLAVES=['gche2-qnotas','gche2-notas','gche2-trazos','gche2-estcal','gche2-semestre','gche2-sem','gche2-actividad','gche2-quiz','gche2-practica','gche2-enarm','gche2-hfav','gche2-mfav','gche2-esq','gche2-pins','gche2-orden','gche2-botones'];
 const esClave=k=>CLAVES.includes(k)||/^gechien:[^:]+:(meta|ink|note)/.test(k);
 const local=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(esClave(k))o[k]=localStorage.getItem(k)}}catch(e){}return o};
 const ts=x=>{const v=x&&(x.act||x.ts||x.fecha);return typeof v==='number'?v:Date.parse(v)||0};

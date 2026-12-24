@@ -83,7 +83,7 @@ const pinta=el=>{if(el.closest('.tabs,.ptabs'))return;const bs=[...el.children].
   const l=on.offsetLeft,t=on.offsetTop,w=on.offsetWidth,h=on.offsetHeight;if(!w)return;
   ind.style.opacity=1;ind.style.transform=`translate(${l}px,${t}px)`;ind.style.width=w+'px';ind.style.height=h+'px';POS.set(k,{l,t,w,h})};
 let segR=0;const segTodo=()=>{if(segR)return;segR=requestAnimationFrame(()=>{segR=0;$$(SEG).forEach(pinta)})};
-new MutationObserver(segTodo).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(ms=>{if(ms.some(m=>!(m.target.closest&&m.target.closest('[contenteditable="true"],.hc-bar,#edB,#edP'))))segTodo()}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',e=>{if(e.target.closest(SEG))setTimeout(segTodo,0)},true);
 addEventListener('resize',segTodo);addEventListener('hashchange',()=>setTimeout(segTodo,60));
 

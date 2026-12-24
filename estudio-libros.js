@@ -154,7 +154,7 @@ const tema=(a,j,i)=>{const m=A[a]&&A[a][1][j],t=m&&m[2][i];if(!t){G.go('estudio-
   EL.querySelector('.sx-tabs').onclick=e=>{const b=e.target.closest('[data-tb]');if(!b)return;tab[k]=+b.dataset.tb;vib();tema(a,j,i)};
   const ta=$('#sxNota');if(ta){let tt;ta.oninput=()=>{clearTimeout(tt);tt=setTimeout(()=>guardaNota(id,{materia:m[0],tema:t[0]},ta.value),600)};ta.onblur=()=>{clearTimeout(tt);guardaNota(id,{materia:m[0],tema:t[0]},ta.value)}}
   const qz=$('#sxQz');if(qz)qz.onclick=e=>{const o=e.target.closest('[data-op]'),b=e.target.closest('[data-qz]');const Z=QZ;
-    if(o&&!o.disabled){const it=Z.ord[Z.i],q=T.preguntas[it.n],j2=+o.dataset.op;Z.sel=j2;Z.res[it.n]=j2===q.r;vib();qz.innerHTML=quizHTML(ck,T);return}
+    if(o&&!o.disabled){const it=Z.ord[Z.i],q=T.preguntas[it.n],j2=+o.dataset.op;Z.sel=j2;Z.res[it.n]=j2===q.r;window.PRA&&PRA.anota(ck,it.n,j2===q.r);vib();qz.innerHTML=quizHTML(ck,T);return}
     if(!b)return;const v=b.dataset.qz;
     if(v==='sig'){Z.sel=null;if(Z.i+1<Z.ord.length)Z.i++;else{Z.fin=true;const ok=Object.values(Z.res).filter(Boolean).length,s2=store.get('gche2-quiz',{});s2[ck]={ok,tot:Z.ord.length,fecha:new Date().toISOString()};store.set('gche2-quiz',s2)}}
     else if(v==='otra')nuevoQuiz(ck,T);

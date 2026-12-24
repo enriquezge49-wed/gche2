@@ -52,7 +52,7 @@ const vHome=(el,foco)=>{const nf=Object.keys(F).length,favs=fav.map(i=>BY[i]).fi
   <div class="mx-split" data-v="${LADO}">
    <section class="mx-col mx-herr" data-tut="mx-herr"><h3 class="mx-ch">Herramientas</h3>
     <label class="sinput cx-search glass" data-tut="mx-buscar">${icon('search',18)}<input id="mq" type="search" placeholder="Nombre, grupo o uso: amoxicilina, otitis…" autocomplete="off" aria-label="Buscar medicamento"></label><div id="mres" class="cx-list"></div>
-    <div class="mx-tools">${tool('Calculadora de dosis','Abre directo, para cualquier medicamento','calc','medicamentos-calc',0)}${tool('Comparar','Dos o tres lado a lado','swap','medicamentos-cmp',1)}${tool('Receta','Llénala libre o trae a un paciente','doc','medicamentos-rx',2)}${tool('Mis esquemas','Combinaciones que usas seguido','star','medicamentos-5',3)}</div>
+    <div class="mx-tools">${tool('Calculadora de dosis','Abre directo, para cualquier medicamento','calc','medicamentos-calc',0)}${tool('Comparar','Dos o tres lado a lado','swap','medicamentos-cmp',1)}${tool('Receta','Llénala libre o trae a un paciente','doc','medicamentos-rx',2)}${tool('Mis esquemas','Combinaciones que usas seguido','star','medicamentos-5',3)}${tool('Practicar','Clase, mecanismo, antídoto y dosis','target','medicamentos-practica',4)}</div>
     ${favs.length?`<div class="cx-card glass rise" style="--i:8;margin-top:14px"><h3>Favoritos</h3><div class="cx-list">${favs.map(m=>fila(m)).join('')}</div></div>`:''}
     ${recs.length?`<div class="cx-card glass rise" style="--i:9;margin-top:14px"><h3>Recientes</h3><div class="cx-list">${recs.map(m=>fila(m)).join('')}</div></div>`:''}
    </section>
@@ -80,12 +80,13 @@ const fichaHTML=(m,f,compacta)=>!f?`<div class="cx-card glass" style="margin-top
 const vFicha=(el,m)=>{if(!m){el.innerHTML=`<div class="cx">${head([['Medicamentos','medicamentos']],'Medicamento no encontrado','')}</div>`;return}
   rec=[m.id,...rec.filter(i=>i!==m.id)].slice(0,12);store.set('gche2-mrec',rec);const f=fichaDe(m.id),sim=similares(m);
   el.innerHTML=`<div class="cx">${head([['Medicamentos','medicamentos'],[m.g,'medicamentos-g-'+GRUPOS.indexOf(m.g)],[m.n]],m.n,esc(m.g))}
-  <div class="cx-row"><button class="cxb gris sm" id="mFav">${fav.includes(m.id)?'★ En favoritos':'☆ Agregar a favoritos'}</button><a class="cxb gris sm" href="#medicamentos-cmp-${m.id}">${icon('swap',16)}Comparar</a>${f?`<button class="cxb gris sm" id="mCalc">${icon('calc',16)}Calculadora</button>`:''}<button class="cxb gris sm" id="mRx">${icon('doc',16)}Agregar a receta</button></div>
+  <div class="cx-row"><button class="cxb gris sm" id="mFav">${fav.includes(m.id)?'★ En favoritos':'☆ Agregar a favoritos'}</button><a class="cxb gris sm" href="#medicamentos-cmp-${m.id}">${icon('swap',16)}Comparar</a>${f?`<button class="cxb gris sm" id="mCalc">${icon('calc',16)}Calculadora</button>`:''}<button class="cxb gris sm" id="mRx">${icon('doc',16)}Agregar a receta</button>${f?`<button class="cxb gris sm" id="mRep">${icon('cards',16)}<span>Agregar a mi repaso</span></button>`:''}</div>
   ${f&&window.MX19?MX19.html(m,f):fichaHTML(m,f)}
   ${sim.length?`<div class="cx-card glass" style="margin-top:12px"><h3>Similares del mismo grupo</h3><div class="cx-list">${sim.map(x=>fila(x)).join('')}</div></div>`:''}</div>`;
   if(f&&window.MX19)MX19.bind(el,m,f);
   const mc=$('#mCalc');if(mc)mc.onclick=()=>{vib();window.MX19?MX19.irCalc():G.go('medicamentos-calc-'+m.id)};
   $('#mFav').onclick=()=>{fav=fav.includes(m.id)?fav.filter(i=>i!==m.id):[m.id,...fav];store.set('gche2-mfav',fav);$('#mFav').textContent=fav.includes(m.id)?'★ En favoritos':'☆ Agregar a favoritos';vib()};
+  const mr=$('#mRep');if(mr){const tx=()=>{mr.lastElementChild.textContent=window.PRA&&PRA.enRepaso(m.id)?'En mi repaso ✓':'Agregar a mi repaso'};if(window.PRA)tx();else G.need('est').then(()=>mr.isConnected&&tx());mr.onclick=()=>G.need('est').then(()=>{const s=PRA.cambia(m.id);tx();vib();toast(s?`${m.n} saldrá en tu Repaso de hoy`:`${m.n} ya no sale en tu repaso`)})}
   $('#mRx').onclick=()=>{RX.items=RX.items.filter(i=>i.n);RX.items.push({n:m.n,id:m.id,pr:'',d:'',v:(f&&!/[,;/]| o | e | y /.test(f.via||'')&&f.via)||'',f:'',t:''});saveRx();toast(m.n+' agregado a la receta');G.go('medicamentos-rx')}};
 
 /* ficha flotante desde la pastilla de la barra */

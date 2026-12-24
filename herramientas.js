@@ -43,6 +43,7 @@ const vHome=(el,foco)=>{
   ${favs.length?`<div class="hx-sec rise" style="--i:3" data-tut="hx-favs"><p class="lbl">Favoritas</p><div class="hx-chips">${favs.map(chip).join('')}</div></div>`:''}
   ${recs.length?`<div class="hx-sec rise" style="--i:4"><p class="lbl">Recientes</p><div class="hx-chips">${recs.map(chip).join('')}</div></div>`:''}
   <div class="hx-sec rise" style="--i:5" data-tut="hx-mas"><p class="lbl">Las más usadas</p><div class="hx-chips">${mas.map(chip).join('')}</div></div>
+  <a class="hx-vac glass rise" style="--i:6;margin-bottom:12px" href="#herramientas-practica"><span class="ic">${icon('target',22)}</span><span><b>Practicar escalas</b><small>Te da los datos; tú sumas e interpretas</small></span>${G.arrow}</a>
   <a class="hx-vac glass rise" style="--i:6" href="#herramientas-vacunas"><span class="ic">${icon('<path d="M18 2l4 4M15 5l4 4M10 9l5 5M4 15l5 5M7 12l5 5-3 3-5-5zM14 7l3 3-6 6"/>',22)}</span><span><b>Vacunas</b><small>Cartilla 2026 por grupo: niños, adolescentes, adultos, adultos mayores y embarazadas</small></span>${G.arrow}</a>
   <p class="lbl rise" style="--i:7">Por especialidad</p><div class="hx-cats" data-tut="hx-cats">${CATS.map((c,i)=>{const n=deCat(c).length;return `<a class="hx-cat glass rise" style="--i:${Math.min(i,12)+7}" href="#herramientas-${i+1}"><span class="ic">${icon(ICAT[i]||'gauge',20)}</span><b>${esc(c)}</b><small>${n?`${n} ${n===1?'herramienta':'herramientas'}`:'Próximamente'}</small></a>`}).join('')}</div>
   <details class="hx-az glass"><summary>Todas de la A a la Z <small>${T.length}</small></summary><div class="cx-list">${T.slice().sort((a,b)=>a.t.localeCompare(b.t,'es')).map(fila).join('')}</div></details>
@@ -92,9 +93,15 @@ const pintaForm=()=>{const x=CUR,raw=VALS[x.id],v=valores(x),y=scrollY,IL=window
     if(f.t==='c')return `<div class="fw full"><div class="opts"><button type="button" class="chip${raw[f.k]?' on':''}" data-hc="${f.k}">${raw[f.k]?'✓ ':''}${esc(f.l)}${x.pts&&f.p?` <span style="opacity:.7;font-weight:500">${f.p>0?'+':''}${f.p}</span>`:''}</button></div></div>`;return''}).join('')}</div>`;
   scrollTo({top:y,behavior:'auto'})};
 const mini=(txt,c)=>{const m=$('#hMini');if(!m)return;m.hidden=!txt;m.className='hx-mini glass '+(c||'');m.innerHTML=txt||'';m.onclick=()=>$('#hRes').scrollIntoView({behavior:'smooth',block:'center'})};
+/* datos que no pueden ser: un cero o una talla en metros daban un resultado falso */
+const raro=(x,v)=>{for(const f of x.f){const n=f.t==='n'&&visF(f,v)?v[f.k]:null;if(typeof n!=='number')continue;const k=f.pk||f.k;
+  if(k==='talla'&&n<25)return n>0&&n<2.6?`La talla va en centímetros: ${Math.round(n*100)}, no ${n}`:'La talla va en centímetros';if(k==='talla'&&n>250)return'Talla mayor de 250 centímetros';
+  if(k==='peso'&&(n<=0||n>400))return'Peso fuera de rango, en kilogramos';if(k==='edad'&&(n<0||n>120))return'Edad fuera de rango, en años'}return''};
 const calc=()=>{const x=CUR,v=valores(x),falta=x.f.filter(f=>f.k&&(f.t==='n'||f.t==='s')&&!f.opt&&visF(f,v)&&v[f.k]==null);const box=$('#hRes');
   if(falta.length){box.className='hx-res glass';box.innerHTML=`<p class="hint" style="margin:0">Resultado</p><b class="hx-n" style="color:var(--ink2);font-size:22px">Faltan ${falta.length} ${falta.length===1?'dato':'datos'}</b><p class="hint">${esc(falta.slice(0,4).map(f=>f.l).join(', '))}${falta.length>4?'…':''}</p>`;mini(`Faltan ${falta.length} ${falta.length===1?'dato':'datos'}`,'');return}
+  const av=raro(x,v);if(av){box.className='hx-res glass warn';box.innerHTML=`<p class="hint" style="margin:0">Revisa los datos</p><b class="hx-n" style="font-size:20px">${esc(av)}</b>`;mini('Revisa los datos','warn');return}
   let r;try{r=x.r(v)}catch(e){r=null}
+  if(r&&/NaN|Infinity/.test([r.n,r.u,r.i,r.d].join(' '))){box.className='hx-res glass warn';box.innerHTML='<p class="hint" style="margin:0">Revisa los datos</p><b class="hx-n" style="font-size:20px">Hay un valor en cero que no permite calcular</b>';mini('Revisa los datos','warn');return}
   if(!r){box.className='hx-res glass';box.innerHTML='<p class="hint" style="margin:0">Completa los datos</p>';return}
   box.className='hx-res glass '+(r.c||'');mini(`<b>${esc(r.n)}</b> <span>${esc((r.i||'').split(':')[0].slice(0,48))}</span>`,r.c);
   box.innerHTML=`<p class="hint" style="margin:0">Resultado</p><b class="hx-n">${esc(r.n)}</b>${r.u?`<p class="hx-u">${esc(r.u)}</p>`:''}${r.i?`<p class="hx-i">${esc(r.i)}</p>`:''}${r.d?`<p class="hint">${esc(r.d)}</p>`:''}<div class="cx-row" style="margin-top:12px"><button class="cxb sm" id="hCopy">${icon('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',16)}Copiar para la nota</button></div>`;

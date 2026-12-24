@@ -25,7 +25,7 @@ const toca=()=>{const c=cfg(),d=(FREC.find(f=>f[0]===c.frec)||FREC[1])[2];if(d==
   const a=new Date(u),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((b-a)/864e5)>=d};
 
 /* ---------- lo que vive solo en el dispositivo ---------- */
-const CLAVES=['gche2-qnotas','gche2-notas','gche2-trazos','gche2-estcal','gche2-semestre','gche2-sem','gche2-actividad','gche2-quiz','gche2-enarm','gche2-hfav','gche2-mfav','gche2-esq','gche2-pins','gche2-orden'];
+const CLAVES=['gche2-qnotas','gche2-notas','gche2-trazos','gche2-estcal','gche2-semestre','gche2-sem','gche2-actividad','gche2-quiz','gche2-practica','gche2-enarm','gche2-hfav','gche2-mfav','gche2-esq','gche2-pins','gche2-orden'];
 const esClave=k=>CLAVES.includes(k)||/^gechien:[^:]+:(meta|ink|note)/.test(k);
 const local=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(esClave(k))o[k]=localStorage.getItem(k)}}catch(e){}return o};
 const ts=x=>{const v=x&&(x.act||x.ts||x.fecha);return typeof v==='number'?v:Date.parse(v)||0};
@@ -33,6 +33,7 @@ const vacio=v=>v==null||v===''||(typeof v==='object'&&!Object.keys(v).length);
 const mezcla=d=>{Object.entries(d||{}).forEach(([k,txt])=>{if(!esClave(k)||typeof txt!=='string')return;
   let act=null;try{act=localStorage.getItem(k)}catch(e){return}
   let nuevo=null,A=null,B=null;try{B=JSON.parse(txt)}catch(e){}try{A=act===null?null:JSON.parse(act)}catch(e){}
+  if(k==='gche2-practica'){if(B)window.G.need('est').then(()=>window.PRA&&PRA.mete(B));return}
   if(act===null||vacio(A)&&k.startsWith('gche2-'))nuevo=txt;
   else if(k==='gche2-qnotas'||k==='gche2-estcal'){if(Array.isArray(A)&&Array.isArray(B)){const m=new Map(A.map(x=>[x.id,x]));B.forEach(x=>{if(x&&x.id&&(!m.has(x.id)||ts(x)>ts(m.get(x.id))))m.set(x.id,x)});nuevo=JSON.stringify([...m.values()].sort((x,y)=>ts(y)-ts(x)))}}
   else if(k==='gche2-actividad'){if(B&&A){Object.entries(B).forEach(([f,n])=>{A[f]=Math.max(A[f]||0,+n||0)});nuevo=JSON.stringify(A)}}

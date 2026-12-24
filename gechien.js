@@ -82,10 +82,10 @@ const avisoSheet=(conOpcion=true)=>{let no=store.get('gche2-aviso-no',false);
 
 /* ---------- novedades (una vez después de cada actualización) ---------- */
 const NOV=[
-  ['target','#0071e3','Temas por servicio y Por estudiar','Encuentra cada tema en su servicio y arma tu lista: verde lo agregado, morado lo ya visto.'],
-  ['note','#ed6300','Notas con editor completo','En cada tema, tu resumen con formato y todas las notas de la presentación con su fecha y hora.'],
-  ['moon','#5e5ce6','Claro y oscuro a tu gusto','Una barra para cada modo en Perfil y ajustes.'],
-  ['books','#8668ff','Mi semestre, directo','Próximos exámenes y tus materias, sin repetir el calendario.']];
+  ['doc','#0071e3','Catálogo completo de guías','593 Guías de Práctica Clínica oficiales en 35 especialidades, con buscador.'],
+  ['star','#5e5ce6','La más nueva primero','Cada guía con su año, y la versión anterior a un toque.'],
+  ['books','#8668ff','Tus rotaciones, igual a la mano','Ahora con el año y un aviso cuando hay una versión más nueva.'],
+  ['target','#ed6300','También en el buscador','Encuentra una guía desde cualquier pantalla con el buscador de arriba.']];
 const novedades=(manual)=>{store.set('gche2-ver-vista',G.VER);
   const prev=(G.NOVEDADES||[]).filter(([v])=>v!==G.VER);
   openSheet('Novedades',`<div class="gxz gx-nov"><img src="icons/icon-192.png" alt="" class="gx-novi" width="76" height="76"><h2>Novedades de GECHIEN</h2><p class="gx-novv">Versión ${esc(G.VER)}</p>

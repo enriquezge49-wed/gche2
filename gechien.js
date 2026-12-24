@@ -83,9 +83,9 @@ const avisoSheet=(conOpcion=true)=>{let no=store.get('gche2-aviso-no',false);
 /* ---------- novedades (una vez después de cada actualización) ---------- */
 const NOV=[
   ['<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M9 4v16M15 4v16"/>','#0071e3','Los paneles se quedan','El menú y tu día siguen a la vista en todos los módulos. Con la equis los ocultas.'],
-  ['consultas','#0071e3','Consultas más simple','Una entrada limpia, un paciente nuevo en una sola pantalla y una historia clínica más completa.'],
+  ['consultas','#0071e3','Consultas más simple','La historia clínica abre ya escrita, con machotes por edad y por padecimiento, y la nota trae tus antecedentes.'],
   ['calc','#03aa49','Calculadora y receta','La calculadora abre directo. La receta se llena libre, con hoja nueva a la vista.'],
-  ['books','#8668ff','Tu semestre','Sube el PDF de tu horario, lleva tus parciales y toma apuntes en un documento por tema, con tus archivos.']];
+  ['books','#8668ff','Tu semestre','Sube el PDF de tu horario, lleva tus parciales y toma apuntes en un documento por tema. Lo que elimines se queda 30 días en la Papelera.']];
 const novedades=(manual)=>{store.set('gche2-ver-vista',G.VER);
   const prev=(G.NOVEDADES||[]).filter(([v])=>v!==G.VER);
   openSheet('Novedades',`<div class="gxz gx-nov"><img src="icons/icon-192.png" alt="" class="gx-novi" width="76" height="76"><h2>Novedades de GECHIEN</h2><p class="gx-novv">Versión ${esc(G.VER)}</p>

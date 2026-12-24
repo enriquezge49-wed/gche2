@@ -369,7 +369,7 @@ const IDENT=[{id:'ident',t:'Identificación',s:'Solo lo indispensable. La histor
 
 /* nota de consulta en formato subjetivo, objetivo, análisis y plan */
 const NOTA=[
- {id:'s',t:'Subjetivo',f:[tx('motivo','Motivo de consulta'),tx('evol','Evolución y actualización del cuadro clínico',{req:1,fr:FR.evol}),
+ {id:'s',t:'Subjetivo',f:[tx('motivo','Motivo de consulta'),tx('antec','Antecedentes de importancia'),bt('Traer de la historia clínica','antgen'),tx('evol','Evolución y actualización del cuadro clínico',{req:1,fr:FR.evol}),
   ck('alarma_obst','Signos de alarma obstétrica',ALARMA_OBST,{v:'e',red:1}),ck('aiepi','Datos de alarma',AIEPI,{v:'p',red:1})]},
  {id:'o',t:'Objetivo',f:[...SV(),...SOMA(),
   hd('Embarazo',{v:'e'}),dt('fum','Fecha de última menstruación',{v:'e'}),au('sdg','Semanas de gestación',A.sdg,{v:'e'}),au('fpp','Fecha probable de parto',A.fpp,{v:'e'}),

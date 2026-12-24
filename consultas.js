@@ -93,6 +93,12 @@ const choqueAlergia=(p,nombre)=>{if(!p||!nombre)return'';const a=alergias(p);if(
   const ws=norm(a.txt).split(/[^a-zñ]+/).filter(w=>w.length>=4&&!STOP.has(w));return ws.find(w=>n.includes(w)||(n.split(/[^a-zñ]+/)[0]||'').length>=4&&w.includes(n.split(/[^a-zñ]+/)[0]))||''};
 /* historia clínica en documento (1.18.1): avance = frases revisadas y huecos llenados */
 const hcAvance=p=>{const D=p.hcDoc;if(!D||!window.HCDOC)return 0;const t=D.total||1,f=HCDOC.cuenta(D.html);return Math.max(0,Math.min(100,Math.round((t-f)/t*100)))};
+/* antecedentes que ya revisaste en la historia: alimentan el resumen y la nota */
+const hcDatos=P=>{const D=P&&P.hcDoc;if(!D||!window.HCDOC)return{};if(!D._d||D._t!==D.ts){Object.defineProperty(D,'_d',{value:HCDOC.datos(D.html),writable:true,configurable:true,enumerable:false});Object.defineProperty(D,'_t',{value:D.ts,writable:true,configurable:true,enumerable:false})}return D._d};
+const grP=P=>window.HCDOC?HCDOC.grupo(aniosP(P)):'esc';
+/* machote propio: uno por tipo de expediente (y por grupo de edad o sexo), en la colección «perfil» */
+const claveM=(tp,g,sx)=>tp==='p'?'p'+g:tp==='g'?(sx==='Mujer'?'gm':'gh'):tp;
+const machote=(tp,g,sx)=>{const o=S.perfil['machote-'+claveM(tp,g,sx)];return o&&o.html?HCDOC.limpia(o.html):HCDOC.plantilla(tp,sx,g)};
 const hcPend=P=>!P.hcDoc&&!P.hcFirma;
 const hcEst=P=>P.hcFirma?'Firmada':P.hcDoc?hcAvance(P)+'% revisado':'Pendiente';
 const ultimaConsulta=pid=>consultasDe(pid)[0];
@@ -157,7 +163,8 @@ const modeloNota=(P,C,rapida)=>{C.datos=C.datos||{};const schema=rapida?[...X.ID
       const h='consultas-p-'+P.id+'-n-'+C.id;history.replaceState(null,'','#'+h);if(CUR)CUR.h=h}
     if(rapida||M.tocoP)put('pacientes',P);
     put('consultas',C);syncCita('c'+C.id,P,C.datos.prox_f,C.datos.prox_h,'Consulta subsecuente')};
-  M.extra=(c,out)=>{const d=C.datos;(d.rx||[]).forEach(r=>{if(r&&r.n&&!(r.d&&r.v&&r.f))out.push({l:`${r.n}: falta dosis, vía o frecuencia`,id:'rx'})});if(!filled({t:'rw'},d.rx)&&!d.medidas&&!d.ind_pac)out.push({l:'Plan: tratamiento, medidas generales o indicaciones',id:'medidas'})};
+  M.extra=(c,out)=>{const d=C.datos;(d.rx||[]).forEach(r=>{if(r&&r.n&&!(r.d&&r.v&&r.f))out.push({l:`${r.n}: falta dosis, vía o frecuencia`,id:'rx'})});if(!filled({t:'rw'},d.rx)&&!d.medidas&&!d.ind_pac)out.push({l:'Plan: tratamiento, medidas generales o indicaciones',id:'medidas'});
+    const cp=d.cop&&S.consultas[d.cop];if(cp&&cp.datos&&d.evol&&d.evol===cp.datos.evol)out.push({l:'La evolución sigue igual que la nota anterior: actualízala',id:'evol'})};
   return M};
 const modeloRef=(P,R)=>{R.datos=R.datos||{};const M={kind:'ref',schema:X.REF,P,doc:R,src:()=>R.datos,firmaK:'firma',aclK:'acl'};
   M.ctx=()=>ctxBase(P,R.datos,{creado:R.fecha});M.ro=()=>!!R.firma;M.save=()=>put('referencias',R);M.extra=()=>{};return M};
@@ -304,6 +311,7 @@ const aclarar=()=>{SX.acl=()=>{const t=document.getElementById('aclT').value.tri
 
 /* acciones de botones dentro de formularios */
 const ACC={
+  antgen:()=>{const P=F.M.P,d=F.M.doc.datos;if(!P.hcDoc){toast('Este paciente todavía no tiene historia clínica');return}const n=traeHC(P,d,true);if(!n){toast(HCDOC.antecedentes(P.hcDoc.html)?'Ya está al día con la historia clínica':'Primero revisa los antecedentes en la historia clínica');return}tocar();F.keep=true;pintar();toast('Antecedentes actualizados desde la historia clínica')},
   refgen:()=>{const P=F.M.P,d=F.M.doc.datos,h=P.hc||{},u=ultimaConsulta(P.id),ud=(u&&u.datos)||{},m=med();
     const dx=(ud.dx||h.dx||[]).filter(r=>r&&r.n).map(r=>r.n+(r.c?` (${r.c})`:'')+(r.e?`, ${r.e.toLowerCase()}`:'')).join('; ');
     const sust=[h.tab?`Tabaco: ${h.tab.toLowerCase()}${X.A.it({d:h})?`, índice tabáquico ${X.A.it({d:h})}`:''}`:'',h.alc?`Alcohol: ${h.alc.toLowerCase()}${h.alc_t?`, ${h.alc_t}`:''}`:'',(h.drog||[]).length?`Otras sustancias: ${(h.drog||[]).join(', ').toLowerCase()}${h.drog_t?`, ${h.drog_t}`:''}`:''].filter(Boolean).join('. ');
@@ -390,6 +398,7 @@ const show=(h,el)=>{pagina(false);
     if(p[1]==='1'||p[1]==='3')return vNuevo(el);
     if(p[1]==='2')return vBuscar(el);
     if(p[1]==='4')return vPend(el);
+    if(p[1]==='5')return vMach(el,p[2]);
     if(p[1]==='doc')return vDoc(el,p[2],p[3],p[4]);
     if(p[1]==='p'){const P=S.pacientes[p[2]];if(!P){el.innerHTML=wrap(head([['Consultas','consultas']],'Expediente no encontrado','Puede que se haya eliminado o que pertenezca a otra cuenta.'));return}
       if(P.borrado){SX.restP=()=>{delete P.borrado;put('pacientes',P);toast('Paciente restaurado');show(h,el)};el.innerHTML=wrap(head([['Consultas','consultas']],nombreP(P),'Este paciente está en la Papelera.')+`<div class="cx-card glass" style="margin-top:18px"><p class="cx-empty">Se elimina definitivamente el ${esc(fCorta(P.borrado+30*864e5))}. Si fue un error, restáuralo.</p><div class="cx-row cx"><button class="cxb" onclick="window.CX&&CX._rest('${P.id}')">Restaurar paciente</button></div></div>`);return}
@@ -428,8 +437,8 @@ const vHome=el=>{purgaVieja();
   const pon=t=>{TABH=t;vib();lista()};
   $('#hq').addEventListener('input',e=>{QH=e.target.value;lista()});
   $('#hlt').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(b)pon(b.dataset.th)});
-  $('#hMas').onclick=()=>{SX.hth=b=>{closeSheet();pon(b.dataset.t)};SX.hperf=()=>{closeSheet();setTimeout(perfil,260)};SX.hlogo=()=>{closeSheet();setTimeout(logoFirma,260)};
-    openSheet('Más de Consultas',`<div class="cx"><div class="gx-box">${[['hth','Todos los pacientes',act.length,'todos'],['hth','Archivados',arch.length,'arch'],['hth','Papelera (se vacía a los 30 días)',pap.length,'pap'],['hperf','Datos del médico','',''],['hlogo','Logo y firma para mis documentos','','']].map(([x,t,n,k])=>`<button class="srow" style="width:100%" data-x="${x}" data-t="${k}"><span style="text-align:left">${t}</span><span>${n!==''?n:''} ${chev}</span></button>`).join('')}</div></div>`)};
+  $('#hMas').onclick=()=>{SX.hth=b=>{closeSheet();pon(b.dataset.t)};SX.hmach=()=>{closeSheet();G.go('consultas-5')};SX.hperf=()=>{closeSheet();setTimeout(perfil,260)};SX.hlogo=()=>{closeSheet();setTimeout(logoFirma,260)};
+    openSheet('Más de Consultas',`<div class="cx"><div class="gx-box">${[['hth','Todos los pacientes',act.length,'todos'],['hth','Archivados',arch.length,'arch'],['hth','Papelera (se vacía a los 30 días)',pap.length,'pap'],['hmach','Mis machotes de historia clínica','',''],['hperf','Datos del médico','',''],['hlogo','Logo y firma para mis documentos','','']].map(([x,t,n,k])=>`<button class="srow" style="width:100%" data-x="${x}" data-t="${k}"><span style="text-align:left">${t}</span><span>${n!==''?n:''} ${chev}</span></button>`).join('')}</div></div>`)};
   lista()};
 const itemCita=c=>{const P=c.pid&&S.pacientes[c.pid];return `<div class="cx-item">${P?avatar(P):`<span class="av">${esc(ini(c.nombre||'?'))}</span>`}<span><b>${esc(c.hora||'Sin hora')} · ${esc(dn(c.nombre||'Sin nombre'))}</b><small>${esc(c.motivo||'')}${c.estado!=='pendiente'?' · '+esc(c.estado):''}</small></span>${P?`<a class="cxb gris sm" href="#consultas-p-${P.id}">Abrir</a>`:''}</div>`};
 
@@ -445,10 +454,10 @@ const vNuevo=el=>{CUR.ed=true;let sx='',emb=false,av=false;
     <div class="fw full"><button type="button" class="chip" id="nAv">Aceptó el aviso de privacidad *</button></div></div>
     <p class="hint" id="nTipo" aria-live="polite"></p>
     <div class="cxn-b"><button class="cxb" id="nCrearN">${icon('note',18)}Empezar la consulta</button><button class="cxb gris" id="nCrear">${icon('consultas',18)}Hacer historia clínica</button></div>
-    <p class="hint">Si empiezas por la consulta, la historia clínica queda como pendiente y la haces después.</p></section>`);
+    <p class="hint">La historia clínica abre con tu machote ya escrito. Si empiezas por la consulta, la historia clínica queda como pendiente y la haces después.</p></section>`);
   const anios=()=>{const e=X.util.edadDe($('#nFn').value);if(e)return e.y;const v=parseInt($('#nEd').value,10);return v>=0&&v<130?v:null};
   const tipo=()=>{const a=anios();if(a===null||!sx)return null;return emb&&sx==='Mujer'?'e':a<18?'p':a>=60?'g':sx==='Mujer'?'m':'h'};
-  const chk=()=>{const a=anios(),t=tipo(),b=$('#nEmb');b.hidden=!(sx==='Mujer'&&(a===null||a>=10&&a<60));if(b.hidden&&emb){emb=false;b.classList.remove('on')}$('#nTipo').innerHTML=t?`Expediente: <b>${TIPOS[t][0]}</b>`:''};
+  const chk=()=>{const a=anios(),t=tipo(),b=$('#nEmb');b.hidden=!(sx==='Mujer'&&(a===null||a>=10&&a<60));if(b.hidden&&emb){emb=false;b.classList.remove('on')}$('#nTipo').innerHTML=t?`Expediente: <b>${TIPOS[t][0]}${t==='p'&&window.HCDOC?', '+HCDOC.GR[HCDOC.grupo(X.util.aniosP({hc:{fnac:$('#nFn').value,edad_txt:$('#nEd').value}}))].toLowerCase():''}</b>`:''};
   $('#nFn').addEventListener('input',()=>{if($('#nFn').value)$('#nEd').value='';chk()});$('#nEd').addEventListener('input',()=>{if($('#nEd').value)$('#nFn').value='';chk()});
   $('#nNom').addEventListener('input',e=>{const q=norm(e.target.value.trim());$('#nYa').innerHTML=q.length<2?'':vivos().filter(p=>norm(nombreP(p)).includes(q)).slice(0,4).map(p=>`<button type="button" class="cx-item" data-ya="${p.id}">${avatar(p)}<span><b>${esc(nombreP(p))}</b><small>${esc(edadP(p))} · Ya es tu paciente</small></span><span class="cxb sm">Nueva nota</span></button>`).join('')});
   $('#nYa').addEventListener('click',e=>{const b=e.target.closest('[data-ya]');if(b){vib();G.go(`consultas-p-${b.dataset.ya}-n-${nid()}`)}});
@@ -499,6 +508,27 @@ const pendientes=()=>{const out=[];
   L('referencias').forEach(R=>{const P=S.pacientes[R.pid];if(P&&!P.borrado&&!R.firma)out.push({t:'Hoja de referencia',P,act:R.act||R.fecha||0,h:`consultas-p-${P.id}-r-${R.id}`})});
   return out.sort((a,b)=>b.act-a.act)};
 const itemPend=x=>`<a class="cx-item" href="#${x.h}">${avatar(x.P)}<span><b>${esc(x.t)} · ${esc(nombreP(x.P))}</b><small>Sin firmar · ${esc(fHora(x.act))}</small></span><span class="cxb gris sm">Continuar</span></a>`;
+/* mis machotes: el médico deja escritas sus frases y así salen en cada historia nueva */
+const vMach=(el,k)=>{CUR.ed=true;const HD=window.HCDOC;if(!HD){el.innerHTML=wrap(head([['Consultas','consultas']],'Mis machotes','Cargando…'));return}
+  const T=[['h','Adulto hombre','h'],['m','Adulto mujer','m'],['e','Embarazada','e'],...Object.entries(HD.GR).map(([g,n])=>['p'+g,n,'p',g]),['gh','Adulto mayor hombre','g','','Hombre'],['gm','Adulto mayor mujer','g','','Mujer']];
+  const t=T.find(x=>x[0]===k)||T[0],id='machote-'+t[0],orig=()=>HD.plantilla(t[2],t[4],t[3]||undefined),own=()=>!!(S.perfil[id]&&S.perfil[id].html);
+  el.innerHTML=wrap(head([['Consultas','consultas'],['Mis machotes']],'Mis machotes','Edita las frases una vez y así salen en cada historia clínica nueva. No escribas datos de pacientes aquí.')+
+  `<div class="cx-steps mc-t" aria-label="Tipo de machote">${T.map(x=>`<button type="button" data-mt="${x[0]}" class="${x===t?'on':''}">${x[1]}</button>`).join('')}</div>
+  <section class="cx-sec glass hc-docw"><div class="hc-bar"><div class="hc-bb"><span class="hc-cnt" id="mcE"></span>${[['am','Frase en normal'],['hu','Insertar hueco'],['li','Texto fijo'],['neg','Negrita'],['ap','Agregar apartado'],['qa','Quitar apartado'],['de','Deshacer'],['or','Volver al original']].map(([a,n])=>`<button type="button" class="cxb gris sm" data-mc="${a}">${n}</button>`).join('')}</div></div>
+  <div class="hc-doc" id="mcD" contenteditable="true" spellcheck="true" lang="es"></div><p class="hint">Selecciona un texto y toca «Frase en normal» para que salga en amarillo y tengas que revisarlo con cada paciente. «Insertar hueco» deja un espacio por llenar.</p></section>`);
+  const ed=$('#mcD'),hist=[];let to=null;ed.innerHTML=own()?HD.limpia(S.perfil[id].html):orig();
+  const est=x=>{$('#mcE').innerHTML=x||(own()?'<b class="ok">Es tu machote</b>':'Machote de la app')},foto=()=>{if(hist[hist.length-1]!==ed.innerHTML)hist.push(ed.innerHTML);if(hist.length>40)hist.shift()};est();
+  const gu=()=>{clearTimeout(to);to=null;if(!ed.isConnected&&!ed.innerHTML)return;put('perfil',{id,html:HD.limpia(ed.innerHTML)});est('<b class="ok">Guardado</b>')},toca=()=>{est('Guardando…');clearTimeout(to);to=setTimeout(gu,700)};CUR.flush=()=>{if(to)gu()};
+  const en=q=>{const s=getSelection();let n=s.rangeCount?s.anchorNode:null;if(n&&n.nodeType===3)n=n.parentNode;const x=n&&n.closest?n.closest(q):null;return x&&ed.contains(x)?x:null},suelta=m=>{const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);m.remove();p.normalize()};
+  el.querySelector('.mc-t').onclick=e=>{const b=e.target.closest('[data-mt]');if(b){vib();G.go('consultas-5-'+b.dataset.mt)}};{const o=el.querySelector('.mc-t .on');if(o&&t!==T[0])o.parentNode.scrollLeft=o.offsetLeft-20}
+  ed.addEventListener('beforeinput',foto);ed.addEventListener('input',toca);ed.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});
+  const A={am:()=>{const s=getSelection();if(!s.rangeCount||s.isCollapsed||!ed.contains(s.anchorNode)){toast('Selecciona primero el texto');return}const r=s.getRangeAt(0),p1=en('p,li'),e=r.endContainer.nodeType===3?r.endContainer.parentNode:r.endContainer;if(!p1||!p1.contains(e)){toast('Selecciona texto de un solo renglón o párrafo');return}foto();const m=document.createElement('mark');m.className='hc-r';m.append(document.createTextNode(r.toString()));r.deleteContents();r.insertNode(m);toca()},
+    hu:()=>{if(!en('p,li')){toast('Toca primero dónde va el hueco');return}foto();const r=getSelection().getRangeAt(0);r.deleteContents();const h=document.createElement('span');h.className='hc-h';h.textContent='___';const sp=document.createTextNode('\u00a0');r.insertNode(sp);r.insertNode(h);r.setStartAfter(sp);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);toca()},
+    li:()=>{const m=en('mark.hc-r,span.hc-g');if(!m){toast('Toca una frase en amarillo o en gris para dejarla como texto fijo');return}foto();suelta(m);toca()},neg:()=>{foto();document.execCommand('bold');toca()},de:()=>{if(!hist.length){toast('No hay nada que deshacer');return}ed.innerHTML=hist.pop();toca()},
+    ap:()=>{const s=en('section');SX.mcAp=()=>{const n=$('#mcN').value.trim();if(!n)return;if([...ed.querySelectorAll('h3')].some(h=>norm(h.textContent)===norm(n))){toast('Ya hay un apartado con ese nombre');return}foto();const x=document.createElement('section');x.dataset.s='x';x.innerHTML=`<h3 contenteditable="false">${esc(n)}</h3><p><span class="hc-h">___</span></p>`;s?s.after(x):ed.append(x);closeSheet();toca();setTimeout(()=>x.scrollIntoView({behavior:'smooth',block:'center'}),300)};openSheet('Agregar apartado',`<div class="cx"><div class="fw full"><label for="mcN">Nombre del apartado</label><input id="mcN" autocomplete="off"></div><p class="hint">Se agrega después del apartado donde está el cursor.</p><div class="cx-row"><button class="cxb" data-x="mcAp">Agregar</button></div></div>`)},
+    qa:()=>{const s=en('section');if(!s){toast('Toca primero dentro del apartado');return}foto();const n=(s.querySelector('h3')||{}).textContent||'Apartado';s.remove();toca();deshacer(n+' eliminado',()=>A.de())},
+    or:()=>{if(!own()&&!to){toast('Ya es el machote de la app');return}SX.mcOr=()=>{clearTimeout(to);to=null;const v=S.perfil[id]&&S.perfil[id].html;del('perfil',id);closeSheet();ed.innerHTML=orig();est();if(v)deshacer('Machote original',()=>{put('perfil',{id,html:v});if(ed.isConnected){ed.innerHTML=HD.limpia(v);est()}})};openSheet('Volver al original',`<div class="cx"><p>Se quitan tus cambios de «${esc(t[1])}». Las historias clínicas que ya hiciste no cambian.</p><div class="cx-row"><button class="cxb red" data-x="mcOr">Volver al original</button></div></div>`)}};
+  const B=el.querySelector('.hc-bb');B.addEventListener('pointerdown',e=>{if(e.target.closest('[data-mc]'))e.preventDefault()});B.addEventListener('click',e=>{const b=e.target.closest('[data-mc]');if(b)A[b.dataset.mc]()})};
 const vPend=el=>{const ps=pendientes();el.innerHTML=wrap(head([['Consultas','consultas'],['Por terminar']],'Por terminar','Historias clínicas, notas, consultas rápidas y referencias que todavía no firmas. Todo se guarda solo; aquí continúas donde te quedaste.')+modoHTML()+
   `<div class="cx-card glass rise" style="--i:2">${ps.length?`<div class="cx-list">${ps.map(itemPend).join('')}</div>`:'<p class="cx-empty">No tienes nada por terminar.</p>'}</div>`)};
 
@@ -509,7 +539,7 @@ const resumenHTML=(P,corto,banda)=>{const h=P.hc||{},a=alergias(P),meds=(h.meds|
   const prox=L('citas').filter(c=>c.pid===P.id&&c.estado==='pendiente'&&c.fecha>=hoy()).sort((x,y)=>(x.fecha+(x.hora||'')).localeCompare(y.fecha+(y.hora||'')))[0];
   let vac=0;try{if(window.VX&&VX.pendP)vac=VX.pendP(P).filter(x=>x.est==='hoy').length}catch(e){}
   const k10=[['Última consulta',u?`${fCorta(u.fecha)}${dxU?' · '+dxU:''}`:'Primera vez'],['Próxima cita',prox?`${fLarga(prox.fecha)}${prox.hora?' · '+prox.hora:''}`:'Sin cita'],['Por firmar',porFirmar?`${porFirmar} ${porFirmar===1?'documento':'documentos'}`:'Nada pendiente'],...(window.VX?[['Vacunas',vac?`${vac} por aplicar`:'Al corriente o sin registro']]:[])];
-  const items=[['Edad',edadP(P)||'Sin fecha de nacimiento'],['Sexo',sexoP(P)||'Sin registrar'],['Enfermedades crónicas',cron.length?cron.join(', '):'Sin registro'],['Medicamentos actuales',meds.length?meds.map(r=>r.n).join(', '):'Sin registro']];
+  const items=[['Edad',edadP(P)||'Sin fecha de nacimiento'],['Sexo',sexoP(P)||'Sin registrar'],['Enfermedades crónicas',cron.length?cron.join(', '):hcDatos(P).cron||'Sin registro'],['Medicamentos actuales',meds.length?meds.map(r=>r.n).join(', '):hcDatos(P).meds||'Sin registro']];
   if(P.tipo==='e'&&h.fum)items.push(['Embarazo',`${sdgTxt(sdgDe(h.fum))||'Fecha de última menstruación fuera de rango'}${fppDe(h.fum)?'; fecha probable de parto '+fppDe(h.fum):''}`]);
   if(P.tipo==='g'&&meds.length>=5)items.push(['Polifarmacia',meds.length+' medicamentos']);
   if(h.tel)items.push(['Teléfono',h.tel]);
@@ -568,23 +598,23 @@ const hcAutos=P=>{const h=P.hc||{},o=[],imc=imcDe(h),s=num(h.ta_s),d=num(h.ta_d)
 const hcSvTxt=P=>{const h=P.hc||{},t=svTxt(h),so=[h.peso?`peso ${h.peso} kilogramos`:'',h.talla?`talla ${h.talla} centímetros`:'',h.cintura?`cintura ${h.cintura} centímetros`:'',h.pc?`perímetro cefálico ${h.pc} centímetros`:''].filter(Boolean).join(', '),imc=imcDe(h);
   return [t?t+'.':'',so?so.charAt(0).toUpperCase()+so.slice(1)+(imc?`; índice de masa corporal ${Math.round(imc*10)/10} kilogramos por metro cuadrado`:'')+'.':''].filter(Boolean).join(' ')};
 const hcSvHTML=P=>{const h=P.hc||{},imc=imcDe(h);return vitHTML(h,[['Peso',x=>x.peso,'kilogramos'],['Talla',x=>x.talla,'centímetros'],['Índice de masa corporal',()=>imc?Math.round(imc*10)/10:'','kilogramos por metro cuadrado'],...(P.tipo==='p'?[['Perímetro cefálico',x=>x.pc,'centímetros']]:[['Cintura',x=>x.cintura,'centímetros']])])||'<p class="pl">Signos vitales: sin registrar.</p>'};
-const vHC=(el,P)=>{CUR.ed=true;P.hc=P.hc||{};const h=P.hc,ro=!!P.hcFirma,tp=P.tipo==='a'?(h.sexo==='Mujer'?'m':'h'):P.tipo,HD=window.HCDOC;
+const vHC=(el,P)=>{CUR.ed=true;P.hc=P.hc||{};const h=P.hc,ro=!!P.hcFirma,tp=P.tipo==='a'?(h.sexo==='Mujer'?'m':'h'):P.tipo,HD=window.HCDOC,gr=tp==='p'?((P.hcDoc&&P.hcDoc.g)||grP(P)):'';let NV=null;
   if(!HD){el.innerHTML=wrap(head([['Consultas','consultas']],'Historia clínica','Cargando…'));return}
   const visF=v=>!v||v.includes(tp);
   const ficha=HCF.filter(([,,o])=>visF(o.v)).map(([k,l,o])=>o.sel?`<div class="fw"><span class="lab${o.req?' req':''}">${l}</span><div class="opts">${o.sel.map(x=>`<button type="button" class="chip${h[k]===x?' on':''}" data-hsel="${k}" data-v="${x}"${ro?' disabled':''}>${x}</button>`).join('')}</div></div>`
     :`<div class="fw${o.full?' full':''}"><label for="hf_${k}"${o.req?' class="req"':''}>${l}</label><input id="hf_${k}" data-hf="${k}" ${o.type?`type="${o.type}"`:''} value="${esc(h[k]||'')}" autocomplete="off"${ro?' disabled':''}></div>`).join('');
   const signos=HCS.filter(x=>visF(x[3])).map(([k,l,u])=>`<div class="fw hc-sv"><label for="hf_${k}">${l}<small>${u}</small></label><input id="hf_${k}" data-hf="${k}" inputmode="decimal" value="${esc(h[k]||'')}" autocomplete="off"${ro?' disabled':''}></div>`).join('');
-  el.innerHTML=wrap(head([['Consultas','consultas'],[nombreP(P),'consultas-p-'+P.id],['Historia clínica']],'Historia clínica',esc(`${nombreP(P)} · ${TIPOS[P.tipo]?TIPOS[P.tipo][0]:'Adulto'}`))+alBand(P)+
+  el.innerHTML=wrap(head([['Consultas','consultas'],[nombreP(P),'consultas-p-'+P.id],['Historia clínica']],'Historia clínica',esc(`${nombreP(P)} · ${TIPOS[P.tipo]?TIPOS[P.tipo][0]:'Adulto'}${gr&&HD.GR[gr]?', '+HD.GR[gr].toLowerCase():''}`))+alBand(P)+
   `<div class="cx-savebar"><span class="cx-save" id="cxSave"></span><span class="cx-savebtns"><button type="button" class="cxb gris sm" id="cxExtra">Notas extras</button>${ro?'':'<button type="button" class="cxb sm" id="cxGuardar">Guardar</button>'}</span></div>
   <section class="cx-sec glass hc-ficha"><h2>Ficha de identificación y signos</h2><p class="hint">Estos datos se usan para la edad, el índice de masa corporal, las alergias, las vacunas y el resumen del paciente.</p><div class="fx">${ficha}</div>
    <h3 class="hc-sub">Signos vitales y somatometría</h3><div class="fx hc-svg">${signos}</div><div class="hc-autos" id="hcAutos"></div></section>
-  ${P.hcDoc?'':`<section class="cx-sec glass hc-vacio"><h2>Documento de la historia clínica</h2><p class="hint">Se abre un borrador ya escrito en el orden de la norma del expediente clínico. Lo que está en <mark class="hc-r">amarillo</mark> viene escrito en normal y debes revisarlo; los <span class="hc-h">___</span> son huecos por llenar; lo que está en <span class="hc-g">gris</span> es solo una guía y no se imprime.</p><div class="cx-row"><button class="cxb" id="hcNuevo">Abrir el borrador</button></div></section>`}
-  <section class="cx-sec glass hc-docw" id="hcW"${P.hcDoc?'':' hidden'}>
-   <div class="hc-bar" id="hcBar"><div class="cx-steps hc-ix" id="hcIx" aria-label="Ir a un apartado"></div><div class="hc-bb"${ro?' hidden':''}><span class="hc-cnt" id="hcCnt"></span><button type="button" class="cxb gris sm" data-hc="sig">Siguiente pendiente</button><button type="button" class="cxb gris sm" data-hc="ok">Revisado</button><button type="button" class="cxb gris sm" data-hc="sec">Aceptar la sección como normal</button><button type="button" class="cxb gris sm" data-hc="sd">Dejar sus huecos «sin dato»</button><button type="button" class="cxb gris sm" data-hc="neg">Negrita</button><button type="button" class="cxb gris sm" data-hc="deshacer">Deshacer</button></div></div>
+  <section class="cx-sec glass hc-docw" id="hcW">
+   ${ro?'':`<div class="hc-top"><button type="button" class="cxb" id="hcPad">${icon('<path d="M12 5v14M5 12h14"/>',17)}Agregar un padecimiento</button><a class="cxb gris" href="#consultas-5-${claveM(tp,gr,h.sexo)}">Editar mi machote</a></div><p class="hint hc-ley">Tu machote ya está escrito. Lo <mark class="hc-r">amarillo</mark> viene en normal y debes revisarlo; en los <span class="hc-h">___</span> puedes tocar una opción o escribir; lo <span class="hc-g">gris</span> es guía y no se imprime.</p>`}
+   <div class="hc-bar" id="hcBar"><div class="cx-steps hc-ix" id="hcIx" aria-label="Ir a un apartado"></div><div class="hc-bb"${ro?' hidden':''}><span class="hc-cnt" id="hcCnt"></span><button type="button" class="cxb gris sm" data-hc="sig">Siguiente pendiente</button><button type="button" class="cxb gris sm" data-hc="ok">Revisado</button><button type="button" class="cxb gris sm" data-hc="sec">Aceptar la sección como normal</button><button type="button" class="cxb gris sm" data-hc="sd">Dejar sus huecos «sin dato»</button><button type="button" class="cxb gris sm" data-hc="neg">Negrita</button><button type="button" class="cxb gris sm" data-hc="deshacer">Deshacer</button></div><div class="hc-op" id="hcOp" role="group" aria-label="Opciones para el hueco" hidden></div></div>
    <div class="hc-doc" id="hcEd" ${ro?'':'contenteditable="true"'} spellcheck="true" lang="es"></div>
-   <p class="hint hc-fte">Orden y contenido: ${HD.FUENTES.filter((x,i)=>i===0||tp==='e').map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('; ')}.</p></section>
+   <p class="hint hc-fte">Orden y contenido: ${HD.fuentes(tp,gr).map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('; ')}. <span id="hcFp"></span></p></section>
   <section class="cx-sec glass" id="sec_cierre"><h2>Cierre y firma</h2><p class="hint">${ro?'Documento firmado: ya no se edita. Las correcciones se agregan como nota aclaratoria con su fecha y hora.':'Para firmar no debe quedar nada en amarillo ni huecos sin llenar; si algo no aplica, bórralo. Una vez firmado ya no se puede editar.'}</p>
-   <div class="cx-row">${ro?'':`<button type="button" class="cxb gris" id="hcRev">Revisar lo que falta</button><button type="button" class="cxb" id="hcFirma">Firmar</button>`}<button type="button" class="cxb gris" id="hcVer">${icon('doc',16)}Ver documento</button>${ro||!P.hcDoc?'':'${HD.faltan(P.hcDoc.html,tp,h.sexo).length?`<button type="button" class="cxb gris" id="hcMas">Agregar los apartados nuevos</button>`:""}<button type="button" class="cxb gris" id="hcRehacer">Empezar de nuevo el borrador</button>'}</div>
+   <div class="cx-row">${ro?'':`<button type="button" class="cxb gris" id="hcRev">Revisar lo que falta</button><button type="button" class="cxb" id="hcFirma">Firmar</button>`}<button type="button" class="cxb gris" id="hcVer">${icon('doc',16)}Ver documento</button>${ro||!P.hcDoc?'':'${HD.faltan(P.hcDoc.html,machote(tp,gr,h.sexo)).length?`<button type="button" class="cxb gris" id="hcMas">Agregar los apartados nuevos</button>`:""}<button type="button" class="cxb gris" id="hcRehacer">Empezar de nuevo el borrador</button>'}</div>
    <div id="cxRev"></div>
    ${ro?`<div class="cx-sign">Firmado por ${esc(P.hcFirma.nombre)}${P.hcFirma.cedula?`, cédula profesional ${esc(P.hcFirma.cedula)}`:''}, el ${esc(fHora(P.hcFirma.ts))}</div>`:''}
    ${(P.hcAcl||[]).map(a=>`<div class="acl"><b>Nota aclaratoria, ${esc(fHora(a.ts))}:</b> ${esc(a.t)}</div>`).join('')}
@@ -595,15 +625,16 @@ const vHC=(el,P)=>{CUR.ed=true;P.hc=P.hc||{};const h=P.hc,ro=!!P.hcFirma,tp=P.ti
   /* índice de apartados: verde cuando ya no tiene pendientes */
   const indice=()=>{const x=$('#hcIx');if(!x)return;x.innerHTML=[...ed.querySelectorAll('section')].map((s,i)=>`<button type="button" data-ix="${i}"><i class="${s.querySelector('mark.hc-r,span.hc-h:not(.hc-g .hc-h)')?'':'f'}"></i>${esc((s.querySelector('h3')||{}).textContent||'')}</button>`).join('')};
   $('#hcIx').onclick=e=>{const b=e.target.closest('[data-ix]');if(!b)return;vib();const s=ed.querySelectorAll('section')[+b.dataset.ix];if(s)s.scrollIntoView({behavior:'smooth',block:'start'})};
-  const serial=()=>{const c=ed.cloneNode(true);c.querySelectorAll('[data-auto]').forEach(d=>d.innerHTML='');return HD.limpia(c.innerHTML)};
+  const serial=()=>{const c=ed.cloneNode(true);c.querySelectorAll('.hc-act').forEach(x=>x.classList.remove('hc-act'));c.querySelectorAll('[data-auto]').forEach(d=>d.innerHTML='');return HD.limpia(c.innerHTML)};
   const cuenta=()=>{const n=ed.querySelectorAll('mark.hc-r,span.hc-h:not(.hc-g .hc-h)').length,e=$('#hcCnt');if(e)e.innerHTML=n?`<b>${n}</b> por revisar`:'<b class="ok">Todo revisado</b>';indice()};
   const guarda=()=>{clearTimeout(T);T=null;if(ro||!P.hcDoc)return;P.hcDoc.html=serial();P.hcDoc.ts=Date.now();P.act=Date.now();put('pacientes',P);saveInd()};
-  const toca=()=>{if(ro)return;saveInd(true);clearTimeout(T);T=setTimeout(guarda,700);cuenta()};
+  const toca=()=>{if(ro)return;if(!P.hcDoc&&NV){P.hcDoc=NV;NV=null;delete P.sinHC}saveInd(true);clearTimeout(T);T=setTimeout(guarda,700);cuenta()};
   const fl=()=>{if(T)guarda()};F={el,M:{ro:()=>ro,P,save:()=>{clearTimeout(F.tf);if(T)guarda();else put('pacientes',P)}},t:null};CUR.flush=fl;
   const abre=html=>{ed.innerHTML=html;autos();cuenta();W.hidden=false};
-  const nuevo=()=>{const html=HD.plantilla(tp,h.sexo);P.hcDoc={html,total:HD.cuenta(html),creado:Date.now(),ts:Date.now(),tipo:tp};delete P.sinHC;put('pacientes',P);abre(html);const v=el.querySelector('.hc-vacio');if(v)v.remove();
-    setTimeout(()=>W.scrollIntoView({behavior:'smooth',block:'start'}),60);toast('Borrador listo')};
-  if(P.hcDoc)abre(HD.limpia(P.hcDoc.html));autos();
+  /* el machote sale ya escrito; se guarda en el expediente con el primer cambio, para no marcar como empezada una historia que solo se abrió */
+  const hecho=()=>{const g=tp==='p'?grP(P):'',html=machote(tp,g,h.sexo);return Object.assign({html,total:HD.cuenta(html),creado:Date.now(),ts:Date.now(),tipo:tp},g?{g}:{})};
+  const nuevo=()=>{P.hcDoc=hecho();delete P.sinHC;put('pacientes',P);show(location.hash.slice(1),$('#v-page'));toast('Machote nuevo listo')};
+  if(P.hcDoc)abre(HD.limpia(P.hcDoc.html));else if(!ro){NV=hecho();abre(NV.html)}autos();
   /* campos de arriba */
   el.querySelectorAll('[data-hf]').forEach(i=>i.addEventListener('input',()=>{if(ro)return;h[i.dataset.hf]=i.value.trim();autos();P.act=Date.now();saveInd(true);clearTimeout(F.tf);F.tf=setTimeout(()=>{put('pacientes',P);saveInd()},600)}));
   el.querySelectorAll('[data-hsel]').forEach(b=>b.onclick=()=>{if(ro)return;const k=b.dataset.hsel;h[k]=h[k]===b.dataset.v?'':b.dataset.v;el.querySelectorAll(`[data-hsel="${k}"]`).forEach(x=>x.classList.toggle('on',h[k]===x.dataset.v));put('pacientes',P);vib()});
@@ -616,11 +647,28 @@ const vHC=(el,P)=>{CUR.ed=true;P.hc=P.hc||{};const h=P.hc,ro=!!P.hcFirma,tp=P.ti
     ed.addEventListener('beforeinput',()=>{if(!hist.length||hist[hist.length-1]!==ed.innerHTML)foto()});
     ed.addEventListener('input',()=>{const m=enCaret('mark.hc-r');if(m)unwrap(m);const gu=enCaret('span.hc-g');if(gu)unwrap(gu);ed.querySelectorAll('span.hc-h').forEach(x=>{if(x.textContent!=='___'){const t=x.textContent.replace(/_{2,}/g,'');x.textContent=t;unwrap(x)}});
       ed.querySelectorAll('section').forEach(sx=>{if(!sx.querySelector('h3')){sx.remove()}});toca()});
-    ed.addEventListener('click',e=>{const x=e.target.closest('span.hc-h');if(x){selecciona(x)}});
+    ed.addEventListener('click',e=>{const x=e.target.closest('span.hc-h');if(x){selecciona(x)}ops()});
     ed.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
     ed.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();deshacer()}});
   }
   const deshacer=()=>{if(!hist.length){toast('No hay nada que deshacer');return}ed.innerHTML=hist.pop();autos();toca()};
+  /* opciones para tocar: salen para el hueco o la frase en amarillo donde está el cursor */
+  const OP=$('#hcOp');let act=null;
+  const trozos=n=>{const p=n.closest('p,li')||n.parentNode,a=document.createRange(),d=document.createRange();a.setStart(p,0);a.setEndBefore(n);d.setStartAfter(n);d.setEnd(p,p.childNodes.length);return[a.toString(),d.toString()]};
+  const ops=()=>{if(ro||!OP)return;const n=enCaret('span.hc-h')||enCaret('mark.hc-r');if(n===act&&(!n||!OP.hidden))return;if(act)act.classList.remove('hc-act');act=n&&ed.contains(n)?n:null;if(!act){OP.hidden=true;return}
+    act.classList.add('hc-act');const mk=act.tagName==='MARK',[a,d]=trozos(act),o=HD.opciones(a,d,mk),et=(a.match(/([^.;:]{3,48})[:]? *$/)||[])[1]||'',L=o.l.filter(x=>x!==act.textContent.trim());
+    OP.innerHTML=`<span>${esc((et||'Opciones').trim())}</span>${mk?'<button type="button" class="chip ok" data-op="=">Así está bien</button>':''}${L.map(x=>`<button type="button" class="chip" data-op="${esc(x)}">${esc(x)}</button>`).join('')}${mk?'':`<button type="button" class="chip alt" data-op="${o.num?'no se registró':'sin dato'}">${o.num?'no se registró':'sin dato'}</button>`}`;OP.hidden=false;OP.scrollLeft=0};
+  if(!ro){OP.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+    OP.addEventListener('click',e=>{const b=e.target.closest('[data-op]');if(!b||!act||!act.isConnected)return;const n=act,p=n.closest('p,li');foto();n.classList.remove('hc-act');act=null;
+      const r=document.createRange();r.setStartAfter(n);let sig=p?[...p.querySelectorAll('mark.hc-r,span.hc-h:not(.hc-g .hc-h)')].find(x=>x!==n&&n.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING):null;
+      if(b.dataset.op!=='=')n.textContent=b.dataset.op;unwrap(n);vib('ok');toca();if(sig)selecciona(sig);else getSelection().removeAllRanges();setTimeout(ops,0)});
+    const sc=()=>{if(!ed.isConnected){document.removeEventListener('selectionchange',sc);return}if(ed.contains(getSelection().anchorNode))ops();else if(act&&!OP.contains(document.activeElement)){act.classList.remove('hc-act');act=null;OP.hidden=true}};document.addEventListener('selectionchange',sc);
+    $('#hcPad').onclick=()=>{const L=window.PADE?PADE.de(tp,gr,h.sexo==='Mujer'?'m':'h'):[];
+      openSheet('Agregar un padecimiento',`<div class="cx"><label class="sinput cx-search">${icon('search',18)}<input id="pdQ" type="search" placeholder="Buscar padecimiento" autocomplete="off" aria-label="Buscar padecimiento"></label><div class="cx-list pd-l" id="pdL"></div><p class="hint">Se agrega al padecimiento actual y a la exploración física. No borra lo que ya escribiste y no incluye tratamiento.</p></div>`);
+      const pt=()=>{const q=norm($('#pdQ').value.trim()),R=L.filter(x=>!q||norm(x.n+' '+x.k).includes(q));$('#pdL').innerHTML=R.map(x=>`<div class="cx-item"><button type="button" class="pd-b" data-pd="${x.id}"><b>${esc(x.n)}</b><small>Guía de Práctica Clínica${x.f[2]?', '+x.f[2]:''}</small></button><a class="cxb gris sm" href="${x.u}" target="_blank" rel="noopener" aria-label="Ver la guía de ${esc(x.n)}">Ver guía</a></div>`).join('')||'<p class="cx-empty">Todavía no hay machote para ese padecimiento.</p>'};pt();
+      $('#pdQ').oninput=pt;$('#pdL').onclick=e=>{const b=e.target.closest('[data-pd]');if(!b)return;const x=L.find(y=>y.id===b.dataset.pd);foto();const n=HD.agrega(ed,x),D=P.hcDoc||NV;D.pade=[...new Set([...(D.pade||[]),x.id])];D.total=(D.total||0)+HD.cuenta(HD.trozo(x));toca();fuentesP();closeSheet();vib('ok');toast(x.n+' agregado');setTimeout(()=>n.scrollIntoView({behavior:'smooth',block:'center'}),320)}}
+  }
+  const fuentesP=()=>{const b=$('#hcFp'),D=P.hcDoc||NV,L=((D&&D.pade)||[]).map(i=>window.PADE&&PADE.L.find(x=>x.id===i)).filter(Boolean);if(b)b.innerHTML=L.flatMap(x=>[[`Guía de Práctica Clínica, ${x.f[0]}${x.f[2]?', '+x.f[2]:''}`,x.u],...(x.f2?[x.f2]:[])]).map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('; ')};fuentesP();
   const pend=()=>[...ed.querySelectorAll('mark.hc-r,span.hc-h:not(.hc-g .hc-h)')];
   const ir=n=>{n.scrollIntoView({behavior:'smooth',block:'center'});ed.focus({preventScroll:true});selecciona(n);n.classList.add('hc-flash');setTimeout(()=>n.classList.remove('hc-flash'),900)};
   const ACC={sig:()=>{const ps=pend();if(!ps.length){toast('Ya no hay pendientes');return}const s=getSelection();let a=s.rangeCount?s.getRangeAt(0).endContainer:null;
@@ -633,28 +681,37 @@ const vHC=(el,P)=>{CUR.ed=true;P.hc=P.hc||{};const h=P.hc,ro=!!P.hcFirma,tp=P.ti
   $('#hcBar').addEventListener('click',e=>{const b=e.target.closest('[data-hc]');if(b)ACC[b.dataset.hc]()});
   /* revisar y firmar */
   const faltan=()=>{const out=[];if(!h.nombre)out.push({l:'Ficha: nombre completo',f:'nombre'});if(!h.fnac)out.push({l:'Ficha: fecha de nacimiento',f:'fnac'});if(!h.alerg_rap&&!h.alerg_t)out.push({l:'Ficha: alergias',f:'alerg_rap'});
-    if(!P.hcDoc)out.push({l:'Falta abrir y llenar el borrador'});else HD.pendientes(ed).forEach(x=>out.push({l:`${x.t}: ${[x.r?`${x.r} ${x.r===1?'frase':'frases'} en amarillo`:'',x.h?`${x.h} ${x.h===1?'hueco':'huecos'}`:''].filter(Boolean).join(' y ')}`,s:x.s}));return out};
+    HD.pendientes(ed).forEach(x=>out.push({l:`${x.t}: ${[x.r?`${x.r} ${x.r===1?'frase':'frases'} en amarillo`:'',x.h?`${x.h} ${x.h===1?'hueco':'huecos'}`:''].filter(Boolean).join(' y ')}`,s:x.s}));return out};
   const revisa=()=>{const r=faltan(),box=$('#cxRev');box.innerHTML=r.length?`<div class="cx-check">${r.map((x,i)=>`<button type="button" data-ri="${i}">${esc(x.l)}</button>`).join('')}</div>`:'<div class="cx-ok">Todo revisado. Lista para firmar.</div>';
     box.querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>{const x=r[+b.dataset.ri];if(x.f){const i=$('#hf_'+x.f);if(i){i.scrollIntoView({behavior:'smooth',block:'center'});i.focus({preventScroll:true})}}else if(x.s){const n=x.s.querySelector('mark.hc-r,span.hc-h:not(.hc-g .hc-h)');if(n)ir(n)}})};
   if(!ro){$('#hcRev').onclick=revisa;
-    $('#hcFirma').onclick=()=>{fl();const r=faltan(),m=med();if(r.length){revisa();toast(`Falta revisar ${r.length} ${r.length===1?'apartado':'apartados'} antes de firmar`);$('#cxRev').scrollIntoView({behavior:'smooth',block:'center'});return}
+    $('#hcFirma').onclick=()=>{if(!P.hcDoc)toca();fl();const r=faltan(),m=med();if(r.length){revisa();toast(`Falta revisar ${r.length} ${r.length===1?'apartado':'apartados'} antes de firmar`);$('#cxRev').scrollIntoView({behavior:'smooth',block:'center'});return}
       SX.firmaHC=async()=>{P.hcDoc.html=serial();const ts=Date.now(),hu=await HD.huella(JSON.stringify([P.id,ts,P.hc,HD.limpia(P.hcDoc.html)]));P.hcFirma={ts,nombre:`${m.titulo} ${m.nombre}`.trim(),cedula:m.cedula||'',huella:hu,hc:JSON.stringify(P.hc)};put('pacientes',P);closeSheet();toast('Historia clínica firmada');vib('ok');show(location.hash.slice(1),$('#v-page'))};
       openSheet('Firmar historia clínica',`<div class="cx"><p>Se firmará a nombre de ${esc(`${m.titulo} ${m.nombre}`)}${m.cedula?`, cédula profesional ${esc(m.cedula)}`:''}. Una vez firmada ya no se puede editar; las correcciones se hacen como nota aclaratoria.</p>${m.cedula?'':'<p>Tu cédula profesional todavía no está registrada. Agrégala en Consultas, Más, Datos del médico.</p>'}${m.consultorio&&m.domicilio?'':'<p>Falta el nombre o el domicilio del consultorio, que la norma pide en el expediente. Agrégalos en Consultas, Más, Datos del médico.</p>'}<div class="cx-row"><button class="cxb" data-x="firmaHC">Firmar</button></div></div>`)};
-    const rh=$('#hcRehacer');if(rh)rh.onclick=()=>{SX.rehacer=()=>{closeSheet();foto();nuevo()};openSheet('Empezar de nuevo',`<div class="cx"><p>Se reemplaza lo que escribiste por un borrador nuevo de ${esc((TIPOS[tp]||['adulto'])[0].toLowerCase())}. La ficha y los signos de arriba se conservan. Puedes usar Deshacer justo después.</p><div class="cx-row"><button class="cxb red" data-x="rehacer">Empezar de nuevo</button></div></div>`)};
-    const hm=$('#hcMas');if(hm)hm.onclick=()=>{fl();foto();const n=HD.faltan(P.hcDoc.html,tp,h.sexo).length;ed.innerHTML=HD.completa(serial(),tp,h.sexo);P.hcDoc.total=(P.hcDoc.total||0)+Math.max(0,ed.querySelectorAll('mark.hc-r,span.hc-h:not(.hc-g .hc-h)').length-HD.cuenta(P.hcDoc.html));autos();toca();hm.remove();vib('ok');toast(`${n} ${n===1?'apartado agregado':'apartados agregados'}. Lo que ya tenías quedó igual`)};
-    const nv=$('#hcNuevo');if(nv)nv.onclick=nuevo;
+    const rh=$('#hcRehacer');if(rh)rh.onclick=()=>{SX.rehacer=()=>{closeSheet();nuevo()};openSheet('Empezar de nuevo',`<div class="cx"><p>Se reemplaza lo que escribiste por un borrador nuevo de ${esc((TIPOS[tp]||['adulto'])[0].toLowerCase())}. La ficha y los signos de arriba se conservan. No se puede deshacer.</p><div class="cx-row"><button class="cxb red" data-x="rehacer">Empezar de nuevo</button></div></div>`)};
+    const hm=$('#hcMas');if(hm)hm.onclick=()=>{fl();foto();const bs=machote(tp,gr,h.sexo),n=HD.faltan(P.hcDoc.html,bs).length;ed.innerHTML=HD.completa(serial(),bs);P.hcDoc.total=(P.hcDoc.total||0)+Math.max(0,ed.querySelectorAll('mark.hc-r,span.hc-h:not(.hc-g .hc-h)').length-HD.cuenta(P.hcDoc.html));autos();toca();hm.remove();vib('ok');toast(`${n} ${n===1?'apartado agregado':'apartados agregados'}. Lo que ya tenías quedó igual`)};
 }
   else $('#hcAcl').onclick=()=>{SX.acl=()=>{const t=document.getElementById('aclT').value.trim();if(!t)return;P.hcAcl=[...(P.hcAcl||[]),{ts:Date.now(),t}];put('pacientes',P);closeSheet();toast('Nota aclaratoria agregada');show(location.hash.slice(1),$('#v-page'))};
     openSheet('Nota aclaratoria',`<div class="cx"><p>Se agrega con fecha y hora; el documento firmado no cambia.</p><textarea id="aclT" rows="5" style="width:100%"></textarea><div class="cx-row"><button class="cxb" data-x="acl">Agregar</button></div></div>`)};
-  $('#hcVer').onclick=()=>{fl();G.go('consultas-doc-hc-'+P.id+'-x')};
+  $('#hcVer').onclick=()=>{if(!ro&&!P.hcDoc){toca()}fl();G.go('consultas-doc-hc-'+P.id+'-x')};
   saveInd()};
 
+/* de la historia y de la nota anterior a la nota nueva */
+const CPN=['motivo','evol','analisis','medidas','ind_pac','alarma','pron_vida','pron_fun'];
+const traeHC=(P,d,forza)=>{const D=P.hcDoc;if(!D||!window.HCDOC)return 0;let n=0;const a=HCDOC.antecedentes(D.html);if(a&&(forza||!d.antec)&&d.antec!==a){d.antec=a;n++}
+  if(!consultasDe(P.id).some(c=>c.tipo!=='respaldo'&&c.datos!==d)){const m=hcDatos(P).motivo,h=P.hc||{};if(m&&!d.motivo){d.motivo=m;n++}
+    if(fISO(new Date(D.ts||0))===hoy())['ta_s','ta_d','fc','fr','temp','sat','gluc','peso','talla'].forEach(k=>{if(h[k]&&!d[k]){d[k]=h[k];n++}})}return n};
+const anterior=(P,C)=>consultasDe(P.id).find(c=>c.id!==C.id&&c.fecha<C.fecha&&c.tipo!=='respaldo'&&c.datos);
 const vNota=(el,P,cid)=>{CUR.ed=true;let C=S.consultas[cid];
   if(!C){const u=ultimaConsulta(P.id),h=P.hc||{},ud=(u&&u.datos)||{};C={id:cid,pid:P.id,tipo:'evol',fecha:Date.now(),datos:{}};
-    if(P.tipo!=='p'&&(ud.talla||h.talla))C.datos.talla=ud.talla||h.talla;if(P.tipo==='e'&&(ud.fum||h.fum))C.datos.fum=ud.fum||h.fum}
-  el.innerHTML=wrap(head([['Consultas','consultas'],[nombreP(P),'consultas-p-'+P.id],[C.tipo==='rapida'?'Consulta rápida':'Nota de consulta']],C.tipo==='rapida'?'Consulta rápida':'Nota de consulta',esc(`${nombreP(P)} · ${fHora(C.fecha)}`))+alBand(P)+resumenHTML(P,false,true)+formTop(S.consultas[cid]?'':'Se guarda al escribir')+`<div id="cxForm"></div>`);
+    if(P.tipo!=='p'&&(ud.talla||h.talla))C.datos.talla=ud.talla||h.talla;if(P.tipo==='e'&&(ud.fum||h.fum))C.datos.fum=ud.fum||h.fum;traeHC(P,C.datos)}
+  const AN=anterior(P,C);
+  el.innerHTML=wrap(head([['Consultas','consultas'],[nombreP(P),'consultas-p-'+P.id],[C.tipo==='rapida'?'Consulta rápida':'Nota de consulta']],C.tipo==='rapida'?'Consulta rápida':'Nota de consulta',esc(`${nombreP(P)} · ${fHora(C.fecha)}`))+alBand(P)+resumenHTML(P,false,true)+formTop(S.consultas[cid]?'':'Se guarda al escribir')+(AN&&!C.firma?`<div class="cx-cop glass" id="cxCop"><span><b>${C.datos.cop?'Copiaste la nota anterior':'¿Viene a seguimiento?'}</b><small>${C.datos.cop?'Cambia lo que sea distinto hoy. Los signos vitales, la exploración y los resultados quedaron vacíos a propósito.':`Copia la nota del ${esc(fCorta(AN.fecha))} y cambia solo lo nuevo.`}</small></span>${C.datos.cop?'':'<button type="button" class="cxb" id="nCop">Copiar la nota anterior</button>'}</div>`:'')+`<div id="cxForm"></div>`);
   if(S.consultas[cid])saveInd();
-  montarForm(el,modeloNota(P,C,false),false)};
+  montarForm(el,modeloNota(P,C,false),false);
+  const cp=$('#nCop');if(cp)cp.onclick=()=>{const hay=CPN.some(k=>C.datos[k])||['dx','rx'].some(k=>(C.datos[k]||[]).some(r=>r&&r.n)),f=()=>{const a=AN.datos,d=C.datos;CPN.forEach(k=>{if(a[k])d[k]=a[k]});['dx','rx'].forEach(k=>{if((a[k]||[]).some(r=>r&&r.n))d[k]=JSON.parse(JSON.stringify(a[k].filter(r=>r&&r.n)))});if(a.antec&&!d.antec)d.antec=a.antec;d.cop=AN.id;F.M.save();vib('ok');toast('Nota anterior copiada');show(location.hash.slice(1),$('#v-page'))};
+    if(!hay||CPN.every(k=>k==='motivo'||!C.datos[k])&&!['dx','rx'].some(k=>(C.datos[k]||[]).some(r=>r&&r.n))){f();return}
+    SX.copN=()=>{closeSheet();f()};openSheet('Copiar la nota anterior',`<div class="cx"><p>Ya escribiste algo en esta nota. Al copiar se reemplaza por lo de la nota anterior; los signos vitales y la exploración no cambian.</p><div class="cx-row"><button class="cxb" data-x="copN">Copiar y reemplazar</button></div></div>`)}};
 
 const prellenaRef=(P,C)=>{const d=C.datos||{},dx=(d.dx||[]).filter(r=>r&&r.n).map(r=>r.n),rx=(d.rx||[]).filter(r=>r&&r.n).map(r=>[r.n,r.pr,r.d,r.v?'vía '+r.v.toLowerCase():'',r.f,r.t?'durante '+r.t:''].filter(Boolean).join(' ')),ex=d.expl&&(d.expl.t||(d.expl.n?'Sin alteraciones':'')),sv=svTxt(d),o={};
   const sinp=x=>String(x).trim().replace(/\.+$/,'');if(dx.length)o.ref_motivo=`Para valoración y manejo de ${dx.map(x=>sinp(x.charAt(0).toLowerCase()+x.slice(1))).join('; ')}.`;

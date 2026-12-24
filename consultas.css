@@ -619,3 +619,16 @@ html:has(.ed-b){scroll-padding-top:calc(var(--barh,64px) + 74px)}
 .cx .rxm input{background:var(--solid)}
 /* la franja de alergias queda arriba y la barra de la historia clínica, debajo de ella */
 .cx:has(.cx-alband) .hc-bar{top:calc(var(--barh,64px) + 52px)}.cx:has(.cx-alband) .hc-doc section{scroll-margin-top:calc(var(--barh,64px) + 178px)}.cx:has(.cx-alband) .hc-docw{scroll-margin-top:calc(var(--barh,64px) + 54px)}
+
+/* 1.22.0 · machotes, opciones para los huecos, copiar nota, menús de materias y Papelera */
+.hc-top{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 8px}.hc-ley{margin:0 0 12px;line-height:1.7}.hc-ley mark.hc-r,.hc-ley span.hc-h{font-size:inherit}
+.hc-op{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.hc-op[hidden]{display:none}.hc-op>*{flex:none}.hc-op>span{font-size:13px;font-weight:600;color:var(--ink2);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc-op .chip{min-height:44px;padding:0 15px;font-size:15px}.hc-op .chip.ok{background:var(--ok);color:#fff}.hc-op .chip.alt{color:var(--ink2)}
+.hc-act{outline:2px solid var(--blue);outline-offset:2px}
+.pd-l{max-height:56vh;overflow:auto;margin-top:12px}.pd-b{flex:1;min-width:0;min-height:44px;text-align:left}.pd-b b{display:block;font-weight:600}.pd-b small{color:var(--ink2)}
+.cx-cop{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0 0;padding:14px 16px;border-radius:20px}.cx-cop>span{flex:1 1 240px}.cx-cop b{display:block;font-weight:600}.cx-cop small{color:var(--ink2);font-size:14px;line-height:1.4}
+.mc-t{margin-top:16px}
+.sm-mw{position:relative;display:grid}.sm-mw .sm-m{padding-right:52px}.sm-pt{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--ink2)}.sm-pt:active{background:var(--ctrl)}.sm-mw>.sm-pt{position:absolute;top:10px;right:8px}
+.sm-tr{display:flex;align-items:center;gap:2px}.sm-tr>.sx-row{flex:1;min-width:0}.sm-tr>.sm-pt{margin-right:6px}
+.sm-lk{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px}.sm-lk a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink2);font-size:15px}.sm-lk i{font-style:normal;opacity:.8}
+.sm-px{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:14px 16px}.sm-px+.sm-px{border-top:1px solid var(--line)}.sm-px>span{flex:1 1 220px}.sm-px b{display:block;font-weight:600}.sm-px small{color:var(--ink2);font-size:14px}

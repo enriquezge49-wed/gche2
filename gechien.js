@@ -82,10 +82,10 @@ const avisoSheet=(conOpcion=true)=>{let no=store.get('gche2-aviso-no',false);
 
 /* ---------- novedades (una vez después de cada actualización) ---------- */
 const NOV=[
-  ['<path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.5 4.5 0 0 0 7 18z"/><path d="M12 16v-5M9.8 13l2.2-2.2 2.2 2.2"/>','#0071e3','Copia de seguridad en Google Drive','Pacientes, notas, subrayados, dibujos y avance en la carpeta «GECHIEN» de tu Drive. Está en Ajustes.'],
-  ['<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>','#ed6300','Tú eliges cada cuánto','Diaria, semanal, mensual o desactivada. El día que toca, la app te avisa y la haces con un toque.'],
-  ['<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/>','#03aa49','Restaurar sin perder nada','Agrega lo que falte y, si algo está repetido, conserva lo más reciente.'],
-  ['<path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>','#ff3b30','EKG con un toque','El botón rojo abre la app de electrocardiograma directo.']];
+  ['<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>','#ed6300','Un inicio nuevo','El paisaje cambia con la hora y con el clima de tu ubicación. Toca «Ver pronóstico» para más datos.'],
+  ['<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M10 4v16"/>','#0071e3','Dos paneles','A la izquierda, los apartados de cada módulo. A la derecha, tu día: citas, estudio, avisos y notas.'],
+  ['<path d="M12 3l2.6 5.6L20.5 9l-4.4 4 1.1 6L12 16l-5.2 3 1.1-6-4.4-4 5.9-.4z"/>','#8668ff','Reflejo de vidrio','Pasa el cursor o la S Pen sobre los cuadros, o tócalos.'],
+  ['<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>','#03aa49','A tu gusto','En «Personalizar» eliges paisaje, botones, orden de los módulos y cuáles se ven.']];
 const novedades=(manual)=>{store.set('gche2-ver-vista',G.VER);
   const prev=(G.NOVEDADES||[]).filter(([v])=>v!==G.VER);
   openSheet('Novedades',`<div class="gxz gx-nov"><img src="icons/icon-192.png" alt="" class="gx-novi" width="76" height="76"><h2>Novedades de GECHIEN</h2><p class="gx-novv">Versión ${esc(G.VER)}</p>
@@ -101,7 +101,7 @@ const TOUR=[
   [null,'medicamentos','Medicamentos','Fichas con fuente oficial, calculadora de dosis paso a paso, comparador y receta.'],
   [null,'estudio','Estudio','Temas del ENARM (Examen Nacional de Aspirantes a Residencias Médicas) como presentaciones interactivas, con preguntas, audio y tus notas.'],
   [null,'herramientas','Herramientas','Más de cien escalas y calculadoras con bibliografía y texto listo para tu nota.'],
-  ['<path d="M15 5l-7 7 7 7"/>','#8668ff','Nunca te pierdes','Atrás siempre arriba a la izquierda, ? para el tutorial de cada pantalla, el buscador para todo y Mis notas.']];
+  ['<path d="M15 5l-7 7 7 7"/>','#8668ff','Nunca te pierdes','Atrás siempre arriba a la izquierda, el menú con todos los apartados y el buscador para todo.']];
 const tour=()=>{let i=0;const N=TOUR.length;
   openSheet('Bienvenida',`<div class="gxz gx-tour"><div class="gx-slides" id="tsl">${TOUR.map(([ic,c,t,d])=>{const g=ic?[c,c]:G.APPI[c];return `<section>${ic==='logo'?'<img class="gx-tlogo" src="icons/icon-192.png" alt="" width="96" height="96">':`<span class="gx-tic" style="--g1:${g[0]};--g2:${g[1]}">${icon(ic||c,40)}</span>`}<h2>${t}</h2><p>${d}</p></section>`}).join('')}</div>
    <div class="gx-dots" id="tdots">${TOUR.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div><div class="cx-row" style="justify-content:center"><button class="cxb gris" id="tSkip">Saltar</button><button class="cxb" id="tNext">Siguiente</button></div></div>`);
@@ -113,14 +113,13 @@ const tour=()=>{let i=0;const N=TOUR.length;
 
 /* ---------- tutoriales con resaltado ---------- */
 const TUT={
-  inicio:[['[data-tut="mod-consultas"]','Tus módulos','Toca un módulo para entrar. Si lo mantienes presionado verás una vista previa de lo que contiene.'],
-    ['#mEdit','Acomódalos a tu gusto','Con Editar puedes arrastrar los módulos o moverlos con las flechas al orden que prefieras.'],
-    ['#hwid','Hora, fecha y clima','Toca el widget para desplegar el calendario del mes, tus citas de hoy y el pronóstico de la semana.'],
-    ['#bSearch','Búsqueda universal','Desde cualquier pantalla encuentras pacientes, medicamentos, escalas, temas, notas y acciones como «nueva consulta».'],
-    ['#bNotas','Mis notas','Todas tus notas en un solo lugar: rápidas, de estudio y de pacientes, ordenadas por fecha.'],
-    ['#bSync','Sincronización','La nube con palomita indica que todo ya está guardado en tu cuenta. Tócala para ver el detalle.'],
-    ['#fabb','Acciones rápidas','Nueva consulta, consulta rápida, nota rápida, referir y Modo Enfoque, a un toque.'],
-    ['#bHelp','Tutorial de cada pantalla','Toca ? cuando quieras volver a ver la explicación de la pantalla en la que estás.']],
+  inicio:[['[data-tut="mod-consultas"]','Tus módulos','Toca un módulo para entrar.'],
+    ['#ped','Personalizar','Elige el fondo, el paisaje, el estilo de los botones, el orden de los módulos y cuáles se ven.'],
+    ['#wx','Clima','Toca «Ver pronóstico» para las próximas horas, la humedad, el viento y la salida y puesta del sol.'],
+    ['#cont','Continuar donde te quedaste','Tu último tema con su avance, la nota que falta terminar y la última ficha que abriste.'],
+    ['#bMenu','Menú','Todos los módulos con sus apartados. Abajo están Mis notas, Sincronización, el tutorial de cada pantalla, Ayuda y tu Perfil.'],
+    ['#bPanel','Panel del día','Reloj, calendario, tus citas y bloques de hoy, avisos, notas rápidas y Más. Con la chinche lo dejas fijo; con la equis lo ocultas.'],
+    ['#bSearch','Búsqueda universal','Desde cualquier pantalla encuentras pacientes, medicamentos, escalas, temas, notas y acciones como «nueva consulta».']],
   consultas:[['[data-tut="cx-buscar"]','Busca a tu paciente','Escribe nombre, teléfono o diagnóstico; los resultados aparecen justo abajo.'],
     ['[data-tut="cx-nuevo"]','Nuevo paciente','Elige el tipo de expediente (adulto, embarazada, pediátrico o adulto mayor) y llena la historia clínica por secciones.'],
     ['[data-tut="cx-rapida"]','Consulta rápida','Solo la nota en formato subjetivo, objetivo, análisis y plan, para cuando no hace falta la historia completa.'],
@@ -237,65 +236,11 @@ const show=(h,el)=>{if(/^instructivo(-|$)/.test(h)){if(window.INSV)return INSV(h
 
 /* ---------- inicio: widget, módulos con información viva y tarjetas ---------- */
 const hace=ts=>{if(!ts)return'';const m=Math.round((Date.now()-ts)/6e4);return m<1?'Hace un momento':m<60?`Hace ${m} min`:m<1440?`Hace ${Math.round(m/60)} h`:`Hace ${Math.round(m/1440)} d`};
-const fechaL=d=>cap(d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}));
-const relojSVG=()=>`<svg class="hw-an" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="var(--solid)" stroke="var(--line)"/>${Array.from({length:12},(_,i)=>{const a=i*30*Math.PI/180,r1=i%3?31:28;return `<line x1="${40+Math.sin(a)*r1}" y1="${40-Math.cos(a)*r1}" x2="${40+Math.sin(a)*34}" y2="${40-Math.cos(a)*34}" stroke="var(--ink2)" stroke-width="${i%3?1.5:2.6}" stroke-linecap="round"/>`}).join('')}<line id="hwH" x1="40" y1="40" x2="40" y2="21" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><line id="hwM" x1="40" y1="40" x2="40" y2="12" stroke="var(--ink)" stroke-width="2.8" stroke-linecap="round"/><line id="hwS" x1="40" y1="46" x2="40" y2="10" stroke="var(--blue)" stroke-width="1.4" stroke-linecap="round"/><circle cx="40" cy="40" r="2.6" fill="var(--blue)"/></svg>`;
-let wxSig='';
-/* widget grande del inicio: hora (12 o 24 horas), fecha, clima real y frase del día que cambia sola cada día */
-const relojH=d=>{const t=G.hm(d),m=t.match(/^(\d{1,2}):(\d{2})\s*(.*)$/);return m?`${m[1]}<span class="hcol">:</span>${m[2]}${m[3]?`<small>${esc(m[3])}</small>`:''}`:esc(t)};
-const widget=(forzar)=>{const w=$('#hwid');if(!w)return;const an=store.get('gche2-reloj','digital')==='analogico',x=window.PX&&PX.wxResumen?PX.wxResumen():null,d=new Date(),F=window.GX18?GX18.fraseHoy():null;
-  const sig=[an,x&&[x.temp,x.city,x.off,x.carga,x.hum,x.wind,x.max,x.min].join('|'),d.toDateString(),G.h12(),F&&F[1]].join('/');if(!forzar&&sig===wxSig&&w.firstChild)return;wxSig=sig;
-  const wx=!x?'':x.off?`<span class="hwx" data-wxon role="button" tabindex="0">${x.ico}<span><b class="hwx-a">Activar clima</b><small>Usa la ubicación de este dispositivo</small></span></span>`:x.carga?`<span class="hwx">${x.ico}<span><b class="hwx-a">Clima…</b><small>${esc(x.err||'Buscando tu ubicación')}</small></span></span>`:`<span class="hwx" data-wx role="button" tabindex="0">${x.ico}<span><b>${x.temp}°</b><small>${esc(x.txt)} · máxima ${x.max}°, mínima ${x.min}°${x.city?' · '+esc(x.city):''}</small>${x.hum!=null?`<small>Humedad ${x.hum} % · viento ${x.wind} kilómetros por hora</small>`:''}</span></span>`;
-  w.innerHTML=`<div class="hero" data-tut="widget"><div class="hero-l"><button class="hero-t" id="hwB" aria-label="Hora y fecha. Toca para ver el calendario y el pronóstico">${an?relojSVG():''}<span><b class="hclock" id="hwT" data-m="${d.getHours()*60+d.getMinutes()}">${relojH(d)}</b><span class="hdate">${esc(fechaL(d))}</span></span></button>${wx}</div>
-   ${F?`<div class="quote"><span class="qchip">${esc(F[0])}</span><blockquote>«${esc(F[1])}»</blockquote><cite>${esc(F[2])}</cite></div>`:''}</div>`;
-  $('#hwB').onclick=()=>{vib();G.need('base').then(()=>window.PX&&PX.hoySheet())};
-  const wb=w.querySelector('[data-wx]');if(wb)wb.onclick=()=>{vib();window.PX&&PX.wxSheet()};const wo=w.querySelector('[data-wxon]');if(wo)wo.onclick=()=>{vib();G.need('base').then(()=>window.PX&&PX.wxActivar())};tick()};
-const tick=()=>{const d=new Date(),t=$('#hwT');if(t){const m=d.getHours()*60+d.getMinutes();if(+t.dataset.m!==m||t.dataset.f!==String(G.h12())){t.dataset.m=m;t.dataset.f=String(G.h12());t.innerHTML=relojH(d)}}
-  const pm=$('#pmT');if(pm)pm.textContent=G.hm(d);
-  const hH=$('#hwH');if(hH){const s=d.getSeconds(),m=d.getMinutes()+s/60,h=(d.getHours()%12)+m/60;hH.setAttribute('transform',`rotate(${h*30} 40 40)`);$('#hwM').setAttribute('transform',`rotate(${m*6} 40 40)`);$('#hwS').setAttribute('transform',`rotate(${s*6} 40 40)`)}
-  const f=$('#gxFoco');if(f)focoTick()};
+/* desde la 1.21.0 el inicio completo (saludo, clima, módulos y tarjetas) lo pinta inicio.js */
+const widget=()=>window.IN&&IN.panel(),extras=widget,infoMods=()=>window.IN&&IN.info(),inicio=widget;
+const tick=()=>{if($('#gxFoco'))focoTick()};
 const racha=()=>{const A=store.get('gche2-actividad',{});let n=0;const d=new Date();if(!A[iso(d)])d.setDate(d.getDate()-1);for(let k=0;k<400;k++){if(A[iso(d)]){n++;d.setDate(d.getDate()-1)}else break}return n};
 const semana=()=>{const A=store.get('gche2-actividad',{}),out=[];const d=new Date();d.setDate(d.getDate()-6);for(let k=0;k<7;k++){out.push([['D','L','M','M','J','V','S'][d.getDay()],A[iso(d)]||0,k===6]);d.setDate(d.getDate()+1)}return out};
-const extras=()=>{const box=$('#hextra');if(!box)return;const c=store.get('gche2-continuar',{}),cards=[];
-  const conts=[['est','Estudio','#8668ff','<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>']].filter(([k])=>c[k]);
-  if(conts.length)cards.push(`<div class="hx2 glass rise" style="--i:10" data-tut="continuar"><h4>${icon('<path d="M8 5v14l11-7z"/>',16)}Continuar donde te quedaste</h4>${conts.map(([k,t,col,ic])=>`<a class="hx2-r" href="#${esc(c[k].h)}" data-cont="${k}" style="--c:${col}"><span class="gx-ntic">${icon(ic,16)}</span><span><b>${esc(c[k].t||t)}</b><small>${t} · ${esc(hace(c[k].ts))}</small></span>${icon(CHEV,16)}</a>`).join('')}</div>`);
-  const n=racha(),S=semana(),mx=Math.max(1,...S.map(x=>x[1]));
-  cards.push(`<a class="hx2 glass rise" style="--i:11" href="#estudio-0"><h4>${icon('<path d="M12 3c2 4 6 5 6 10a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 4 4 0-3 0-5 0-7z"/>',16)}Racha de estudio</h4><div class="hx2-ra"><b>${n}</b><span>${n===1?'día':'días'}${n?' seguidos':''}</span></div><div class="hx2-sem">${S.map(([l,v,hoyD])=>`<span class="${hoyD?'hoy':''}"><i style="height:${Math.round(8+v/mx*36)}px;opacity:${v?1:.25}"></i><small>${l}</small></span>`).join('')}</div></a>`);
-  try{if(window.CX&&CX.vivos&&(CX.modo==='nube'||CX.modo==='local')){const np=CX.vivos().length,u=store.get('gche2-ultresp',0),oc=store.get('gche2-resp-oculto',0);
-    if(np&&(window.RD?RD.toca():!u||Date.now()-u>7*864e5)&&new Date(oc).toDateString()!==new Date().toDateString())cards.unshift(`<div class="hx2 glass rise hx2-warn" style="--i:10"><h4>${icon('<path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.5 4.5 0 0 0 7 18z"/><path d="M12 16v-5M9.8 13l2.2-2.2 2.2 2.2"/>',16)}Copia de seguridad</h4><p>${u||(window.RD&&RD.ultimo())?'Hoy toca tu copia. Se hace con un toque.':'Aún no tienes copia de seguridad de tus pacientes y notas.'}</p><div class="cx-row"><button class="cxb sm" data-gx="${window.RD&&RD.ultimo()?'respaldaYa':'respaldo'}">Respaldar ahora</button><button class="cxb gris sm" data-gx="respOculta">Recordarme mañana</button></div></div>`)}}catch(e){}
-  box.innerHTML=`<div class="hx2g">${cards.join('')}</div>`};
-const infoMods=()=>{const set=(id,t)=>{const e=document.querySelector(`[data-minfo="${id}"]`);if(e)e.textContent=t||''};
-  try{if(window.CX){if(CX.modo==='login')set('consultas','Inicia sesión para ver tus pacientes');else if(CX.modo==='nube'||CX.modo==='local'){const hoy=iso(new Date()),n=CX.col('citas').filter(c=>c.fecha===hoy&&c.estado!=='cancelada').length;set('consultas',n?`${n} ${n===1?'cita':'citas'} hoy`:'Sin citas hoy')}}}catch(e){}
-  try{if(window.MXD)set('medicamentos',`${Object.keys(MXD.FICHAS||{}).length} fichas verificadas`)}catch(e){}
-  try{let s=null;if(window.EX&&EX.siguiente)s=EX.siguiente();const L=Object.keys(window.SXTEMAS||{}).length;set('estudio',s?`Sigue: ${s.titulo}`:L?`${L} temas listos`:'')}catch(e){}
-  try{if(window.HXD)set('herramientas',`${HXD.T.length} escalas y calculadoras`)}catch(e){}};
-const inicio=()=>{widget(true);extras();infoMods();if(EDIT)editMods(true,true)};
-addEventListener('cx-completo',()=>{if($('#v-home').classList.contains('on'))extras()});
-addEventListener('gx-cargado',e=>{if(e.detail==='base')G.renderPanel();if($('#v-home').classList.contains('on')){infoMods();extras();widget()}});
-setInterval(()=>{if($('#v-home').classList.contains('on')&&!document.hidden){infoMods();widget()}},30000);
-
-/* ---------- módulos editables: arrastrar o mover con flechas ---------- */
-let EDIT=false,DR=null;
-const guardaOrden=ids=>{G.ORDER.splice(0,G.ORDER.length,...ids);store.set('gche2-orden',ids);G.renderNav()};
-const flip=(fn)=>{const cs=$$('#mods .mod'),r0=new Map(cs.map(c=>[c.dataset.mod,c.getBoundingClientRect()]));fn();
-  $$('#mods .mod').forEach(c=>{const a=r0.get(c.dataset.mod),b=c.getBoundingClientRect();if(!a)return;const dx=a.left-b.left,dy=a.top-b.top;if(!dx&&!dy)return;c.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:reduced?1:380,easing:'cubic-bezier(.2,.8,.2,1)'})})};
-const reordena=ids=>{flip(()=>{const box=$('#mods');ids.forEach(id=>{const c=box.querySelector(`[data-mod="${id}"]`);if(c)box.appendChild(c)})});guardaOrden(ids)};
-const mover=(id,d)=>{const ids=G.ORDER.slice(),i=ids.indexOf(id),j=i+d;if(i<0||j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];vib();reordena(ids)};
-const editMods=(on,silencio)=>{EDIT=on;const box=$('#mods'),b=$('#mEdit');if(!box)return;box.classList.toggle('medit',on);if(b)b.textContent=on?'Listo':'Editar';
-  $$('#mods .mod').forEach(c=>{c.classList.remove('rise');c.style.opacity='';if(on&&!c.querySelector('.marr'))c.insertAdjacentHTML('beforeend',`<span class="marr"><button data-mmv="-1" aria-label="Mover antes">${icon('<path d="M15 5l-7 7 7 7"/>',18)}</button><button data-mmv="1" aria-label="Mover después">${icon(CHEV,18)}</button></span>`)});
-  let rs=$('#mReset');if(on&&!rs){$('.mhead').insertAdjacentHTML('beforeend','<button class="ed" id="mReset">Restablecer</button>');rs=$('#mReset');rs.onclick=()=>{vib();reordena(G.ORDER0.slice())}}else if(!on&&rs)rs.remove();
-  if(!silencio){vib();if(on)toast('Arrastra los módulos o usa las flechas')}};
-document.addEventListener('click',e=>{if(e.target.closest('#mEdit')){editMods(!EDIT)}});
-addEventListener('click',e=>{if(!EDIT)return;const c=e.target.closest('#mods .mod');if(!c)return;e.preventDefault();e.stopPropagation();const mv=e.target.closest('[data-mmv]');if(mv)mover(c.dataset.mod,+mv.dataset.mmv)},true);
-addEventListener('pointerdown',e=>{if(!EDIT)return;const c=e.target.closest('#mods .mod');if(!c||e.target.closest('[data-mmv]'))return;e.stopPropagation();
-  DR={c,id:c.dataset.mod,x:e.clientX,y:e.clientY,on:false,rs:$$('#mods .mod').map(m=>({id:m.dataset.mod,r:m.getBoundingClientRect()})),t:null};try{c.setPointerCapture(e.pointerId)}catch(x){}},true);
-addEventListener('pointermove',e=>{if(!DR)return;const dx=e.clientX-DR.x,dy=e.clientY-DR.y;if(!DR.on){if(Math.hypot(dx,dy)<6)return;DR.on=true;DR.c.classList.add('arrastra');vib()}
-  DR.c.style.transform=`translate(${dx}px,${dy}px) scale(1.05)`;let best=null,bd=1e9;DR.rs.forEach(o=>{if(o.id===DR.id)return;const cx=o.r.left+o.r.width/2,cy=o.r.top+o.r.height/2,d=Math.hypot(cx-e.clientX,cy-e.clientY);if(d<bd&&d<Math.max(o.r.width,o.r.height)*.7){bd=d;best=o.id}});
-  if(best!==DR.t){$$('#mods .mod').forEach(m=>m.classList.toggle('blanco',m.dataset.mod===best));DR.t=best}},true);
-const finDR=()=>{if(!DR)return;const d=DR;DR=null;d.c.classList.remove('arrastra');d.c.style.transform='';$$('#mods .mod').forEach(m=>m.classList.remove('blanco'));
-  if(d.on&&d.t){const ids=G.ORDER.filter(x=>x!==d.id),j=ids.indexOf(d.t),i0=G.ORDER.indexOf(d.id),i1=G.ORDER.indexOf(d.t);ids.splice(i0<i1?j+1:j,0,d.id);vib('ok');reordena(ids)}};
-addEventListener('pointerup',finDR,true);addEventListener('pointercancel',()=>{if(!DR)return;DR.t=null;finDR()},true);
-addEventListener('hashchange',()=>{if(EDIT)editMods(false,true)});
-
 /* ---------- Continuar donde te quedaste: se guarda el punto exacto ---------- */
 const kindDe=h=>/^estudio-1-\d+-\d+-\d+$/.test(h)?'est':null;
 let pend=null,sT=0;
@@ -392,8 +337,7 @@ $('#sBody').addEventListener('click',e=>{
   const ax=e.target.closest('[data-gxa]');if(ax){e.stopPropagation();const a=ax.dataset.gxa;if(['nota','enfoque','reporte','ajustes','novedades','aviso','perfil','tuto','tutos'].includes(a)){accion(a)}else{closeSheet();setTimeout(()=>accion(a),280)}return}
   const g=e.target.closest('[data-gx]');if(g){e.stopPropagation();vib();accion(g.dataset.gx);return}
   const h=e.target.closest('[data-h12]');if(h){e.stopPropagation();store.set('gche2-h12',h.dataset.h12==='1');$$('[data-h12]').forEach(x=>x.classList.toggle('on',x===h));vib();G.renderPanel();widget(true);return}
-  const r=e.target.closest('[data-reloj]');if(r){e.stopPropagation();store.set('gche2-reloj',r.dataset.reloj);$$('[data-reloj]').forEach(x=>x.classList.toggle('on',x===r));vib();widget(true);return}},true);
-document.addEventListener('click',e=>{const b=e.target.closest('#hextra [data-gx]');if(b){vib();accion(b.dataset.gx)}});
+},true);
 
 /* ---------- hojas: agarradera y bajar con el dedo para cerrar ---------- */
 {const sh=$('.sheet');if(sh&&!sh.querySelector('.grab')){sh.insertAdjacentHTML('afterbegin','<span class="grab" aria-hidden="true"></span>')}
@@ -408,5 +352,5 @@ addEventListener('gx-cargado',()=>{setTimeout(adoptaPerfil,1500)});
 {let n=0;const iv=setInterval(()=>{adoptaPerfil();if(++n>15||perfil())clearInterval(iv)},3000)}
 G.setGreet();
 
-window.GX={owns,show,arranque,tutorial,tutoriales,novedades,avisoSheet,perfilSheet,syncSheet,accion,buscar,buscarVacio,inicio,infoMods,tick,trasRuta,widget,notaRapida,enfoque,reporte};
+window.GX={owns,show,arranque,tutorial,tutoriales,novedades,avisoSheet,perfilSheet,syncSheet,accion,buscar,buscarVacio,inicio,infoMods,tick,trasRuta,widget,notaRapida,enfoque,reporte,racha};
 })();

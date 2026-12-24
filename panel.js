@@ -30,7 +30,7 @@ const wxPedir=force=>{if(!st.get('gche2-wxok',false)||wxBusy)return;const d=wx()
   if(!navigator.geolocation){if(force)g().toast('Este dispositivo no da ubicación');return}
   wxBusy=true;
   navigator.geolocation.getCurrentPosition(async p=>{try{const la=+p.coords.latitude.toFixed(3),lo=+p.coords.longitude.toFixed(3);
-      const u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`;
+      const u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7`;
       const j=await (await fetch(u)).json();if(!j||!j.current)throw new Error('sin datos');
       let city=d&&d.city&&Math.abs(d.la-la)<.05&&Math.abs(d.lo-lo)<.05?d.city:'';
       if(!city){try{const c=await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=es`)).json();city=c.city||c.locality||c.principalSubdivision||''}catch(e){}}
@@ -130,7 +130,7 @@ const fin=()=>{const t=TM();st.set('gche2-timer',{dur:t.dur,end:0,rem:t.dur});be
   try{if(window.Notification&&Notification.permission==='granted')navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification('GECHIEN',{body:'Terminó el temporizador',tag:'gche2-timer'}))}catch(e){}refresh();if(document.getElementById('tmS'))timerSheet()};
 setInterval(()=>{const t=TM();if(t.end&&Date.now()>=t.end)fin();const r=restante(t);document.querySelectorAll('.tmT').forEach(e=>e.textContent=mmss(r));
   const C=2*Math.PI*52;document.querySelectorAll('.tring .tg').forEach(c=>c.style.strokeDashoffset=C*(1-(t.dur?r/t.dur:0)));
-  const tb=document.querySelector('#bTimer span');if(tb)tb.textContent=mmss(r);tickHoy()},1000);
+  const tb=document.querySelector('#bTimer span');if(tb){tb.textContent=mmss(r);tb.parentNode.classList.toggle('corre',!!t.end)}tickHoy()},1000);
 const timerSheet=()=>{const t=TM(),G=g(),corre=!!t.end;
   G.openSheet('Temporizador',`<div id="tmS" style="display:grid;place-items:center">${ring(t,180)}</div>
    <div class="chips" style="justify-content:center;margin-top:14px">${[5,10,15,25,45,60].map(m=>`<button class="chip${t.dur===m*60?' on':''}" data-tm="${m}">${m} min</button>`).join('')}</div>

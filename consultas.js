@@ -941,7 +941,7 @@ const pacPorNombre=n=>{n=norm(n).trim();return n?vivos().find(p=>norm(nombreP(p)
 const alergiaDe=n=>{const P=pacPorNombre(n);return P?alergias(P):null};
 const choque=(n,med)=>{const P=pacPorNombre(n);return P?choqueAlergia(P,med):''};
 const nombres=()=>vivos().map(nombreP);
-window.CX={owns,show,flush,perfil,respaldo,paquete,completo,restaurar,conteo,errTxt,logoFirma,referir,col:L,guarda:put,borra:del,alarmasConfig,avisos,cuentaRow,cuenta,panel,panelAct,buscar,pacienteActual,alergiaDe,choque,nombres,medicoDatos:med,vivos,activos,alergias,nombreP,get modo(){return MODO},get pendiente(){return PEND},_rest:id=>{const P=S.pacientes[id];if(P){delete P.borrado;put('pacientes',P);toast('Paciente restaurado');refrescaVista()}}};
+window.CX={owns,show,flush,perfil,respaldo,paquete,completo,restaurar,conteo,errTxt,logoFirma,referir,col:L,guarda:put,borra:del,alarmasConfig,avisos,cuentaRow,cuenta,panel,panelAct,buscar,pacienteActual,alergiaDe,choque,nombres,medicoDatos:med,vivos,activos,alergias,nombreP,pendientes,get modo(){return MODO},get pendiente(){return PEND},_rest:id=>{const P=S.pacientes[id];if(P){delete P.borrado;put('pacientes',P);toast('Paciente restaurado');refrescaVista()}}};
 const h0=location.hash.slice(1);if(owns(h0))G.route();
 if(MODO==='local')G.renderPanel&&G.renderPanel();
 })();

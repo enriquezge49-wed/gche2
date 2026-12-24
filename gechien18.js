@@ -71,11 +71,6 @@ const FRASES=[
 const diaN=(d=new Date())=>Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
 const fraseHoy=()=>FRASES[((diaN()%FRASES.length)+FRASES.length)%FRASES.length];
 
-/* ---------- panel Hoy compacto (como la barra izquierda de la muestra) ---------- */
-const mini=()=>{const x=window.PX&&PX.wxResumen?PX.wxResumen():null,d=new Date(),f=d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}),[c,t,a]=fraseHoy();
-  const wx=!x?'':x.off?`<span class="pm-wx" data-wxon role="button" tabindex="0">${x.ico}<span><b>Clima</b><small>Toca para activar</small></span></span>`:x.carga?`<span class="pm-wx">${x.ico}<span><b>Clima…</b><small>Buscando tu ubicación</small></span></span>`:`<span class="pm-wx" data-wx role="button" tabindex="0">${x.ico}<span><b>${x.temp}°</b><small>${esc(x.txt)} · ${x.max}° / ${x.min}°</small></span></span>`;
-  return `<div class="pmini"><button class="pm-t" data-hoy aria-label="Ver el día completo"><b id="pmT">${esc(G.hm(d))}</b><span>${esc(f.charAt(0).toUpperCase()+f.slice(1))}</span></button>${wx}<p class="pm-q"><span>«${esc(t)}»</span><em>${esc(a)}</em></p></div>`};
-
 /* ---------- barra deslizante en todas las pestañas internas ---------- */
 const SEG='.cxseg,.sx-tabs,.lee-tabs,.gx-ntt,.bx-f,[role="tablist"]:not([data-tut="sx-botones"])';
 const POS=new Map();
@@ -109,5 +104,5 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-ekg]');if(
 
 /* vista previa fuera de la app publicada: una etiqueta lo recuerda */
 if(location.hostname!=='enriquezge49-wed.github.io'&&!/^gechien\.[a-z0-9-]+\.workers\.dev$/.test(location.hostname)&&!/^(localhost|127\.)/.test(location.hostname)){const v=document.createElement('div');v.className='g18-vista';v.textContent='Vista previa '+(G.VER||'')+' · no es tu app; los datos se quedan aquí';document.body.appendChild(v)}
-window.GX18={FRASES,fraseHoy,mini,eliminando,abreEKG,segTodo};
+window.GX18={FRASES,fraseHoy,eliminando,abreEKG,segTodo};
 })();

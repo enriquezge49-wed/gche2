@@ -116,6 +116,7 @@ section{padding-top:42px}
 .p.on{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
 .p.on .art svg{transform:scale(1.06) rotate(-2deg)}
 .calc{padding:20px}
+.calc.solo{position:static;max-width:760px;margin:0;padding:24px}.calc.solo .hint:last-child{margin-bottom:0}
 .calc h3{margin:0 0 12px;font-size:19px;display:flex;align-items:center;gap:8px}
 .fs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
 .f.all{grid-column:1/-1}
@@ -369,7 +370,7 @@ const puntos=(L,c)=>L.map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="4.5" fill="
 
 const varias=t=>/\d (?:o|y) \d+(?:\.\d+)? mg en|%.*%/.test(t),elem=p=>/([\d.]+) mg de hierro elemental por mililitro/.exec(p);
 const PR=x.pres?x.pres.map(p=>varias(p[1])?[...p.slice(0,5),'']:p):arr(f.pres).map(p=>{const e=elem(p),c=varias(p)?null:e?[+e[1],1]:concDe(p.replace(/ en (\d+(?:\.\d+)?) mililitros/i,'/$1 mL').replace(/ (en|por) (1 )?mililitro/i,'/1 mL').replace(/ miligramos/g,' mg'));return [adivina(p),p,e?'La calculadora usa el hierro elemental: '+e[1]+' mg por mililitro':'','Etiqueta de referencia','ap',c?`${c[0]} mg/${c[1]} mL`:'']});
-const hayC=PR.some(p=>concDe(p[5])),hayG=PR.some(p=>p[0]==='got'&&/oral/i.test(f.via)),FX=[...new Set([...arr(x.fx)])].length?arr(x.fx):arr(f.fuente);
+const hayC=PR.some(p=>concDe(p[5])),hayG=!!f.solo||PR.some(p=>p[0]==='got'&&/oral/i.test(f.via)),FX=[...new Set([...arr(x.fx)])].length?arr(x.fx):arr(f.fuente);
 const uniDef=UDEF(m);let uni=uniDef;
 const fila=(t,i,c,h,id)=>`<details class="fl" ${id?`id="${id}"`:''}><summary><span class="ic" style="background:${c}">${ic(i,20,2)}</span><span>${t}</span><span class="de"><b>Desplegar</b><b>Cerrar</b>${ic('ch',16,2.4)}</span></summary><div class="ct">${h}</div></details>`;
 const html=`
@@ -436,6 +437,9 @@ ${fila('Nombres comerciales y vía','com','#a2845e',ul([arr(f.comercial).join(',
 ${tx.s||tx.m||tx.antd?fila('Qué se ve y qué hacer','shield','#c9251c',`${arr(tx.s).length?`<div class="bd"><h5>Qué se ve</h5>${ul(tx.s)}</div>`:''}${arr(tx.m).length?`<div class="bd"><h5>Manejo</h5>${ul(tx.m)}</div>`:''}${tx.bags||arr(tx.antd).length?`<div class="ant"><h4>Antídoto</h4><div class="an">${hl(tx.ant)}</div>${tx.bags?`<div class="bags"><div style="flex:1;background:#c9251c">150 mg/kg<small>1 hora</small></div><div style="flex:4;background:#d23b31">50 mg/kg<small>4 horas</small></div><div style="flex:16;background:#b4473f">100 mg/kg<small>16 horas</small></div></div>`:''}${ul(tx.antd)}</div>`:''}${src(...FX)}`):''}
 ${fila('Fuentes','com','#7a7a80',`<ol class="ref">${FUENTES.map((s,i)=>`<li data-li="${i}">${esc(s)}</li>`).join('')}</ol><p class="hint">Dosis revisadas el ${esc(f.rev)}; farmacología e intoxicación, el 23 de diciembre de 2026. Verifica siempre la etiqueta del producto que vas a recetar.</p>`,'fuFuentes')}</section>`;
 root.innerHTML='<style>'+CSS+'</style>'+html;
+/* calculadora sola, sin medicamento: de la ficha solo se queda el cuadro de la cuenta */
+if(f.solo){const c=$('#calc');[...root.children].forEach(n=>{if(n.tagName!=='STYLE')n.remove()});const q=c.querySelector('.refs');q&&q.remove();c.querySelectorAll('p.hint').forEach(p=>{if(/no da dosis por kilo/.test(p.textContent))p.remove()});c.querySelector('h3').remove();c.classList.add('solo');root.append(c);
+ c.querySelector('#lbG').textContent='Si es en gotas (opcional)';const ph=[...c.querySelectorAll('p.hint')].pop();ph.textContent='Aquí la cuenta no se compara con ningún máximo porque no hay un medicamento elegido. Para verlo comparado, usa la calculadora de su ficha.'}
 /* detalle de dosis: hoja de la app (respeta el gesto de regresar) */
 $$('.g').forEach(b=>b.onclick=()=>{const [k,t,i,c,d,L,S]=GR.find(r=>r[0]===b.dataset.g);vib&&vib();G.openSheet('Dosis: '+t,`<div style="max-height:70vh;overflow:auto"><p style="font-size:22px;font-weight:800;line-height:1.25;margin:4px 0 12px">${esc(d)}</p>${L.length?`<ul style="margin:0;padding-left:20px;line-height:1.5">${L.map(s=>`<li style="margin-bottom:8px">${esc(s)}</li>`).join('')}</ul>`:''}<p class="hint" style="margin-top:14px"><b>Fuente:</b> ${S.filter(Boolean).map(esc).join(' · ')}</p></div>`)});
 /* términos clave */
@@ -520,5 +524,6 @@ $$('.fl>summary').forEach(s=>s.onclick=e=>{e.preventDefault();const d=s.parentEl
 const html=()=>'<div class="fxh" id="fxh"></div>';
 const bind=(el,m,f)=>monta(el.querySelector('#fxh'),m,f);
 const irCalc=()=>{const h=document.getElementById('fxh');h&&h.irCalc&&h.irCalc()};
-window.MX19={html,bind,irCalc,grupo,ART};
+const solo=el=>monta(el,{id:'_solo',n:'',g:''},{solo:1,clase:'',via:'oral',indic:[],adulto:[],ped:[],ci:[],prec:[],ea:[],int:[],fuente:[],rev:'',pres:[]});
+window.MX19={solo,html,bind,irCalc,grupo,ART};
 })();

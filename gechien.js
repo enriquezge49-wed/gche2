@@ -82,10 +82,10 @@ const avisoSheet=(conOpcion=true)=>{let no=store.get('gche2-aviso-no',false);
 
 /* ---------- novedades (una vez después de cada actualización) ---------- */
 const NOV=[
-  ['<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>','#ed6300','Un inicio nuevo','El paisaje cambia con la hora y con el clima de tu ubicación. Toca «Ver pronóstico» para más datos.'],
-  ['<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M10 4v16"/>','#0071e3','Dos paneles','A la izquierda, los apartados de cada módulo. A la derecha, tu día: citas, estudio, avisos y notas.'],
-  ['<path d="M12 3l2.6 5.6L20.5 9l-4.4 4 1.1 6L12 16l-5.2 3 1.1-6-4.4-4 5.9-.4z"/>','#8668ff','Reflejo de vidrio','Pasa el cursor o la S Pen sobre los cuadros, o tócalos.'],
-  ['<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>','#03aa49','A tu gusto','En «Personalizar» eliges paisaje, botones, orden de los módulos y cuáles se ven.']];
+  ['<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M9 4v16M15 4v16"/>','#0071e3','Los paneles se quedan','El menú y tu día siguen a la vista en todos los módulos. Con la equis los ocultas.'],
+  ['consultas','#0071e3','Consultas más simple','Una entrada limpia, un paciente nuevo en una sola pantalla y una historia clínica más completa.'],
+  ['calc','#03aa49','Calculadora y receta','La calculadora abre directo. La receta se llena libre, con hoja nueva a la vista.'],
+  ['books','#8668ff','Tu semestre','Sube el PDF de tu horario, lleva tus parciales y toma apuntes en un documento por tema, con tus archivos.']];
 const novedades=(manual)=>{store.set('gche2-ver-vista',G.VER);
   const prev=(G.NOVEDADES||[]).filter(([v])=>v!==G.VER);
   openSheet('Novedades',`<div class="gxz gx-nov"><img src="icons/icon-192.png" alt="" class="gx-novi" width="76" height="76"><h2>Novedades de GECHIEN</h2><p class="gx-novv">Versión ${esc(G.VER)}</p>
@@ -121,21 +121,23 @@ const TUT={
     ['#bPanel','Panel del día','Reloj, calendario, tus citas y bloques de hoy, avisos, notas rápidas y Más. Con la chinche lo dejas fijo; con la equis lo ocultas.'],
     ['#bSearch','Búsqueda universal','Desde cualquier pantalla encuentras pacientes, medicamentos, escalas, temas, notas y acciones como «nueva consulta».']],
   consultas:[['[data-tut="cx-buscar"]','Busca a tu paciente','Escribe nombre, teléfono o diagnóstico; los resultados aparecen justo abajo.'],
-    ['[data-tut="cx-nuevo"]','Nuevo paciente','Elige el tipo de expediente (adulto, embarazada, pediátrico o adulto mayor) y llena la historia clínica por secciones.'],
-    ['[data-tut="cx-rapida"]','Consulta rápida','Solo la nota en formato subjetivo, objetivo, análisis y plan, para cuando no hace falta la historia completa.'],
-    ['[data-tut="cx-pacientes"]','Tus pacientes','Cambia entre Recientes, Todos, Archivados y Papelera. Con los tres puntos archivas o eliminas; en la pantalla táctil también puedes deslizar hacia la izquierda.'],
+    ['[data-tut="cx-nuevo"]','Nueva consulta','Nombre, edad y sexo en una sola pantalla. Si ya es tu paciente, aparece al escribir su nombre.'],
+    ['[data-tut="cx-pacientes"]','Tus pacientes','Los más recientes. En Más están todos, los archivados y la Papelera. Con los tres puntos archivas o eliminas; en la pantalla táctil también puedes deslizar hacia la izquierda.'],
     ['[data-tut="cx-pend"]','Por terminar','Lo que todavía no firmas. Toca para continuar justo donde te quedaste.'],
     ['[data-tut="cx-agenda"]','Agenda','Calendario con tus citas y los pacientes que atendiste cada día.'],
     ['#backb','Regresar','El botón Atrás siempre está aquí, arriba a la izquierda.']],
   medicamentos:[['[data-tut="mx-buscar"]','Buscar','Por nombre, grupo o uso; también te muestra medicamentos similares del mismo grupo.'],
-    ['[data-tut="mx-herr"]','Herramientas','Calculadora de dosis paso a paso, comparador lado a lado, receta con revisión de alergias y tus esquemas.'],
+    ['[data-tut="mx-herr"]','Herramientas','Calculadora de dosis directa, comparador lado a lado, receta que llenas libre y tus esquemas.'],
     ['[data-tut="mx-grupos"]','Grupos terapéuticos','Explora por grupo: analgésicos, antibióticos y más. Cada ficha trae su fuente oficial.']],
   estudio:[['[data-tut="es-continuar"]','Continuar','Regresa al último tema en el punto exacto donde lo dejaste.'],
     ['[data-tut="es-cal"]','Calendario semanal','Tus clases, estudio, guardias y consulta privada, con recordatorios.'],
-    ['[data-tut="es-mat"]','Mis materias','Los temas del ENARM por área, con resumen ilustrado, preguntas tipo examen y repaso en audio.'],
-    ['[data-tut="es-cursos"]','Mis cursos','Tu curso de farmacología y las Flashcards Madera, guardados solo en este dispositivo.'],
+    ['[data-tut="es-mat"]','Mis materias','Tu semestre: materias con su horario, parciales, un documento por tema y todos tus archivos.'],
+    ['[data-tut="es-enarm"]','Temas del ENARM','Los temas por área, con resumen ilustrado, preguntas tipo examen y repaso en audio.'],
     ['[data-tut="es-prox"]','Próximamente','Repaso de hoy, Simulacros, Progreso y Cuaderno llegan en una próxima actualización.']],
-  'estudio-1':[['[data-tut="sx-botones"]','Dos vistas','Listos para estudiar muestra los temas completos; Todas las materias, el temario por área.'],
+  'estudio-1':[['#smHero','Tu semestre','Tócalo para ver la lista de tus materias, agregar otras o cambiar de semestre.'],
+    ['#ecPdf','Tu horario desde un PDF','Sube el PDF de tu escuela: la app reconoce materias, días y horas, y tú lo revisas antes de guardar.'],
+    ['#ecAdd','O a mano','Agrega clases, estudio, guardias o consulta. Al tocar una clase se abren sus apuntes.']],
+  'estudio-1-l':[['[data-tut="sx-botones"]','Dos vistas','Listos para estudiar muestra los temas completos; Todas las materias, el temario por área.'],
     ['[data-tut="sx-areas"]','Áreas del ENARM','Elige el área y luego la materia. El anillo de cada materia muestra cuántos temas ya están listos.']],
   herramientas:[['[data-tut="hx-buscar"]','Busca por lo que necesitas','Escribe el nombre o una palabra como «coma», «neumonía», «riñón» o «embarazo».'],
     ['[data-tut="hx-mas"]','Las más usadas','Accesos directos a las escalas más comunes. Dentro de cada una, la estrella la agrega a tus favoritas y aparecerá hasta arriba.'],
@@ -144,7 +146,7 @@ const TUT={
     ['[data-tut="nt-nueva"]','Nueva nota rápida','Para apuntes al momento; se guardan en este dispositivo.'],
     ['[data-tut="nt-lista"]','Por fecha','De la más reciente a la más antigua. Toca una para abrirla donde la escribiste.']]
 };
-const tutKey=h=>{h=h||'inicio';if(TUT[h])return h;if(/^estudio-1$/.test(h))return 'estudio-1';return null};
+const tutKey=h=>{h=h||'inicio';if(TUT[h])return h;return null};
 const visible=el=>{if(!el)return false;const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;const s=getComputedStyle(el);return s.visibility!=='hidden'&&s.display!=='none'};
 const pasosDe=h=>{const k=tutKey(h);if(k)return TUT[k].filter(([s])=>!s||visible(document.querySelector(s)));
   const t=document.querySelector('#v-page h1'),l=document.querySelector('#v-page .lead');
@@ -223,12 +225,12 @@ const notaRapida=(n,despues)=>{openSheet(n?'Nota rápida':'Nueva nota rápida',`
 const PROX={3:['Repaso de hoy','Tarjetas del día con repetición espaciada y repaso en audio.','cards'],4:['Simulacros','Banco general cronometrado tipo ENARM con tus resultados.','timer'],6:['Progreso','Avance por materia, aciertos, temas débiles y racha.','chart'],7:['Cuaderno','Todas tus notas de estudio organizadas por materia.','book']};
 const vEstudio=el=>{el.style.cssText='--c:#8668ff';const c=store.get('gche2-continuar',{}),e=c.est;const listos=Object.keys(window.SXTEMAS||{}).length;let sig=null;try{sig=window.EX&&EX.siguiente&&EX.siguiente()}catch(x){}
   const big=(t,s,ic,h,k,tut)=>`<a class="card kid glass rise gx-big" style="--i:${k+3}" href="#${h}" data-peek="${h}" data-tut="${tut}"><span class="glow"></span><span class="sheen"></span><span class="ic">${icon(ic,24)}</span><div><b>${t}</b><p>${s}</p></div><span class="go">${G.arrow}</span></a>`;
-  el.innerHTML=`<div class="cx"><nav class="crumbs rise" aria-label="Ruta"><a href="#inicio">Inicio</a><span>›</span><b>Estudio</b></nav><div class="phead" id="phead"><div><h1 class="rise" style="--i:1">Estudio</h1><p class="lead rise" style="--i:2">Calendario, materias, cursos y guías${listos?` · ${listos} temas listos para estudiar`:''}</p></div><div class="hact">${G.ILL?G.ILL.estudio:''}</div></div>
+  el.innerHTML=`<div class="cx"><nav class="crumbs rise" aria-label="Ruta"><a href="#inicio">Inicio</a><span>›</span><b>Estudio</b></nav><div class="phead" id="phead"><div><h1 class="rise" style="--i:1">Estudio</h1><p class="lead rise" style="--i:2">Tu semestre, tu calendario y los temas del ENARM</p></div><div class="hact">${G.ILL?G.ILL.estudio:''}</div></div>
    ${e?`<a class="gx-cont glass rise" style="--i:3" href="#${esc(e.h)}" data-cont="est" data-tut="es-continuar"><span class="ic">${icon('<path d="M8 5v14l11-7z"/>',22)}</span><span><small>Continuar donde te quedaste</small><b>${esc(e.t||'Tu último tema')}</b><small>${esc(hace(e.ts))}</small></span>${G.arrow}</a>`:''}
-   <div class="gx-bigs">${big('Calendario semanal',sig?`Sigue: ${esc(sig.titulo)} · ${esc(sig.cuando)}`:'Clases, estudio, guardias y consulta','cal','estudio-0',0,'es-cal')}${big('Mis materias','Áreas del ENARM, temas, preguntas y audio','books','estudio-1',1,'es-mat')}${big('Mis cursos','Farmacología y Flashcards Madera','folder','estudio-2',2,'es-cursos')}${big('Guías de Práctica Clínica','Las de tus rotaciones, con su sitio oficial','doc','estudio-5',3,'es-guias')}</div>
+   <div class="gx-bigs">${big('Mis materias',window.SM&&SM.lista().length?`${SM.lista().length} materias de tu semestre, con apuntes y archivos`:'Tu semestre, parciales, apuntes y archivos','books','estudio-1',0,'es-mat')}${big('Calendario semanal',sig?`Sigue: ${esc(sig.titulo)} · ${esc(sig.cuando)}`:'Clases, estudio, guardias y consulta','cal','estudio-0',1,'es-cal')}${big('Temas del ENARM',`Por áreas, con preguntas y audio${listos?` · ${listos} listos`:''}`,'target','estudio-1-l',2,'es-enarm')}${big('Guías de Práctica Clínica','Las de tus rotaciones, con su sitio oficial','doc','estudio-5',3,'es-guias')}</div>
    <p class="lbl rise" style="--i:9">Próximamente</p><div class="gx-prox" data-tut="es-prox">${[3,4,6,7].map((k,i)=>`<a class="gx-px glass rise" style="--i:${i+10}" href="#estudio-${k}"><span class="ic">${icon(PROX[k][2],20)}</span><b>${PROX[k][0]}</b><small>${PROX[k][1]}</small><em>Próximamente</em></a>`).join('')}</div></div>`};
 const vProx=(el,k)=>{const p=PROX[k];el.style.cssText='--c:#8668ff';el.innerHTML=`<div class="cx"><nav class="crumbs rise" aria-label="Ruta"><a href="#inicio">Inicio</a><span>›</span><a href="#estudio">Estudio</a><span>›</span><b>${p[0]}</b></nav><div class="phead" id="phead"><div><h1 class="rise" style="--i:1">${p[0]}</h1><p class="lead rise" style="--i:2">${p[1]}</p></div></div>
-  <div class="gx-vacio glass rise" style="--i:3">${icon(p[2],40)}<b>Llega en una próxima actualización</b><p>Mientras tanto, practica con las preguntas de cada tema en Mis materias y con el módulo Electrocardiograma.</p><div class="cx-row" style="justify-content:center"><a class="cxb" href="#estudio-1">Ir a Mis materias</a></div></div></div>`};
+  <div class="gx-vacio glass rise" style="--i:3">${icon(p[2],40)}<b>Llega en una próxima actualización</b><p>Mientras tanto, practica con las preguntas de cada tema en Temas del ENARM.</p><div class="cx-row" style="justify-content:center"><a class="cxb" href="#estudio-1-l">Ir a Temas del ENARM</a></div></div></div>`};
 
 /* ---------- rutas propias ---------- */
 const owns=h=>/^instructivo(-|$)/.test(h)||h==='notas'||h.startsWith('notas-')||h==='estudio'||/^estudio-[3467](-|$)/.test(h);
@@ -242,7 +244,7 @@ const tick=()=>{if($('#gxFoco'))focoTick()};
 const racha=()=>{const A=store.get('gche2-actividad',{});let n=0;const d=new Date();if(!A[iso(d)])d.setDate(d.getDate()-1);for(let k=0;k<400;k++){if(A[iso(d)]){n++;d.setDate(d.getDate()-1)}else break}return n};
 const semana=()=>{const A=store.get('gche2-actividad',{}),out=[];const d=new Date();d.setDate(d.getDate()-6);for(let k=0;k<7;k++){out.push([['D','L','M','M','J','V','S'][d.getDay()],A[iso(d)]||0,k===6]);d.setDate(d.getDate()+1)}return out};
 /* ---------- Continuar donde te quedaste: se guarda el punto exacto ---------- */
-const kindDe=h=>/^estudio-1-\d+-\d+-\d+$/.test(h)?'est':null;
+const kindDe=h=>/^estudio-1-(\d+-\d+-\d+|t-[a-z0-9]+-[a-z0-9]+)$/.test(h)?'est':null;
 let pend=null,sT=0;
 const guardaPos=()=>{const h=location.hash.slice(1),k=kindDe(h);if(!k)return;const c=store.get('gche2-continuar',{}),t=document.querySelector('#v-page h1');c[k]={h,y:Math.round(scrollY),t:t?t.textContent.trim().slice(0,90):'',ts:Date.now()};store.set('gche2-continuar',c)};
 addEventListener('scroll',()=>{const n=Date.now();if(n-sT>700){sT=n;setTimeout(guardaPos,720)}},{passive:true});
@@ -299,7 +301,7 @@ const enfoque=()=>{const e=store.get(ENF,null);
 setTimeout(pintaFoco,800);
 
 /* ---------- búsqueda universal: acciones, temas y notas ---------- */
-const ACC=[['Instructivo: cómo usar la app','instructivo','instructivo ayuda como usar manual guia tutorial','book'],['Nueva consulta','consultas-1','nueva consulta paciente nuevo expediente historia clinica','personplus'],['Consulta rápida','consultas-3','consulta rapida nota soap','bolt'],['Agenda y calendario de citas','consultas-0','agenda citas calendario','cal'],['Calculadora de dosis','medicamentos-calc','calculadora dosis peso pediatrica','calc'],['Comparar medicamentos','medicamentos-cmp','comparar comparador medicamentos','cmp'],['Receta','medicamentos-rx','receta recetar imprimir','rx'],['Nota rápida','f:nota','nota rapida apunte escribir','note'],['Mis notas','notas','notas mis notas apuntes','note'],['Modo Enfoque','f:enfoque','enfoque concentracion estudiar pomodoro temporizador','target'],['Cambiar modo claro u oscuro','f:tema','modo oscuro claro tema noche','moon'],['Vacunas: cartilla por grupo','herramientas-vacunas','vacunas esquema vacunacion','shield'],['Calendario de estudio','estudio-0','calendario estudio clases guardias horario','cal'],['Mis materias','estudio-1','materias temas enarm estudiar','books'],['Respaldar pacientes','f:respaldo','respaldo respaldar copia seguridad','folder'],['Perfil y ajustes','f:ajustes','ajustes configuracion perfil preferencias','person'],['Reportar un problema','f:reporte','error falla problema reportar','quest'],['Tutorial de esta pantalla','f:tuto','tutorial ayuda como usar','quest']];
+const ACC=[['Instructivo: cómo usar la app','instructivo','instructivo ayuda como usar manual guia tutorial','book'],['Nueva consulta','consultas-1','nueva consulta rapida nota paciente nuevo expediente historia clinica','personplus'],['Agenda y calendario de citas','consultas-0','agenda citas calendario','cal'],['Calculadora de dosis','medicamentos-calc','calculadora dosis peso pediatrica','calc'],['Comparar medicamentos','medicamentos-cmp','comparar comparador medicamentos','cmp'],['Receta','medicamentos-rx','receta recetar imprimir','rx'],['Nota rápida','f:nota','nota rapida apunte escribir','note'],['Mis notas','notas','notas mis notas apuntes','note'],['Modo Enfoque','f:enfoque','enfoque concentracion estudiar pomodoro temporizador','target'],['Cambiar modo claro u oscuro','f:tema','modo oscuro claro tema noche','moon'],['Vacunas: cartilla por grupo','herramientas-vacunas','vacunas esquema vacunacion','shield'],['Calendario de estudio','estudio-0','calendario estudio clases guardias horario','cal'],['Mis materias','estudio-1','materias semestre parciales apuntes notas clase','books'],['Temas del ENARM','estudio-1-l','temas enarm estudiar preguntas','target'],['Respaldar pacientes','f:respaldo','respaldo respaldar copia seguridad','folder'],['Perfil y ajustes','f:ajustes','ajustes configuracion perfil preferencias','person'],['Reportar un problema','f:reporte','error falla problema reportar','quest'],['Tutorial de esta pantalla','f:tuto','tutorial ayuda como usar','quest']];
 const fila=(t,s,ic,c,attr)=>`<button ${attr} style="--c:${c}"><i></i><span><b style="font-size:15px">${esc(t)}</b><small>${esc(s)}</small></span>${icon(ic,18)}</button>`;
 const buscar=(n,pos)=>{if(!n||n.length<2)return'';
   if(pos==='top'){const r=ACC.filter(([t,,k])=>norm(t+' '+k).split(/\s+/).some(w=>w.startsWith(n))||norm(t).includes(n)).slice(0,4);return r.length?`<p class="slabel" style="margin:14px 0 0">Acciones</p><div class="nlist">${r.map(([t,h,,ic])=>fila(t,'Acción',ic,'#0071e3',h.startsWith('f:')?`data-gxa="${h.slice(2)}"`:`data-h="${h}"`)).join('')}</div>`:''}

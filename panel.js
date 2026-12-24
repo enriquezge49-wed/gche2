@@ -155,7 +155,7 @@ const enarmSheet=()=>{const G=g(),v=st.get('gche2-enarm','');const [f,h]=v?v.spl
 /* ---------- tu semana ---------- */
 const semanaCard=()=>{const now=new Date(),L=new Date(now);L.setHours(0,0,0,0);L.setDate(L.getDate()-((L.getDay()+6)%7));
   let tot=0,hecho=0,cit=0;
-  for(let i=0;i<7;i++){const f=new Date(L);f.setDate(L.getDate()+i);bloquesDe(f).filter(b=>b.k==='estudio'||b.k==='clase').forEach(b=>{tot+=b.dur;const ini=new Date(f);ini.setHours(b.i,0,0,0);const fn=ini.getTime()+b.dur*36e5;hecho+=Math.max(0,Math.min(b.dur,(Date.now()-ini.getTime())/36e5))*(Date.now()>ini.getTime()?1:0);void fn});cit+=citasDe(iso(f)).length}
+  for(let i=0;i<7;i++){const f=new Date(L);f.setDate(L.getDate()+i);bloquesDe(f).filter(b=>b.k==='estudio'||b.k==='clase').forEach(b=>{tot+=b.dur;const ini=new Date(f);ini.setHours(0,Math.round(b.i*60),0,0);const fn=ini.getTime()+b.dur*36e5;hecho+=Math.max(0,Math.min(b.dur,(Date.now()-ini.getTime())/36e5))*(Date.now()>ini.getTime()?1:0);void fn});cit+=citasDe(iso(f)).length}
   let con=0;try{const a=L.getTime();con=window.CX&&CX.col?CX.col('consultas').filter(c=>{const t=new Date(c.fecha||0).getTime();return t>=a&&t<a+7*864e5}).length:0}catch(e){}
   const pct=tot?hecho/tot:0,C=2*Math.PI*36;
   return `<div class="px-sem"><div class="tring" style="width:88px;height:88px"><svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="36" stroke="var(--ctrl)"/><circle class="tg" cx="44" cy="44" r="36" style="stroke:#8668ff;stroke-dasharray:${C};stroke-dashoffset:${C*(1-pct)}"/></svg><b style="font-size:17px">${Math.round(pct*100)}%</b></div>

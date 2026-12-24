@@ -25,7 +25,7 @@ const toca=()=>{const c=cfg(),d=(FREC.find(f=>f[0]===c.frec)||FREC[1])[2];if(d==
   const a=new Date(u),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((b-a)/864e5)>=d};
 
 /* ---------- lo que vive solo en el dispositivo ---------- */
-const CLAVES=['gche2-qnotas','gche2-notas','gche2-trazos','gche2-estcal','gche2-semestre','gche2-actividad','gche2-quiz','gche2-enarm','gche2-hfav','gche2-mfav','gche2-esq','gche2-pins','gche2-orden'];
+const CLAVES=['gche2-qnotas','gche2-notas','gche2-trazos','gche2-estcal','gche2-semestre','gche2-sem','gche2-actividad','gche2-quiz','gche2-enarm','gche2-hfav','gche2-mfav','gche2-esq','gche2-pins','gche2-orden'];
 const esClave=k=>CLAVES.includes(k)||/^gechien:[^:]+:(meta|ink|note)/.test(k);
 const local=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(esClave(k))o[k]=localStorage.getItem(k)}}catch(e){}return o};
 const ts=x=>{const v=x&&(x.act||x.ts||x.fecha);return typeof v==='number'?v:Date.parse(v)||0};
@@ -36,7 +36,7 @@ const mezcla=d=>{Object.entries(d||{}).forEach(([k,txt])=>{if(!esClave(k)||typeo
   if(act===null||vacio(A)&&k.startsWith('gche2-'))nuevo=txt;
   else if(k==='gche2-qnotas'||k==='gche2-estcal'){if(Array.isArray(A)&&Array.isArray(B)){const m=new Map(A.map(x=>[x.id,x]));B.forEach(x=>{if(x&&x.id&&(!m.has(x.id)||ts(x)>ts(m.get(x.id))))m.set(x.id,x)});nuevo=JSON.stringify([...m.values()].sort((x,y)=>ts(y)-ts(x)))}}
   else if(k==='gche2-actividad'){if(B&&A){Object.entries(B).forEach(([f,n])=>{A[f]=Math.max(A[f]||0,+n||0)});nuevo=JSON.stringify(A)}}
-  else if(k==='gche2-quiz'||k==='gche2-notas'||k==='gche2-trazos'){if(B&&A){Object.entries(B).forEach(([i,x])=>{if(!(i in A)||ts(x)>ts(A[i]))A[i]=x});nuevo=JSON.stringify(A)}}
+  else if(k==='gche2-quiz'||k==='gche2-notas'||k==='gche2-sem'||k==='gche2-trazos'){if(B&&A){Object.entries(B).forEach(([i,x])=>{if(!(i in A)||ts(x)>ts(A[i]))A[i]=x});nuevo=JSON.stringify(A)}}
   if(nuevo!==null&&nuevo!==act)try{localStorage.setItem(k,nuevo)}catch(e){}})};
 
 /* ---------- Google Drive ---------- */
@@ -108,7 +108,7 @@ const hoja=ya=>{if(!window.CX)return;const m=CX.modo;
    <div class="cx-row"><button class="cxb" data-rd="ya">Respaldar ahora</button><button class="cxb gris" data-rd="busca">Restaurar</button></div>
    <div id="rdRes" aria-live="polite"></div>
    <p class="gx-grp">Avisarme para respaldar</p><div class="chips" style="margin:0">${FREC.map(([k,t])=>`<button class="chip${c.frec===k?' on':''}" aria-pressed="${c.frec===k}" data-rd="frec" data-f="${k}">${t}</button>`).join('')}</div>
-   <p class="hint">Se guarda una sola copia, en la carpeta «GECHIEN» de tu Drive: pacientes, notas, citas, subrayados, dibujos y avance. No incluye los documentos de Mis cursos. Tiene datos de pacientes y no lleva contraseña: no compartas esa carpeta.</p>
+   <p class="hint">Se guarda una sola copia, en la carpeta «GECHIEN» de tu Drive: pacientes, notas, citas, subrayados, dibujos y avance. Los PDF y diapositivas de tus materias se suben aparte, con «Subir ahora» en cada materia. Tiene datos de pacientes y no lleva contraseña: no compartas esa carpeta.</p>
    <p class="gx-grp">Otra opción</p><div class="gx-box"><button class="srow" data-rd="archivo">Descargar o abrir un archivo con contraseña<span class="gx-chev">${icon('<path d="M9 6l6 6-6 6"/>',17)}</span></button></div></div>`);
   estado();if(ya===true)respalda()};
 $('#sBody').addEventListener('click',e=>{const b=e.target.closest('[data-rd]');if(!b)return;e.stopPropagation();vib();const a=b.dataset.rd;
@@ -117,5 +117,13 @@ $('#sBody').addEventListener('click',e=>{const b=e.target.closest('[data-rd]');i
   else if(a==='archivo'){closeSheet();setTimeout(()=>CX.respaldo(),300)}
   else if(a==='frec'){cfgSet({frec:b.dataset.f});document.querySelectorAll('#sBody [data-rd="frec"]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})}});
 
-window.RD={hoja,toca,ultimo,local,mezcla,respalda};
+/* archivos de las materias (1.22.0): GECHIEN / Estudio / materia. Mismo permiso: solo lo que crea la app */
+const RUT={};
+const sub=async(t,padre,n)=>{const k=padre+'/'+n;if(RUT[k])return RUT[k];const q=n.replace(/\\/g,'\\\\').replace(/'/g,"\\'"),f=(await lista(t,`name='${q}' and '${padre}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false`))[0];
+  if(f)return RUT[k]=f.id;return RUT[k]=(await(await pide(t,API+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,mimeType:'application/vnd.google-apps.folder',parents:[padre]})})).json()).id};
+const subeArchivo=async(t,{nombre,tipo,blob,ruta})=>{let p=RUT['']||(RUT['']=await carpeta(t));for(const n of ruta)p=await sub(t,p,n);
+  const r=await pide(t,`${SUBE}?uploadType=resumable&fields=id,size`,{method:'POST',headers:{'Content-Type':'application/json','X-Upload-Content-Type':tipo},body:JSON.stringify({name:nombre,parents:[p],appProperties:{gechien:'archivo'}})});
+  const dest=r.headers.get('Location');if(!dest)throw{code:'drive/subida'};const f=await(await pide(t,dest,{method:'PUT',headers:{'Content-Type':tipo},body:blob})).json();if(f.size&&+f.size!==blob.size)throw{code:'drive/incompleta'};return f.id};
+const bajaArchivo=async(t,id)=>(await pide(t,`${API}/${encodeURIComponent(id)}?alt=media`)).blob();
+window.RD={subeArchivo,bajaArchivo,txtErr,hoja,toca,ultimo,local,mezcla,respalda};
 })();

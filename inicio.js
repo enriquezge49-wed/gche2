@@ -31,9 +31,9 @@ let casa=false; /* true cuando se ve el inicio */
 /* ---------- menú izquierdo ---------- */
 const P='Pronto';
 const SUB={
- consultas:[['cal','Calendario y agenda','consultas-0','citas'],['personplus','Nuevo paciente','consultas-1'],['search','Buscar paciente','consultas-2'],['bolt','Consulta rápida','consultas-3'],['pen','Por terminar','consultas-4','pend'],['grid','Portada de Consultas','consultas']],
+ consultas:[['personplus','Nueva consulta','consultas-1'],['search','Pacientes','consultas'],['cal','Agenda','consultas-0','citas'],['pen','Por terminar','consultas-4','pend']],
  medicamentos:[['search','Buscador','medicamentos-0'],['calc','Calculadora de dosis','medicamentos-calc'],['layers','Grupos terapéuticos','medicamentos-2'],['cmp','Comparar','medicamentos-1'],['rx','Receta','medicamentos-4'],['folder','Mis esquemas','medicamentos-5'],['star','Favoritos y recientes','medicamentos']],
- estudio:[['cal','Calendario semanal','estudio-0'],['books','Mis materias','estudio-1'],['doc','Guías de Práctica Clínica','estudio-5'],['cards','Repaso de hoy','estudio-3',P],['timer','Simulacros','estudio-4',P],['chart','Progreso','estudio-6',P],['book','Cuaderno','estudio-7',P],['grid','Portada de Estudio','estudio']],
+ estudio:[['books','Mis materias','estudio-1'],['cal','Calendario semanal','estudio-0'],['target','Temas del ENARM','estudio-1-l'],['doc','Guías de Práctica Clínica','estudio-5'],['cards','Repaso de hoy','estudio-3',P],['timer','Simulacros','estudio-4',P],['chart','Progreso','estudio-6',P],['book','Cuaderno','estudio-7',P],['grid','Portada de Estudio','estudio']],
  herramientas:[['search','Buscador','herramientas-0'],['bolt','Urgencias','herramientas-1'],['heart','Cardiología','herramientas-2'],['lungs','Neumología','herramientas-3'],['drop','Nefrología y electrolitos','herramientas-5'],['baby','Pediatría','herramientas-12'],['preg','Ginecología y obstetricia','herramientas-13'],['shield','Vacunas','herramientas-vacunas'],['grid','Todas las categorías','herramientas']]};
 let abierto=null;
 const cab=(k,t)=>`<div class="n-ph"><span>${t}</span><button class="pib" data-pin="${k}"></button><button class="pib" data-cer="${k}" aria-label="Cerrar ${k==='L'?'el menú':'el panel'}">${ic('x')}</button></div>`;
@@ -51,11 +51,12 @@ const SY={ok:'Al día',up:'Subiendo',off:'Sin internet',login:'Sin sesión',loca
 const vivos=()=>{const n=citas(iso(new Date())).length,p=pendientes().length;$$('#pL [data-vivo]').forEach(e=>{e.textContent=e.dataset.vivo==='citas'?(n?`${n} hoy`:''):p||''});const s=$('#mSync'),b=$('#bSync');if(s&&b){const t=SY[b.dataset.st]||'';if(s.textContent!==t)s.textContent=t}};
 
 /* ---------- abrir, cerrar y fijar los paneles ---------- */
+/* desde 1.22.0 se quedan fijos en todos los módulos, no solo en el inicio */
 const V={L:0,R:0},cabe=k=>innerWidth>=(k==='R'?1180:820);
-const fijo=k=>casa&&C[k]&&cabe(k),flota=k=>V[k]&&!fijo(k);
+const fijo=k=>C[k]&&cabe(k),flota=k=>V[k]&&!fijo(k);
 const pinta=()=>{for(const k of 'LR'){const e=$('#p'+k);e.classList.toggle('off',!V[k]);e.classList.toggle('flo',!!flota(k));R.classList.toggle(k==='L'?'nlf':'nrf',!!(V[k]&&fijo(k)));
-  const b=$(k==='L'?'#bMenu':'#bPanel');b.classList.toggle('on',!!V[k]);b.setAttribute('aria-expanded',!!V[k]);$('#a'+k).classList.toggle('on',casa&&!V[k]);
-  const p=e.querySelector('[data-pin]');if(p){p.innerHTML=ic('pin',20);p.classList.toggle('on',!!C[k]);p.hidden=!casa||!cabe(k);p.setAttribute('aria-label',C[k]?'Quitar la chinche: el panel flotará sobre la pantalla':'Fijar el panel');p.setAttribute('aria-pressed',!!C[k])}}
+  const b=$(k==='L'?'#bMenu':'#bPanel');b.classList.toggle('on',!!V[k]);b.setAttribute('aria-expanded',!!V[k]);$('#a'+k).classList.toggle('on',!V[k]&&(casa||cabe(k)));
+  const p=e.querySelector('[data-pin]');if(p){p.innerHTML=ic('pin',20);p.classList.toggle('on',!!C[k]);p.hidden=!cabe(k);p.setAttribute('aria-label',C[k]?'Quitar la chinche: el panel flotará sobre la pantalla':'Fijar el panel');p.setAttribute('aria-pressed',!!C[k])}}
  $('#velo').classList.toggle('on',!!(flota('L')||flota('R')));window.CIELO&&CIELO.centra()};
 const pon=(k,v,mano)=>{V[k]=v;const o=k==='L'?'R':'L';if(v&&flota(k)&&flota(o))V[o]=0;if(mano&&fijo(k)){C['oc'+k]=v?0:1;gua()}if(v)k==='R'?panel():vivos();pinta()};
 const acomoda=()=>{for(const k of 'LR')V[k]=fijo(k)&&!C['oc'+k]?1:0;pinta()};
@@ -69,10 +70,10 @@ addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],x=t.cl
  if(z.el.closest('#pL')){if(x<0)pon('L',0,1)}else if(z.el.closest('#pR')){if(x>0)pon('R',0,1)}else if(casa&&x>0&&z.x<60)pon('L',1,1);else if(casa&&x<0&&z.x>innerWidth-60)pon('R',1,1)},{passive:true})}
 
 /* ---------- agenda del día: citas, clases, estudio y guardias reales ---------- */
-const T={clase:['flag','var(--blue)'],cita:['consultas','var(--blue)'],consulta:['steth','var(--ok)'],estudio:['timer','var(--blue)'],guardia:['shield','var(--amb)']};
+const T={clase:['flag','var(--blue)'],cita:['consultas','var(--blue)'],consulta:['steth','var(--ok)'],estudio:['timer','var(--blue)'],guardia:['shield','var(--amb)'],examen:['pen','var(--red)']};
 const eventos=d=>{const L=[],ay=new Date(d);ay.setDate(ay.getDate()-1);
  bloques(ay).forEach(b=>{const f=b.i+b.dur-24;if(f>0)L.push({m:0,f:f*60,k:b.k,t:b.titulo,s:`Sales a las ${hf(f*60)}`,b:'Ver el horario',h:'estudio-0'})});
- bloques(d).forEach(b=>{const f=b.i+b.dur,has=f>24?`Hasta las ${hf((f-24)*60)} del día siguiente`:`Hasta las ${hf(f*60)}`;L.push({m:b.i*60,f:f*60,k:b.k,t:b.titulo,s:b.tema||has,b:b.k==='estudio'?'Empezar a estudiar':b.k==='consulta'?'Abrir la agenda':'Ver el horario',h:b.k==='estudio'?'estudio-1':b.k==='consulta'?'consultas-0':'estudio-0'})});
+ bloques(d).forEach(b=>{const f=b.i+b.dur,has=f>24?`Hasta las ${hf((f-24)*60)} del día siguiente`:`Hasta las ${hf(f*60)}`;L.push({m:b.i*60,f:f*60,k:b.k,t:b.titulo,s:b.tema||has,b:b.mid?'Abrir la materia':b.k==='estudio'?'Empezar a estudiar':b.k==='consulta'?'Abrir la agenda':'Ver el horario',h:b.mid?'estudio-1-m-'+b.mid:b.k==='estudio'?'estudio-1':b.k==='consulta'?'consultas-0':'estudio-0'})});
  citas(iso(d)).forEach(c=>{const x=/^(\d+):(\d+)/.exec(c.hora||''),m=x?+x[1]*60+ +x[2]:null;L.push({m,f:m===null?1440:m+30,k:'cita',t:esc(nom(c.nombre)),s:esc(c.motivo||'Consulta'),b:c.pid?'Abrir expediente':'Abrir la agenda',h:c.pid?'consultas-p-'+c.pid:'consultas-0'})});
  return L.sort((a,b)=>(a.m??-1)-(b.m??-1))};
 const sigue=()=>eventos(new Date()).find(e=>e.m!==null&&e.m>min());
@@ -158,7 +159,7 @@ let cSig='';
 const sigCont=()=>{const box=$('#cont');if(!box)return;box.hidden=!C.cont;if(!C.cont)return;const L=[];
  const e=store.get('gche2-continuar',{}).est,k=e&&claveTema(e.h),pr=k&&window.SXPRES&&SXPRES[k],mt=pr&&window.PRES?PRES.meta(k):null;
  L.push(e?['estudio',e.h,e.t||'Tu último tema',pr?(mt&&mt.last?`Diapositiva ${mt.last+1} de ${pr.n}`:`Presentación de ${pr.n} diapositivas`):hace(e.ts),pr?Math.round(100*Math.min(pr.n,((mt&&mt.last)||0)+1)/pr.n):0,'data-cont="est"']:['estudio','estudio-1','Empieza un tema','Elige una de tus materias',0,'']);
- const p=pendientes()[0];L.push(p?['consultas',p.h,CX.nombreP(p.P),`${p.t} sin terminar, ${hace(p.act).toLowerCase()}`,0,'']:['consultas',window.CX&&CX.modo==='login'?'consultas':'consultas-3',window.CX&&CX.modo==='login'?'Consultas':'Consulta rápida',window.CX&&CX.modo==='login'?'Inicia sesión para ver tus pacientes':'No tienes notas sin firmar',0,'']);
+ const p=pendientes()[0];L.push(p?['consultas',p.h,CX.nombreP(p.P),`${p.t} sin terminar, ${hace(p.act).toLowerCase()}`,0,'']:['consultas',window.CX&&CX.modo==='login'?'consultas':'consultas-1',window.CX&&CX.modo==='login'?'Consultas':'Nueva consulta',window.CX&&CX.modo==='login'?'Inicia sesión para ver tus pacientes':'No tienes notas sin firmar',0,'']);
  const v=store.get('gche2-vistos',[]).find(x=>/^medicamentos-f-/.test(x.h))||store.get('gche2-ultmed',null);L.push(v?['medicamentos',v.h,v.t,'Última ficha que abriste',0,'']:['medicamentos','medicamentos','Medicamentos','Busca una ficha',0,'']);
  const h=L.map(([i,r,t,s,pc,x])=>`<a class="n-cn" href="#${esc(r)}" ${x}${pc?` style="--v:${pc}%"`:''}><img src="${IMG(i)}" alt="" width="52" height="52"><span><b>${esc(t)}</b><small>${esc(s)}</small>${pc?'<i></i>':''}</span></a>`).join('');if(h!==cSig){cSig=h;box.querySelector('.n-cs').innerHTML=h}};
 addEventListener('hashchange',()=>setTimeout(()=>{const v=store.get('gche2-vistos',[]).find(x=>/^medicamentos-f-/.test(x.h));if(v)store.set('gche2-ultmed',{h:v.h,t:v.t})},900));
@@ -223,12 +224,12 @@ document.documentElement.addEventListener('pointerleave',v=>{if(v.pointerType!==
 const ruta=h=>{const era=casa;casa=!h||h==='inicio'||!$('#v-page').classList.contains('on');pA=false;pers();opc();
  const m=(h||'').split('-')[0];if(SUB[m])abierto=m;$$('#pL [data-mod]').length&&abre(casa?null:abierto);marca();
  if(casa!==era||casa)acomoda();else cierraFlot();
- if(window.CIELO)CIELO.pon(casa);if(casa){dSel=mismo(dSel,new Date())?new Date():dSel;saludo();clima();panel()}};
+ if(window.CIELO)CIELO.pon(casa);if(casa){dSel=mismo(dSel,new Date())?new Date():dSel;saludo();clima();panel()}else if(V.R)pide()};
 if(window.CIELO)CIELO.margen(()=>['L','R'].map(k=>casa&&V[k]&&fijo(k)?$('#p'+k).offsetWidth+12:0));
 new MutationObserver(()=>window.CIELO&&CIELO.tapa($('#scrim').classList.contains('on')||!$('#welcome').hidden&&!$('#welcome').classList.contains('leave'))).observe($('#scrim'),{attributes:true,attributeFilter:['class']});
 let pT=0;const pide=()=>{clearTimeout(pT);pT=setTimeout(panel,60)};
 addEventListener('gx-cargado',pide);addEventListener('cx-completo',pide);addEventListener('cx-estudio',pide);
 let um=min(),ud=new Date().toDateString();setInterval(()=>{if(document.hidden)return;const n=min();vivos();if(n===um)return;um=n;const h=new Date().toDateString();if(h!==ud){if(dSel.toDateString()===ud){dSel=new Date();mes=new Date()}ud=h}saludo();if(casa||V.R)panel()},2000);
 window.IN={ruta,panel:pide,cuadros:()=>{if($('#mods'))cuadros()},izq,info,abrir:k=>pon(k,1,1),cerrar:cierraFlot,saludo,clima};
-izq();der();armaInicio();pinta();panel();
+izq();der();armaInicio();acomoda();panel();
 })();

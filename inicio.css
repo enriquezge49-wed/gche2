@@ -86,7 +86,7 @@ main{position:relative;transition:padding .42s var(--ease)}
 @media(max-width:819px){main{padding-top:22px}}
 .cie main{min-height:calc(100dvh - 64px - env(safe-area-inset-top));padding-top:20px;padding-bottom:14px;touch-action:pan-y;display:grid}
 .cie .wrap{width:100%;display:grid}
-.cie.nlf main{padding-left:calc(var(--lw) + var(--g)*2 + 18px)}.cie.nrf main{padding-right:calc(var(--rw) + var(--g)*2 + 18px)}
+.nlf main{padding-left:calc(var(--lw) + var(--g)*2 + 18px)}.nrf main{padding-right:calc(var(--rw) + var(--g)*2 + 18px)}
 #v-home.on{display:flex;flex-direction:column;container-type:inline-size;color:var(--ink)}
 .n-he{display:flex;justify-content:space-between;align-items:flex-start;gap:20px 32px;flex-wrap:wrap}.n-he>div:first-child{flex:1 1 320px}
 #v-home #greet{margin:0;font-size:clamp(28px,4cqw,40px);line-height:1.08;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
@@ -110,6 +110,9 @@ main{position:relative;transition:padding .42s var(--ease)}
 .n-cs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .n-cn{position:relative;display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;padding:14px 16px 14px 12px;border-radius:24px;color:var(--ink);background:var(--solid);border:1px solid var(--line);transition:transform .4s var(--spring);-webkit-tap-highlight-color:transparent}.n-cn:active{transform:scale(.97)}.n-cn img{width:52px;height:52px}
 .n-cn b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.25}.n-cn small{display:block;font-size:13px;color:var(--ink2);line-height:1.35}.n-cn>span>i{display:block;height:5px;border-radius:5px;background:color-mix(in srgb,var(--ink) 18%,transparent);margin-top:7px;overflow:hidden}.n-cn>span>i::after{content:"";display:block;height:100%;width:var(--v);border-radius:5px;background:#8668ff}.dark .n-cn>span>i::after{background:#b3a0ff}
+/* paneles fijos dentro de los módulos: el contenido se acomoda al espacio que queda */
+.nrf .fab{right:calc(var(--rw) + var(--g)*2 + 14px)!important}
+:root:not(.cie) .pan{background:color-mix(in srgb,var(--solid) 94%,transparent)}
 /* vidrio */
 .cie[data-b=vidrio]{--mi2:#3f3f46}.cie[data-b=vidrio].dark{--mi2:#d6d8de}
 .cie[data-b=vidrio] #v-home :is(.n-mt,.n-cn),.cie[data-b=icono] #v-home .n-cn{background:var(--gl);border-color:var(--gb);-webkit-backdrop-filter:var(--bl);backdrop-filter:var(--bl)}.cie[data-b=vidrio] #v-home :is(.n-mt,.n-cn) small{color:var(--mi2)}
